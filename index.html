@@ -409,30 +409,48 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start no-screenshot pt-2 border-t border-slate-200">
         <!-- Admin 1-Day Lag Official Actuals Card -->
         <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-amber-300 overflow-hidden">
-          <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
+          <div class="bg-amber-600 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-lg">🛡️</span>
               <div>
                 <h2 class="font-bold text-sm">แอดมินหยอดยอดจริง (ย้อนหลัง 1 วัน)</h2>
-                <p class="text-[11px] text-amber-100">ใช้ตัดยอดสะสมรายเดือน / รายสัปดาห์ / รายปี</p>
+                <p class="text-[11px] text-amber-100">รองรับกรอกยอดสะสมเดือน (ลบวันก่อนหน้าให้อัตโนมัติ)</p>
               </div>
+            </div>
+            <div class="flex bg-amber-800/60 p-0.5 rounded-lg text-[11px] font-bold">
+              <button type="button" id="btnModeMtd" onclick="setAdminInputMode('mtd')"
+                class="px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-xs cursor-pointer transition">
+                ยอดสะสมเดือน (MTD)
+              </button>
+              <button type="button" id="btnModeDaily" onclick="setAdminInputMode('daily')"
+                class="px-2.5 py-1 rounded-md text-amber-100 hover:text-white cursor-pointer transition">
+                ยอดรายวันสุทธิ
+              </button>
             </div>
           </div>
           <div class="p-4 space-y-3 bg-amber-50/40">
-            <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-amber-200">
-              กำลังบันทึกผลจริงของวันที่: <strong id="adminTargetDateLabel" class="text-amber-800">09/12/2026</strong>
-              <span class="block text-[11px] text-slate-500 mt-0.5">* ยอดนี้จะถูกนำไปคำนวณ "ยอดสะสมย้อนหลัง 1 วัน" และเชื่อมไปยังหน้าเป้ารายสัปดาห์/รายปี</span>
+            <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-amber-200 space-y-1">
+              <div>กำลังบันทึกผลจริงของวันที่: <strong id="adminTargetDateLabel" class="text-amber-800">09/12/2026</strong></div>
+              <div id="adminPrevCumInfo" class="text-[11px] text-slate-500"></div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-emerald-800 mb-1">ผลจริง New สุทธิ (บาท)</label>
-                <input type="number" step="0.01" id="adminNewInput" placeholder="0.00"
+                <label id="adminNewLabel" class="block text-xs font-bold text-emerald-800 mb-1">ยอดสะสม New ถึงวันนี้ (บาท)</label>
+                <input type="number" step="0.01" id="adminNewInput" oninput="updateAdminCalcPreview()" placeholder="0.00"
                   class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
               </div>
               <div>
-                <label class="block text-xs font-bold text-sky-800 mb-1">ผลจริง Renew สุทธิ (บาท)</label>
-                <input type="number" step="0.01" id="adminRenewInput" placeholder="0.00"
+                <label id="adminRenewLabel" class="block text-xs font-bold text-sky-800 mb-1">ยอดสะสม Renew ถึงวันนี้ (บาท)</label>
+                <input type="number" step="0.01" id="adminRenewInput" oninput="updateAdminCalcPreview()" placeholder="0.00"
                   class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              </div>
+            </div>
+            <div id="adminNetPreviewBox" class="bg-emerald-50/90 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+              <span class="font-semibold text-slate-600">ยอดสุทธิวันที่ <span id="adminPreviewDateLabel">09/12/2026</span>:</span>
+              <div class="font-bold">
+                <span class="text-emerald-700">New: <span id="adminPreviewNetNew">0.00</span></span>
+                <span class="mx-1.5 text-slate-300">|</span>
+                <span class="text-sky-700">Renew: <span id="adminPreviewNetRenew">0.00</span></span>
               </div>
             </div>
             <div class="flex gap-2">
@@ -965,6 +983,7 @@
     let state = loadState();
     let undoStack = [];
     let activeTab = 'daily';
+    let adminInputMode = 'mtd';
     let currentHistoryModalStaffId = null;
     let currentBanterModalStaffId = null;
     let selectedBanterModalColor = 'amber';
@@ -1365,6 +1384,88 @@
       renderDailyTab();
     }
 
+    function getPrevAdminMonthCum(dateIso) {
+      const monthKey = getMonthKey(dateIso);
+      let newSum = 0;
+      let renewSum = 0;
+      let lastDate = null;
+      Object.entries(state.adminDailyActuals).forEach(([d, val]) => {
+        if (d.startsWith(monthKey) && d < dateIso) {
+          newSum += Number(val.new) || 0;
+          renewSum += Number(val.renew) || 0;
+          if (!lastDate || d > lastDate) lastDate = d;
+        }
+      });
+      return { new: newSum, renew: renewSum, total: newSum + renewSum, lastDate };
+    }
+
+    function setAdminInputMode(mode) {
+      adminInputMode = mode;
+      const btnMtd = document.getElementById('btnModeMtd');
+      const btnDaily = document.getElementById('btnModeDaily');
+      if (mode === 'mtd') {
+        btnMtd.className = 'px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-xs cursor-pointer transition';
+        btnDaily.className = 'px-2.5 py-1 rounded-md text-amber-100 hover:text-white cursor-pointer transition';
+      } else {
+        btnDaily.className = 'px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-xs cursor-pointer transition';
+        btnMtd.className = 'px-2.5 py-1 rounded-md text-amber-100 hover:text-white cursor-pointer transition';
+      }
+      populateAdminInputsForDate(state.selectedDate);
+    }
+
+    function populateAdminInputsForDate(dateIso) {
+      const adminDay = state.adminDailyActuals[dateIso];
+      const prevCum = getPrevAdminMonthCum(dateIso);
+      const newEl = document.getElementById('adminNewInput');
+      const renewEl = document.getElementById('adminRenewInput');
+      const newLabel = document.getElementById('adminNewLabel');
+      const renewLabel = document.getElementById('adminRenewLabel');
+      const prevInfo = document.getElementById('adminPrevCumInfo');
+      const previewBox = document.getElementById('adminNetPreviewBox');
+      document.getElementById('adminPreviewDateLabel').textContent = formatDateDMY(dateIso);
+
+      if (adminInputMode === 'mtd') {
+        newLabel.textContent = 'ยอดสะสม New ถึงวันนี้ (บาท)';
+        renewLabel.textContent = 'ยอดสะสม Renew ถึงวันนี้ (บาท)';
+        const prevDateText = prevCum.lastDate ? `ถึง ${formatDateDMY(prevCum.lastDate)}` : 'ก่อนหน้าในเดือนนี้';
+        prevInfo.innerHTML = `ยอดสะสมก่อนหน้า (${prevDateText}): <strong class="text-emerald-700">New ${formatMoney(prevCum.new)}</strong> | <strong class="text-sky-700">Renew ${formatMoney(prevCum.renew)}</strong>`;
+        previewBox.classList.remove('hidden');
+
+        if (adminDay && (adminDay.new !== '' || adminDay.renew !== '')) {
+          newEl.value = (prevCum.new + (Number(adminDay.new) || 0)).toFixed(2);
+          renewEl.value = (prevCum.renew + (Number(adminDay.renew) || 0)).toFixed(2);
+        } else {
+          newEl.value = '';
+          renewEl.value = '';
+        }
+      } else {
+        newLabel.textContent = 'ผลจริง New สุทธิวันนี้ (บาท)';
+        renewLabel.textContent = 'ผลจริง Renew สุทธิวันนี้ (บาท)';
+        prevInfo.textContent = '* กรอกยอดเฉพาะของวันนี้ ระบบจะบวกเข้ายอดสะสมเดือนให้อัตโนมัติ';
+        previewBox.classList.add('hidden');
+
+        newEl.value = (adminDay && adminDay.new !== '') ? adminDay.new : '';
+        renewEl.value = (adminDay && adminDay.renew !== '') ? adminDay.renew : '';
+      }
+      updateAdminCalcPreview();
+    }
+
+    function updateAdminCalcPreview() {
+      if (adminInputMode !== 'mtd') return;
+      const prevCum = getPrevAdminMonthCum(state.selectedDate);
+      const rawNew = document.getElementById('adminNewInput').value;
+      const rawRenew = document.getElementById('adminRenewInput').value;
+      const netNew = rawNew !== '' ? (parseFloat(rawNew) || 0) - prevCum.new : 0;
+      const netRenew = rawRenew !== '' ? (parseFloat(rawRenew) || 0) - prevCum.renew : 0;
+
+      const netNewEl = document.getElementById('adminPreviewNetNew');
+      const netRenewEl = document.getElementById('adminPreviewNetRenew');
+      netNewEl.textContent = formatMoney(netNew);
+      netRenewEl.textContent = formatMoney(netRenew);
+      netNewEl.className = netNew < 0 ? 'text-rose-600' : 'text-emerald-700';
+      netRenewEl.className = netRenew < 0 ? 'text-rose-600' : 'text-sky-700';
+    }
+
     function copyStaffSumToAdmin() {
       const entries = state.dailyEntries[state.selectedDate] || [];
       let sumNew = 0;
@@ -1373,16 +1474,32 @@
         if (item.type === 'new') sumNew += Number(item.amount) || 0;
         if (item.type === 'renew') sumRenew += Number(item.amount) || 0;
       });
-      document.getElementById('adminNewInput').value = sumNew.toFixed(2);
-      document.getElementById('adminRenewInput').value = sumRenew.toFixed(2);
+      if (adminInputMode === 'mtd') {
+        const prevCum = getPrevAdminMonthCum(state.selectedDate);
+        document.getElementById('adminNewInput').value = (prevCum.new + sumNew).toFixed(2);
+        document.getElementById('adminRenewInput').value = (prevCum.renew + sumRenew).toFixed(2);
+      } else {
+        document.getElementById('adminNewInput').value = sumNew.toFixed(2);
+        document.getElementById('adminRenewInput').value = sumRenew.toFixed(2);
+      }
+      updateAdminCalcPreview();
     }
 
     function saveAdminActuals() {
-      const newVal = parseFloat(document.getElementById('adminNewInput').value) || 0;
-      const renewVal = parseFloat(document.getElementById('adminRenewInput').value) || 0;
+      const inputNew = parseFloat(document.getElementById('adminNewInput').value) || 0;
+      const inputRenew = parseFloat(document.getElementById('adminRenewInput').value) || 0;
+
+      let netNew = inputNew;
+      let netRenew = inputRenew;
+
+      if (adminInputMode === 'mtd') {
+        const prevCum = getPrevAdminMonthCum(state.selectedDate);
+        netNew = Math.round((inputNew - prevCum.new) * 100) / 100;
+        netRenew = Math.round((inputRenew - prevCum.renew) * 100) / 100;
+      }
 
       pushUndoSnapshot();
-      state.adminDailyActuals[state.selectedDate] = { new: newVal, renew: renewVal };
+      state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
       saveState();
       renderDailyTab();
     }
@@ -1497,9 +1614,7 @@
         staffSelect.value = prevSelectedStaff;
       }
 
-      const adminDay = state.adminDailyActuals[dateIso] || { new: '', renew: '' };
-      document.getElementById('adminNewInput').value = adminDay.new !== '' ? adminDay.new : '';
-      document.getElementById('adminRenewInput').value = adminDay.renew !== '' ? adminDay.renew : '';
+      populateAdminInputsForDate(dateIso);
 
       const entries = state.dailyEntries[dateIso] || [];
       const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
