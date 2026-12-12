@@ -243,7 +243,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start screenshot-grid-single">
-        <!-- LEFT COLUMN: Quick Entry Form + Admin 1-Day Lag Entry -->
+        <!-- LEFT COLUMN: Quick Entry Form + Admin 1-Day Lag Entry + Admin Daily Banter -->
         <div class="lg:col-span-5 space-y-5 no-screenshot">
           <!-- 1. Staff Self-Entry Card -->
           <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -339,6 +339,26 @@
               </div>
             </div>
           </div>
+
+          <!-- 3. Admin Daily Banter / Teasing Card (ช่องแซวรายวันสำหรับแอดมิน) -->
+          <div class="bg-white rounded-xl shadow-sm border border-fuchsia-300 overflow-hidden">
+            <div class="bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">💬</span>
+                <div>
+                  <h2 class="font-bold text-sm">แอดมินพิมพ์คำแซวประจำวัน (สีเด่นหลังชื่อ)</h2>
+                  <p class="text-[11px] text-fuchsia-100">ขึ้นป้ายสีสดหลังชื่อในตารางด้านขวาเฉพาะวันที่ <span id="banterDateLabel" class="underline font-bold">09/12/2026</span></p>
+                </div>
+              </div>
+              <button type="button" onclick="clearDailyBanters()" title="ล้างคำแซวของวันนี้ทั้งหมด"
+                class="text-[11px] bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer">
+                ล้างวันนี้
+              </button>
+            </div>
+            <div id="dailyBanterInputsContainer" class="p-3.5 space-y-2.5 bg-fuchsia-50/40">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
         </div>
 
         <!-- RIGHT COLUMN: REPORT TABLE FOR SCREENSHOT -->
@@ -348,7 +368,7 @@
               <table class="fit-table w-full border-collapse text-sm tabular-nums">
                 <thead>
                   <tr>
-                    <th rowspan="3" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-2.5 text-center align-middle w-[36%]">
+                    <th rowspan="3" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-2.5 text-center align-middle w-[38%]">
                       <div class="flex flex-col items-center justify-center gap-1">
                         <div class="text-base font-bold tracking-wide flex items-center gap-1.5">
                           <span class="bg-white/20 px-1.5 py-0.5 rounded text-xs">📅</span>
@@ -367,8 +387,8 @@
                     </th>
                   </tr>
                   <tr>
-                    <th class="bg-[#e2efda] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[21%]">New</th>
-                    <th class="bg-[#ddebf7] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[21%]">Renew</th>
+                    <th class="bg-[#e2efda] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[20%]">New</th>
+                    <th class="bg-[#ddebf7] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[20%]">Renew</th>
                     <th class="bg-[#fce4d6] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[22%]">รวม</th>
                   </tr>
                   <tr>
@@ -518,7 +538,7 @@
               <tr class="bg-slate-100 text-slate-800 font-bold">
                 <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">สัปดาห์ที่</th>
                 <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">ช่วงวันที่</th>
-                <th rowspan="2" class="border border-slate-300 px-2 py-2 text-center">วันทำงาน</th>
+                <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">วันทำงาน</th>
                 <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#ddebf7] text-sky-950">งาน Renew (ต่ออายุ)</th>
                 <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#e2efda] text-emerald-950">งาน New (งานใหม่)</th>
                 <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#fce4d6] text-orange-950">รวมสุทธิ (New + Renew)</th>
@@ -817,6 +837,16 @@
     const SHORT_DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const SHORT_DAYS_TH = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
+    // ชุดสีเด่นสำหรับป้ายคำแซวรายวัน
+    const BANTER_STYLES = {
+      amber:   { label: 'เหลืองทอง', badgeClass: 'bg-amber-400 text-slate-950 border-amber-600 shadow-xs' },
+      rose:    { label: 'แดงชมพู',   badgeClass: 'bg-rose-600 text-white border-rose-800 shadow-xs' },
+      emerald: { label: 'เขียวมรกต', badgeClass: 'bg-emerald-500 text-white border-emerald-700 shadow-xs' },
+      fuchsia: { label: 'ม่วงบานเย็น', badgeClass: 'bg-fuchsia-600 text-white border-fuchsia-800 shadow-xs' },
+      cyan:    { label: 'ฟ้าสดใส',   badgeClass: 'bg-cyan-400 text-slate-950 border-cyan-600 shadow-xs' },
+      orange:  { label: 'ส้มจี๊ด',    badgeClass: 'bg-orange-500 text-white border-orange-700 shadow-xs' }
+    };
+
     function createDefaultAvatar(label, bgHex) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
         <rect width="64" height="64" rx="32" fill="${bgHex}"/>
@@ -885,6 +915,12 @@
           { id: 'e10', staffId: 's5', type: 'renew', amount: 11074.00, note: '' }
         ]
       },
+      dailyBanters: {
+        '2026-12-09': {
+          s1: { text: '🔥 ตัวตึง New วันนี้!', color: 'rose' },
+          s2: { text: '⚡ เจ้าแม่ Renew', color: 'emerald' }
+        }
+      },
       adminDailyActuals: {
         '2026-12-01': { new: 115473.20, renew: 849593.26 },
         '2026-12-02': { new: 306502.22, renew: 693508.13 },
@@ -925,6 +961,7 @@
             ...DEFAULT_SEED_STATE,
             ...remoteState,
             selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
+            dailyBanters: remoteState.dailyBanters || {},
             monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(remoteState.monthlyConfigs || {}) }
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -932,7 +969,6 @@
           setSyncStatus('🟢 ซิงค์ออนไลน์แล้ว', 'text-emerald-300');
           if (showAlert) alert('ดึงข้อมูลล่าสุดจาก Google Apps Script เรียบร้อยแล้วครับ!');
         } else {
-          // หากในคลาวด์ยังว่างเปล่า ให้ส่งข้อมูลเริ่มต้นขึ้นไปเก็บ
           await pushToGoogleAppsScript();
           setSyncStatus('🟢 เชื่อมต่อออนไลน์แล้ว', 'text-emerald-300');
         }
@@ -1006,6 +1042,7 @@
           return {
             ...DEFAULT_SEED_STATE,
             ...parsed,
+            dailyBanters: parsed.dailyBanters || {},
             monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(parsed.monthlyConfigs || {}) }
           };
         }
@@ -1021,6 +1058,14 @@
       syncTimeout = setTimeout(() => {
         pushToGoogleAppsScript();
       }, 400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function formatMoney(val) {
@@ -1205,7 +1250,7 @@
     }
 
     /* ============================================================================
-       TAB 1: DAILY TRACKER & REPORT LOGIC
+       TAB 1: DAILY TRACKER, BANTER & REPORT LOGIC
        ============================================================================ */
     function onDailyDateChange() {
       const val = document.getElementById('dailyDateInput').value;
@@ -1284,6 +1329,83 @@
       renderDailyTab();
     }
 
+    // บันทึกคำแซวรายวันของแอดมิน
+    function updateDailyBanterText(staffId, textVal) {
+      if (!state.dailyBanters) state.dailyBanters = {};
+      const dateKey = state.selectedDate;
+      if (!state.dailyBanters[dateKey]) state.dailyBanters[dateKey] = {};
+
+      pushUndoSnapshot();
+      const prevColor = (state.dailyBanters[dateKey][staffId] && state.dailyBanters[dateKey][staffId].color) || 'amber';
+      const trimmed = textVal.trim();
+
+      if (!trimmed) {
+        delete state.dailyBanters[dateKey][staffId];
+      } else {
+        state.dailyBanters[dateKey][staffId] = { text: trimmed, color: prevColor };
+      }
+      saveState();
+      renderDailyTab();
+    }
+
+    function updateDailyBanterColor(staffId, colorKey) {
+      if (!state.dailyBanters) state.dailyBanters = {};
+      const dateKey = state.selectedDate;
+      if (!state.dailyBanters[dateKey]) state.dailyBanters[dateKey] = {};
+
+      pushUndoSnapshot();
+      const prevText = (state.dailyBanters[dateKey][staffId] && state.dailyBanters[dateKey][staffId].text) || '';
+      state.dailyBanters[dateKey][staffId] = { text: prevText, color: colorKey };
+      saveState();
+      renderDailyTab();
+    }
+
+    function clearDailyBanters() {
+      const dateKey = state.selectedDate;
+      if (!state.dailyBanters || !state.dailyBanters[dateKey] || Object.keys(state.dailyBanters[dateKey]).length === 0) {
+        return;
+      }
+      pushUndoSnapshot();
+      delete state.dailyBanters[dateKey];
+      saveState();
+      renderDailyTab();
+    }
+
+    function renderDailyBanterInputs(dateIso) {
+      const container = document.getElementById('dailyBanterInputsContainer');
+      const labelEl = document.getElementById('banterDateLabel');
+      if (labelEl) labelEl.textContent = formatDateDMY(dateIso);
+      if (!container) return;
+
+      const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
+
+      container.innerHTML = state.staff.map(person => {
+        const bObj = dayBanters[person.id] || { text: '', color: 'amber' };
+        const colorOptions = Object.entries(BANTER_STYLES).map(([key, cfg]) =>
+          `<option value="${key}" ${bObj.color === key ? 'selected' : ''}>${cfg.label}</option>`
+        ).join('');
+
+        return `
+          <div class="bg-white border border-fuchsia-200 rounded-lg p-2 flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="flex items-center gap-1.5 min-w-[92px] shrink-0">
+              <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-5 h-5 rounded-full object-cover border border-slate-300">
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(person.name)}</span>
+            </div>
+            <div class="flex-1 flex items-center gap-1.5">
+              <input type="text" value="${escapeHtml(bObj.text)}"
+                onchange="updateDailyBanterText('${person.id}', this.value)"
+                placeholder="พิมพ์คำแซวหลังชื่อ..."
+                class="flex-1 border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-fuchsia-500 focus:outline-none">
+              <select onchange="updateDailyBanterColor('${person.id}', this.value)" title="เลือกสีป้ายคำแซว"
+                class="border border-slate-300 rounded-md px-1.5 py-1 text-[11px] font-bold bg-slate-50 text-slate-800 focus:outline-none">
+                ${colorOptions}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderDailyTab() {
       const dateIso = state.selectedDate;
       document.getElementById('dailyDateInput').value = dateIso;
@@ -1305,7 +1427,7 @@
 
       const staffSelect = document.getElementById('entryStaffSelect');
       const prevSelectedStaff = staffSelect.value;
-      staffSelect.innerHTML = state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      staffSelect.innerHTML = state.staff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
       if (prevSelectedStaff && state.staff.some(s => s.id === prevSelectedStaff)) {
         staffSelect.value = prevSelectedStaff;
       }
@@ -1314,7 +1436,11 @@
       document.getElementById('adminNewInput').value = adminDay.new !== '' ? adminDay.new : '';
       document.getElementById('adminRenewInput').value = adminDay.renew !== '' ? adminDay.renew : '';
 
+      // Render Admin Banter Form for current date
+      renderDailyBanterInputs(dateIso);
+
       const entries = state.dailyEntries[dateIso] || [];
+      const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
       let grandNew = 0;
       let grandRenew = 0;
 
@@ -1328,16 +1454,25 @@
         grandNew += sumNew;
         grandRenew += sumRenew;
 
+        const bObj = dayBanters[person.id];
+        const banterText = bObj && bObj.text ? bObj.text.trim() : '';
+        const styleCfg = (bObj && BANTER_STYLES[bObj.color]) ? BANTER_STYLES[bObj.color] : BANTER_STYLES.amber;
+
+        const banterBadgeHtml = banterText
+          ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight ${styleCfg.badgeClass}">${escapeHtml(banterText)}</span>`
+          : '';
+
         return `
           <tr class="hover:bg-slate-50 transition">
             <td class="border border-slate-400 px-2.5 py-1.5 font-bold text-slate-900 bg-white">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <img src="${person.avatar}" alt="${person.name}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
-                  <span>${person.name}</span>
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
+                  <span class="whitespace-nowrap">${escapeHtml(person.name)}</span>
+                  ${banterBadgeHtml}
                 </div>
-                <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${person.name}"
-                  class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1">
+                <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${escapeHtml(person.name)}"
+                  class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1 shrink-0">
                   <span>✏️</span>
                   ${personEntries.length > 0 ? `<span class="text-[10px] font-bold text-blue-700">(${personEntries.length})</span>` : ''}
                 </button>
@@ -1459,7 +1594,7 @@
               </span>
               <span class="text-xs text-slate-400">รายการที่ ${idx + 1} ${item.timestamp ? `(${item.timestamp})` : ''}</span>
             </div>
-            ${item.note ? `<div class="text-xs text-slate-600">หมายเหตุ: ${item.note}</div>` : ''}
+            ${item.note ? `<div class="text-xs text-slate-600">หมายเหตุ: ${escapeHtml(item.note)}</div>` : ''}
           </div>
           <div class="flex items-center gap-2">
             <input type="number" step="0.01" value="${item.amount}"
@@ -2184,7 +2319,7 @@
           <tr class="hover:bg-slate-50">
             <td class="border-b border-slate-200 px-4 py-2 font-bold text-slate-800">${formatDateDMY(h.date)}</td>
             <td class="border-b border-slate-200 px-4 py-2 text-center text-xs font-semibold text-rose-600">${dow}</td>
-            <td class="border-b border-slate-200 px-4 py-2 text-slate-700">${h.name}</td>
+            <td class="border-b border-slate-200 px-4 py-2 text-slate-700">${escapeHtml(h.name)}</td>
             <td class="border-b border-slate-200 px-4 py-2 text-center no-screenshot">
               <button onclick="removeHoliday('${h.date}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold cursor-pointer">
                 ลบ
@@ -2202,9 +2337,9 @@
       const grid = document.getElementById('staffSettingsGrid');
       grid.innerHTML = state.staff.map(person => `
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex items-center gap-3.5">
-          <img src="${person.avatar}" alt="${person.name}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow">
+          <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow">
           <div class="flex-1 space-y-2">
-            <input type="text" value="${person.name}"
+            <input type="text" value="${escapeHtml(person.name)}"
               onchange="updateStaffName('${person.id}', this.value)"
               class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold bg-white">
             <div class="flex items-center justify-between gap-2">
