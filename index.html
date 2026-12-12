@@ -1002,9 +1002,13 @@
 
     async function fetchFromGoogleAppsScript(showAlert = false) {
       if (!GAS_WEB_APP_URL) return;
-      setSyncStatus('⏳ กำลังซิงค์ข้อมูลจากคลาวด์...', 'text-amber-300');
+      if (showAlert) setSyncStatus('⏳ กำลังซิงค์ข้อมูลจากคลาวด์...', 'text-amber-300');
       try {
-        const res = await fetch(GAS_WEB_APP_URL, { method: 'GET', cache: 'no-store' });
+        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
         const data = await res.json();
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
@@ -1019,9 +1023,10 @@
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
-          setSyncStatus('🟢 ซิงค์ออนไลน์แล้ว', 'text-emerald-300');
+          const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          setSyncStatus(`🟢 ซิงค์ออนไลน์แล้ว (${nowTime})`, 'text-emerald-300');
           if (showAlert) alert('ดึงข้อมูลล่าสุดจาก Google Apps Script เรียบร้อยแล้วครับ!');
-        } else {
+        } else if (showAlert) {
           await pushToGoogleAppsScript();
           setSyncStatus('🟢 เชื่อมต่อออนไลน์แล้ว', 'text-emerald-300');
         }
@@ -1036,11 +1041,13 @@
       if (!GAS_WEB_APP_URL) return;
       setSyncStatus('⏳ กำลังบันทึกขึ้นคลาวด์...', 'text-amber-300');
       try {
-        await fetch(GAS_WEB_APP_URL, {
+        const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'saveState', state: state })
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
         setSyncStatus(`🟢 บันทึกออนไลน์แล้ว (${nowTime})`, 'text-emerald-300');
       } catch (err) {
@@ -1721,7 +1728,7 @@
 
       // นับวันทำงานที่เหลือในเดือนถัดจากวันที่เลือกปัจจุบัน (ตรงตามสูตร Excel NETWORKDAYS(date+1, EOMONTH, holidays))
       const monthWorkdays = getMonthWorkdays(year, monthIdx);
-      const remainingWorkdays = monthWorkdays.filter(d => d > dateIso).length;
+      const remainingWorkdays = monthWorkdays.filter(d => d >= dateIso).length;
       const avgPerDay = remainingWorkdays > 0 ? (remainingTarget / remainingWorkdays) : remainingTarget;
 
       document.getElementById('ctrlRemainingTarget').textContent = formatMoney(remainingTarget);
@@ -2704,6 +2711,13 @@
     document.addEventListener('DOMContentLoaded', () => {
       renderAll();
       fetchFromGoogleAppsScript(false);
+
+      setInterval(() => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA') {
+          fetchFromGoogleAppsScript(false);
+        }
+      }, 20000);
     });
   </script>
 </body>
