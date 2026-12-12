@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบติดตามเป้าหมาย & บันทึกเบี้ยรายวัน - สาขานครสวรรค์ (NSW)</title>
+  <title>ระบบติดตามเป้าหมายและบันทึกผลเบี้ยประกันภัยรายวัน - สาขานครสวรรค์ (NSW)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -15,367 +15,455 @@
       color: #0f172a;
     }
 
-    /* Universal Full-Table Screenshot Mode across ALL tabs */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* =========================================================================
+       UNIVERSAL FULL-TABLE SCREENSHOT MODE (โหมดแคปรูปเต็มตารางทุกหน้า)
+       ========================================================================= */
+    body.screenshot-mode {
+      background-color: #ffffff !important;
+      padding-bottom: 32px;
+    }
     body.screenshot-mode .no-screenshot {
       display: none !important;
     }
-    body.screenshot-mode .screenshot-expand {
-      grid-column: 1 / -1 !important;
+    body.screenshot-mode .only-screenshot {
+      display: flex !important;
+    }
+    body.screenshot-mode .only-screenshot-block {
+      display: block !important;
+    }
+    body.screenshot-mode main {
       max-width: 100% !important;
       width: 100% !important;
+      padding: 12px 16px !important;
     }
-    body.screenshot-mode #screenshotExitBar {
-      display: flex !important;
+    body.screenshot-mode .tab-section:not(.hidden) {
+      width: 100% !important;
+    }
+    body.screenshot-mode .screenshot-grid-single {
+      display: block !important;
+    }
+    body.screenshot-mode .screenshot-card {
+      box-shadow: none !important;
+      border: 1.5px solid #94a3b8 !important;
+      border-radius: 6px !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 auto 14px auto !important;
+      overflow: visible !important;
+    }
+    body.screenshot-mode .table-scroll-wrapper {
+      overflow: visible !important;
+      width: 100% !important;
+    }
+    body.screenshot-mode table.fit-table {
+      width: 100% !important;
+      min-width: 0 !important;
+      table-layout: auto !important;
+      font-size: 11px !important;
+    }
+    body.screenshot-mode table.fit-table th,
+    body.screenshot-mode table.fit-table td {
+      padding: 5px 5px !important;
+    }
+    body.screenshot-mode table.fit-table.dense-table {
+      font-size: 10px !important;
+    }
+    body.screenshot-mode table.fit-table.dense-table th,
+    body.screenshot-mode table.fit-table.dense-table td {
+      padding: 4px 4px !important;
+      white-space: nowrap !important;
     }
     body.screenshot-mode .screenshot-clean-input {
       border: none !important;
       background: transparent !important;
       padding: 0 !important;
-      pointer-events: none;
+      box-shadow: none !important;
+      pointer-events: none !important;
+      font-weight: 700 !important;
+      text-align: right !important;
+      width: auto !important;
+      max-width: 92px !important;
+      color: inherit !important;
     }
-    /* ซ่อนช่องคำแซวที่ว่างเปล่าเมื่ออยู่ในโหมดแคปรูป */
-    body.screenshot-mode .tease-input:placeholder-shown {
-      display: none !important;
+    body.screenshot-mode input[type="number"]::-webkit-inner-spin-button,
+    body.screenshot-mode input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Custom scrollbar for clean tables */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
+    @media print {
+      .no-screenshot { display: none !important; }
+      body { background: #fff !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Exit Screenshot Mode Floating Bar -->
-  <div id="screenshotExitBar" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-2xl items-center gap-3 border border-slate-700">
-    <span class="text-sm font-semibold">📸 โหมดแคปรูปเต็มตารางเปิดอยู่</span>
-    <button onclick="downloadActiveTablePng()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition">
-      ดาวน์โหลดเป็นรูปภาพ (PNG)
-    </button>
-    <button onclick="toggleScreenshotMode()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition">
-      ✕ ออกจากโหมดแคปรูป
-    </button>
-  </div>
-
-  <!-- Top Navigation Header -->
-  <header class="bg-[#1e4378] text-white shadow-md sticky top-0 z-30 no-screenshot">
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-[#1e4378] text-white shadow-md sticky top-0 z-40 no-screenshot">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="bg-white text-[#1e4378] font-extrabold px-3 py-1.5 rounded-lg text-lg tracking-wide shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl font-bold border border-white/20">
           NSW
         </div>
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold leading-tight">ระบบติดตามเป้าหมาย & บันทึกเบี้ยรายวัน</h1>
-            <span id="cloudSyncStatus" class="bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-semibold">
-              ⏳ กำลังเชื่อมต่อ...
+          <h1 class="text-base md:text-lg font-bold leading-tight">ระบบติดตามเป้าหมาย &amp; บันทึกเบี้ยรายวัน</h1>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-blue-200">
+            <span>สาขานครสวรรค์ (NSW) • กรุงเทพประกันภัย</span>
+            <span id="cloudSyncStatus" class="bg-white/10 text-emerald-300 px-2 py-0.5 rounded-full text-[11px] font-semibold">
+              ⏳ กำลังเชื่อมต่อฐานข้อมูล...
             </span>
           </div>
-          <p class="text-xs text-blue-200">สาขานครสวรรค์ (NSW) • กรุงเทพประกันภัย</p>
         </div>
       </div>
 
+      <!-- Global Action Buttons: Sync + Undo + Screenshot Mode + Backup -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Cloud Reload Button -->
-        <button onclick="fetchFromGoogleAppsScript(true)"
-          class="bg-emerald-600/90 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-xs"
-          title="ดึงข้อมูลล่าสุดจาก Google Sheets">
-          <span>🔄</span>
-          <span>โหลดข้อมูลล่าสุด</span>
+        <button onclick="fetchFromGoogleAppsScript(true)" title="ดึงข้อมูลล่าสุดจาก Google Sheets / Apps Script"
+          class="flex items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-semibold text-xs px-3 py-1.5 rounded-lg border border-emerald-400/30 transition cursor-pointer">
+          <span>🔄 โหลดข้อมูลล่าสุด</span>
         </button>
 
-        <!-- Global Undo Button -->
         <button id="btnUndo" onclick="undoLastAction()" disabled
-          class="bg-white/15 hover:bg-white/25 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer"
-          title="ย้อนกลับการแก้ไขล่าสุด">
-          <span>↩️ ย้อนกลับ</span>
-          <span id="undoBadge" class="hidden bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          title="ย้อนกลับการแก้ไขล่าสุด (Undo)"
+          class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs md:text-sm px-3 py-1.5 rounded-lg border border-white/25 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+          </svg>
+          <span>ย้อนกลับ</span>
+          <span id="undoBadge" class="hidden bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
         </button>
 
-        <!-- Universal Screenshot Mode Button -->
-        <button id="btnScreenshotMode" onclick="toggleScreenshotMode()"
-          class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-lg shadow flex items-center gap-1.5 transition cursor-pointer">
-          <span>📸</span>
-          <span>โหมดแคปรูปเต็มตาราง</span>
+        <button id="btnScreenshotToggle" onclick="toggleScreenshotMode()"
+          class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow transition cursor-pointer">
+          <span>📸 โหมดแคปรูปเต็มตาราง</span>
         </button>
 
-        <!-- Backup / Restore -->
         <button onclick="openDataModal()"
-          class="bg-blue-800/80 hover:bg-blue-700 text-blue-100 text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-blue-600 flex items-center gap-1 transition cursor-pointer">
-          <span>💾</span>
-          <span class="hidden sm:inline">สำรองข้อมูล</span>
+          class="flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg border border-white/20 transition cursor-pointer">
+          <span>💾 สำรองข้อมูล</span>
         </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="bg-[#16335c] border-t border-blue-800/60 overflow-x-auto">
-      <div class="max-w-7xl mx-auto px-4 flex space-x-1 sm:space-x-2">
+    <!-- TABS MENU -->
+    <nav class="bg-[#16335c] border-t border-white/10 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 flex space-x-1">
         <button onclick="switchTab('daily')" id="tab-btn-daily"
-          class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-amber-400 text-white whitespace-nowrap cursor-pointer">
-          1. บันทึกรายวัน & สรุปผล
+          class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-amber-400 text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          <span>📅 1. บันทึกรายวัน &amp; สรุปผล</span>
         </button>
         <button onclick="switchTab('weekly')" id="tab-btn-weekly"
-          class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap cursor-pointer">
-          2. เป้ารายสัปดาห์
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          <span>📊 2. เป้ารายสัปดาห์</span>
         </button>
         <button onclick="switchTab('annual')" id="tab-btn-annual"
-          class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap cursor-pointer">
-          3. เป้ารายปี & รายเดือน
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          <span>🎯 3. เป้ารายปี &amp; รายเดือน</span>
         </button>
         <button onclick="switchTab('charts')" id="tab-btn-charts"
-          class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap cursor-pointer">
-          4. กราฟเปรียบเทียบผลงาน
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          <span>📈 4. กราฟเปรียบเทียบผลงาน</span>
         </button>
         <button onclick="switchTab('holidays')" id="tab-btn-holidays"
-          class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap cursor-pointer">
-          5. จัดการวันหยุด
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          <span>🗓️ 5. จัดการวันหยุด</span>
         </button>
         <button onclick="switchTab('staff')" id="tab-btn-staff"
-          class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap cursor-pointer">
-          6. ตั้งค่าทีม & รูปโปรไฟล์
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          <span>👥 6. ตั้งค่าทีม &amp; รูปโปรไฟล์</span>
         </button>
       </div>
-    </div>
+    </nav>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5">
-
-    <!-- Screenshot Top Action Banner (Only visible in screenshot-mode) -->
-    <div id="screenshotTopBanner" class="hidden screenshot-mode-banner mb-3 bg-white border border-slate-300 rounded-xl px-4 py-2.5 shadow-sm justify-between items-center">
-      <div class="flex items-center gap-2">
-        <span class="bg-[#1e4378] text-white font-bold text-xs px-2.5 py-1 rounded">NSW</span>
-        <span id="screenshotBannerTitle" class="font-bold text-sm text-slate-800">ตารางรายงานสาขานครสวรรค์</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btnDownloadPng" onclick="downloadActiveTablePng()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-          📥 บันทึกเป็นรูปภาพ (PNG)
-        </button>
-        <button onclick="toggleScreenshotMode()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-          กลับสู่โหมดแก้ไข
-        </button>
-      </div>
+  <!-- SCREENSHOT MODE BANNER -->
+  <div id="screenshotBanner" class="hidden only-screenshot bg-slate-900 text-white px-4 py-2.5 items-center justify-between shadow-md sticky top-0 z-50">
+    <div class="flex flex-wrap items-center gap-2 text-sm">
+      <span class="bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded text-xs">📸 โหมดแคปรูปเต็มตาราง</span>
+      <span id="screenshotBannerTitle" class="font-semibold text-amber-200">ตารางรายงาน</span>
+      <span class="text-xs text-slate-300 hidden sm:inline">• จัดหน้าให้เห็นข้อมูลครบทุกคอลัมน์ในเฟรมเดียวแล้ว</span>
     </div>
-    <style>
-      body.screenshot-mode #screenshotTopBanner { display: flex !important; }
-    </style>
+    <div class="flex items-center gap-2">
+      <button onclick="downloadActiveTablePng()" id="btnDownloadPng"
+        class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow cursor-pointer flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        <span>บันทึกรูปภาพตาราง (PNG)</span>
+      </button>
+      <button onclick="toggleScreenshotMode()"
+        class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow cursor-pointer">
+        ✕ ออกจากโหมดแคป
+      </button>
+    </div>
+  </div>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 1: DAILY ENTRY & REPORT TABLE                                     -->
-    <!-- ===================================================================== -->
+  <!-- MAIN CONTENT AREA -->
+  <main id="captureArea" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 space-y-5">
+
+    <!-- =====================================================================
+         TAB 1: DAILY TRACKER & REPORT (บันทึกรายวัน & รายงานผล)
+         ===================================================================== -->
     <section id="tab-daily" class="tab-section space-y-5">
-
-      <!-- Date Selector & Quick Controls -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-screenshot">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <label class="text-sm font-bold text-slate-700">📅 วันที่รายงาน:</label>
-          <div class="flex items-center gap-1">
-            <button onclick="shiftDailyDate(-1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-bold text-slate-700 cursor-pointer">◀</button>
+      <!-- Date & Month Selector Bar -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4 no-screenshot">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">เลือกวันที่บันทึกผล</label>
             <input type="date" id="dailyDateInput" onchange="onDailyDateChange()"
-              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <button onclick="shiftDailyDate(1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-bold text-slate-700 cursor-pointer">▶</button>
+              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
-          <button onclick="setTodayDailyDate()" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold px-2.5 py-1.5 rounded-lg border border-blue-200 cursor-pointer">
-            วันนี้
-          </button>
-          <span id="dailyHolidayBadge" class="hidden text-xs bg-rose-100 text-rose-700 font-bold px-2.5 py-1 rounded-full">
-            🛑 วันหยุดสาขา
-          </span>
+          <div class="pt-4 sm:pt-5 flex items-center gap-1.5">
+            <button onclick="shiftDailyDate(-1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">◀ วันก่อนหน้า</button>
+            <button onclick="setTodayDailyDate()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer">วันนี้</button>
+            <button onclick="shiftDailyDate(1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">วันถัดไป ▶</button>
+          </div>
         </div>
 
-        <div class="flex items-center gap-3 text-xs sm:text-sm">
-          <div class="bg-slate-100 px-3 py-1.5 rounded-lg">
-            <span class="text-slate-500">เดือน:</span>
-            <span id="dailyMonthTitleBadge" class="font-bold text-slate-800">ธันวาคม 2026</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="dailyHolidayBadge" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+            🚫 วันหยุดนักขัตฤกษ์ / วันหยุดสาขา
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-500 block">เดือนที่กำลังดูข้อมูล</span>
+            <span id="dailyMonthTitleBadge" class="text-sm font-bold text-[#1e4378]">ธันวาคม 2026</span>
           </div>
         </div>
       </div>
 
-      <!-- Two-Column Layout: Left = Input Forms, Right = Clean Report Table -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-        <!-- Left Column: Forms (Hidden in Screenshot Mode) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start screenshot-grid-single">
+        <!-- LEFT COLUMN: Quick Entry Form + Admin Tease + Admin 1-Day Lag Entry -->
         <div class="lg:col-span-5 space-y-5 no-screenshot">
-
-          <!-- Card A: Staff Daily Premium Entry (Accumulative) -->
+          <!-- 1. Staff Self-Entry Card -->
           <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="bg-[#1e4378] text-white px-4 py-3 flex items-center justify-between">
-              <h2 class="font-bold text-sm sm:text-base">✍️ หยอดเบี้ยรายวัน (บวกสะสมอัตโนมัติ)</h2>
-              <span class="text-[11px] bg-blue-800 px-2 py-0.5 rounded text-blue-100">กดดินสอในตารางเพื่อแก้ประวัติ</span>
+            <div class="bg-[#2c5282] text-white px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">✍️</span>
+                <h2 class="font-bold text-sm">หยอดเบี้ยรายวัน (บวกสะสมอัตโนมัติ)</h2>
+              </div>
+              <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded">สำหรับทีมงาน</span>
             </div>
             <form onsubmit="handleAddStaffEntry(event)" class="p-4 space-y-3.5">
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">ผู้รับผิดชอบ</label>
-                <select id="entryStaffSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+                <label class="block text-xs font-bold text-slate-700 mb-1">1. เลือกชื่อผู้รับผิดชอบ</label>
+                <select id="entryStaffSelect" required
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </select>
               </div>
 
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">ประเภทงาน</label>
-                  <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-lg">
-                    <label class="cursor-pointer">
-                      <input type="radio" name="entryType" value="new" checked class="peer sr-only">
-                      <div class="text-center text-xs font-bold py-1.5 rounded-md peer-checked:bg-emerald-600 peer-checked:text-white text-slate-600 transition">
-                        New
-                      </div>
-                    </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="entryType" value="renew" class="peer sr-only">
-                      <div class="text-center text-xs font-bold py-1.5 rounded-md peer-checked:bg-sky-600 peer-checked:text-white text-slate-600 transition">
-                        Renew
-                      </div>
-                    </label>
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 mb-1">จำนวนเบี้ย (บาท)</label>
-                  <input type="number" step="0.01" id="entryAmountInput" placeholder="0.00" required
-                    class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold tabular-nums text-right focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">2. ประเภทงาน</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="entryType" value="new" checked class="peer sr-only">
+                    <div class="text-center py-2 px-3 rounded-lg border border-slate-300 text-sm font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
+                      งาน New (งานใหม่)
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="entryType" value="renew" class="peer sr-only">
+                    <div class="text-center py-2 px-3 rounded-lg border border-slate-300 text-sm font-bold text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 transition">
+                      งาน Renew (ต่ออายุ)
+                    </div>
+                  </label>
                 </div>
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">หมายเหตุ / ชื่อลูกค้า (ไม่บังคับ)</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">3. จำนวนเบี้ยประกันภัย (บาท)</label>
+                <input type="number" step="0.01" id="entryAmountInput" required placeholder="เช่น 25400.50 (ใส่ค่าติดลบได้)"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base font-bold tabular-nums text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ / ชื่อลูกค้า (ไม่บังคับ)</label>
                 <input type="text" id="entryNoteInput" placeholder="เช่น บ.ทวีพัฒนา / งานหน้าร้าน"
-                  class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none">
               </div>
 
               <button type="submit"
-                class="w-full bg-[#1e4378] hover:bg-[#16335c] text-white font-bold py-2.5 rounded-lg text-sm shadow transition cursor-pointer flex items-center justify-center gap-1.5">
-                <span>➕</span>
-                <span>บันทึกและบวกยอดสะสม</span>
+                class="w-full bg-[#1e4378] hover:bg-[#16335c] text-white font-bold py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>➕ บันทึกและบวกยอดสะสม</span>
               </button>
             </form>
           </div>
 
-          <!-- Card B: Admin Actual Net Premium Input -->
-          <div class="bg-white rounded-xl shadow-sm border-2 border-amber-400/80 overflow-hidden">
-            <div class="bg-amber-500 text-slate-950 px-4 py-2.5 flex items-center justify-between">
+          <!-- 2. Admin Daily Tease / Comment Card (V2 NEW FEATURE) -->
+          <div class="bg-white rounded-xl shadow-sm border border-purple-300 overflow-hidden">
+            <div class="bg-purple-700 text-white px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">💬</span>
+                <div>
+                  <h2 class="font-bold text-sm">ช่องคำแซว / คอมเมนต์แอดมินรายวัน</h2>
+                  <p class="text-[11px] text-purple-100">แสดงใต้ชื่อในตาราง &amp; บันทึกลงชีต NSW_Tease_Log</p>
+                </div>
+              </div>
+              <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded font-semibold">V2</span>
+            </div>
+            <div class="p-4 space-y-3 bg-purple-50/40">
               <div>
-                <h2 class="font-extrabold text-sm">🛡️ แอดมินหยอดยอดจริง (ย้อนหลัง 1 วัน)</h2>
-                <p class="text-[11px] font-medium text-amber-950">ใช้ตัดยอดสะสมรายเดือน / รายสัปดาห์ / รายปี</p>
+                <label class="block text-xs font-bold text-slate-700 mb-1">เลือกชื่อผู้รับผิดชอบ</label>
+                <select id="teaseStaffSelect" onchange="onTeaseStaffChange()"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความแซว / กำลังใจประจำวัน</label>
+                <input type="text" id="teaseMessageInput" placeholder="เช่น วันนี้ปังมากลูกพี่! / รอปิดจ๊อบบ่ายนี้นะคะ 🔥"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none">
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="clearAdminTease()"
+                  class="px-3 py-2 bg-white hover:bg-rose-50 text-rose-600 border border-slate-300 font-semibold rounded-lg text-xs transition cursor-pointer">
+                  🗑️ ล้างข้อความ
+                </button>
+                <button type="button" onclick="saveAdminTease()"
+                  class="flex-1 bg-purple-700 hover:bg-purple-800 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
+                  💬 บันทึกคำแซวลงตาราง
+                </button>
               </div>
             </div>
-            <div class="p-4 space-y-3 bg-amber-50/30">
-              <div class="text-xs text-slate-600 bg-white border border-amber-200 rounded-lg p-2.5">
-                กำลังบันทึกผลจริงของวันที่: <strong id="adminTargetDateLabel" class="text-slate-900">09/12/2026</strong>
-                <div class="text-[11px] text-slate-500 mt-0.5">* ยอดนี้จะถูกนำไปคำนวณ "ยอดสะสมย้อนหลัง 1 วัน" และเชื่อมไปตัดหน้าเป้ารายสัปดาห์/รายปี</div>
-              </div>
+          </div>
 
+          <!-- 3. Admin 1-Day Lag Official Actuals Card -->
+          <div class="bg-white rounded-xl shadow-sm border border-amber-300 overflow-hidden">
+            <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🛡️</span>
+                <div>
+                  <h2 class="font-bold text-sm">แอดมินหยอดยอดจริง (ย้อนหลัง 1 วัน)</h2>
+                  <p class="text-[11px] text-amber-100">ใช้ตัดยอดสะสมรายเดือน / รายสัปดาห์ / รายปี</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 space-y-3 bg-amber-50/40">
+              <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-amber-200">
+                กำลังบันทึกผลจริงของวันที่: <strong id="adminTargetDateLabel" class="text-amber-800">09/12/2026</strong>
+                <span class="block text-[11px] text-slate-500 mt-0.5">* ยอดนี้จะถูกนำไปคำนวณ "ยอดสะสมย้อนหลัง 1 วัน" และเชื่อมไปยังหน้าเป้ารายสัปดาห์/รายปี</span>
+              </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-bold text-emerald-800 mb-1">ผลจริง New สุทธิ (บาท)</label>
                   <input type="number" step="0.01" id="adminNewInput" placeholder="0.00"
-                    class="w-full border border-emerald-300 bg-white rounded-lg px-3 py-2 text-sm font-bold tabular-nums text-right focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-sky-800 mb-1">ผลจริง Renew สุทธิ (บาท)</label>
                   <input type="number" step="0.01" id="adminRenewInput" placeholder="0.00"
-                    class="w-full border border-sky-300 bg-white rounded-lg px-3 py-2 text-sm font-bold tabular-nums text-right focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
                 </div>
               </div>
-
-              <div class="flex flex-wrap gap-2 pt-1">
+              <div class="flex gap-2">
                 <button type="button" onclick="copyStaffSumToAdmin()"
-                  class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-3 rounded-lg text-xs transition cursor-pointer">
+                  class="flex-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold py-2 rounded-lg text-xs transition cursor-pointer">
                   📋 ดึงยอดรวมทีมงานวันนี้
                 </button>
                 <button type="button" onclick="saveAdminActuals()"
-                  class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2 px-3 rounded-lg text-xs shadow transition cursor-pointer">
+                  class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
                   💾 บันทึกยอดจริงแอดมิน
                 </button>
               </div>
             </div>
           </div>
-
         </div>
 
-        <!-- Right Column: THE OFFICIAL REPORT TABLE -->
-        <div id="reportCaptureArea" class="lg:col-span-7 screenshot-expand space-y-4">
-
-          <!-- Main Report Card -->
-          <div class="bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full border-collapse text-sm tabular-nums">
+        <!-- RIGHT COLUMN: REPORT TABLE FOR SCREENSHOT -->
+        <div class="lg:col-span-7 space-y-5">
+          <div id="reportTableCard" class="screenshot-card bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden">
+            <div class="table-scroll-wrapper overflow-x-auto">
+              <table class="fit-table w-full border-collapse text-sm tabular-nums">
                 <thead>
-                  <!-- Dark Navy Header -->
-                  <tr class="bg-[#1e4378] text-white">
-                    <th rowspan="2" class="border border-slate-400 px-3 py-2.5 text-center font-bold text-base align-middle min-w-[210px]">
-                      ผู้รับผิดชอบ
+                  <tr>
+                    <th rowspan="3" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-2.5 text-center align-middle w-[38%]">
+                      <div class="flex flex-col items-center justify-center gap-1">
+                        <div class="text-base font-bold tracking-wide flex items-center gap-1.5">
+                          <span class="bg-white/20 px-1.5 py-0.5 rounded text-xs">📅</span>
+                          <span>ตารางบันทึกผลรายวัน</span>
+                        </div>
+                        <div class="text-sm font-semibold text-blue-100">สาขานครสวรรค์</div>
+                      </div>
                     </th>
-                    <th colspan="2" id="reportDateHeader" class="border border-slate-400 px-2 py-1.5 text-center font-bold text-base">
+                    <th colspan="3" id="reportDateHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1.5 text-center font-bold text-base">
                       09/12/2026
                     </th>
-                    <th rowspan="2" id="reportDayHeader" class="border border-slate-400 px-3 py-2.5 text-center font-bold text-base align-middle w-32">
+                  </tr>
+                  <tr>
+                    <th colspan="3" id="reportDayHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1 text-center font-bold text-sm">
                       Wed
                     </th>
                   </tr>
-                  <tr class="bg-[#1e4378] text-white">
-                    <th class="border border-slate-400 px-2 py-1.5 text-center font-bold w-32">New</th>
-                    <th class="border border-slate-400 px-2 py-1.5 text-center font-bold w-32">Renew</th>
+                  <tr>
+                    <th class="bg-[#e2efda] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[20%]">New</th>
+                    <th class="bg-[#ddebf7] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[20%]">Renew</th>
+                    <th class="bg-[#fce4d6] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[22%]">รวม</th>
+                  </tr>
+                  <tr>
+                    <th class="bg-[#f8fafc] text-slate-900 border border-slate-400 px-3 py-1.5 text-center font-bold">
+                      รายชื่อผู้รับผิดชอบ
+                    </th>
+                    <th colspan="3" class="bg-[#f8fafc] text-slate-500 border border-slate-400 px-2 py-1 text-right text-[11px] font-normal">
+                      หน่วย: บาท (คลิก ✏️ เพื่อแก้ไขประวัติการหยอด)
+                    </th>
                   </tr>
                 </thead>
-                <tbody id="dailyReportStaffBody">
-                  <!-- Populated by JS -->
-                </tbody>
-              </table>
-            </div>
 
-            <!-- Section 2: Control Table (1-Day Lag Cumulative from Admin) -->
-            <div class="bg-[#d9d9d9] border-t border-b border-slate-400 px-3 py-1.5 text-center font-bold text-xs sm:text-sm text-slate-900">
-              ⚙️ [ส่วนที่ 2] ตารางคุมเป้าหมาย ปรับปรุงย้อนหลัง 1 วัน (ข้อมูลจริงจากแอดมิน)
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full border-collapse text-sm tabular-nums">
+                <tbody id="dailyReportStaffBody"></tbody>
+
+                <!-- Section 2: Control Table -->
                 <tbody>
+                  <tr>
+                    <td colspan="4" class="bg-[#d9e1f2] text-slate-900 border border-slate-400 px-3 py-1.5 font-bold text-xs sm:text-sm">
+                      ⚙️ [ส่วนที่ 2] ตารางคุมเป้าหมาย ปรับปรุงย้อนหลัง 1 วัน (ข้อมูลจริงจากแอดมิน)
+                    </td>
+                  </tr>
+                  <tr class="bg-[#fce4d6]">
+                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
+                      ยอด Renew สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate1" class="underline">08/12/2026</span>)
+                    </td>
+                    <td colspan="3" id="ctrlCumRenew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
+                      0.00
+                    </td>
+                  </tr>
+                  <tr class="bg-[#fff2cc]">
+                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
+                      ยอด New สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate2" class="underline">08/12/2026</span>)
+                    </td>
+                    <td colspan="3" id="ctrlCumNew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
+                      0.00
+                    </td>
+                  </tr>
+                  <tr class="bg-[#ededed]">
+                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
+                      ยอดเป้าหมายรวมคงเหลือทั้งเดือน
+                    </td>
+                    <td colspan="3" id="ctrlRemainingTarget" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
+                      0.00
+                    </td>
+                  </tr>
                   <tr class="bg-white">
-                    <td class="border border-slate-400 px-3 py-2 font-bold text-slate-900">
-                      ยอด Renew สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate1">08/12/2026</span>)
+                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
+                      จำนวนวันที่เหลือในเดือน (วันทำงาน)
                     </td>
-                    <td id="ctrlCumRenew" class="border border-slate-400 px-3 py-2 text-right font-bold text-slate-900 w-40">
-                      0.00
-                    </td>
-                  </tr>
-                  <tr class="bg-[#f2f2f2]">
-                    <td class="border border-slate-400 px-3 py-2 font-bold text-slate-900">
-                      ยอด New สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate2">08/12/2026</span>)
-                    </td>
-                    <td id="ctrlCumNew" class="border border-slate-400 px-3 py-2 text-right font-bold text-slate-900">
-                      0.00
-                    </td>
-                  </tr>
-                  <tr class="bg-white">
-                    <td class="border border-slate-400 px-3 py-2 font-bold text-slate-900">
-                      เป้ารวมที่ต้องทำได้ (หักยอดสะสมจริงแล้ว)
-                    </td>
-                    <td id="ctrlRemainingTarget" class="border border-slate-400 px-3 py-2 text-right font-bold text-slate-900">
-                      0.00
-                    </td>
-                  </tr>
-                  <tr class="bg-[#f2f2f2]">
-                    <td class="border border-slate-400 px-3 py-2 font-bold text-slate-900">
-                      จำนวนวันทำงานที่เหลือ (ไม่รวมเสาร์-อาทิตย์ และวันหยุด)
-                    </td>
-                    <td id="ctrlRemainingDays" class="border border-slate-400 px-3 py-2 text-right font-bold text-slate-900">
+                    <td colspan="3" id="ctrlRemainingDays" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
                       0
                     </td>
                   </tr>
-                  <tr class="bg-[#1e4378] text-white">
-                    <td class="border border-slate-400 px-3 py-2.5 font-bold text-sm sm:text-base">
+                  <tr class="bg-[#2c5282] text-white">
+                    <td class="border border-slate-400 px-3 py-2 font-bold text-sm">
                       กำหนดเป้ารวมเฉลี่ย/วันที่เหลือ
                     </td>
-                    <td id="ctrlAvgPerDay" class="border border-slate-400 px-3 py-2.5 text-right font-extrabold text-base sm:text-lg text-[#ffd966]">
+                    <td colspan="3" id="ctrlAvgPerDay" class="border border-slate-400 px-3 py-2 text-right font-extrabold text-lg">
                       0.00
                     </td>
                   </tr>
@@ -384,9 +472,9 @@
             </div>
           </div>
 
-          <!-- Monthly Admin Actuals Log (Visible below report card, hidden in screenshot mode) -->
+          <!-- Monthly Admin Actuals Overview -->
           <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 no-screenshot">
-            <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center justify-between mb-3">
               <h3 class="font-bold text-sm text-slate-800">📑 สรุปยอดจริงรายวันของแอดมินในเดือนนี้ (ใช้ตัดยอดเดือน)</h3>
               <span id="monthlyAdminTotalBadge" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-1 rounded-lg">
                 รวมสะสมทั้งเดือน: 0.00 บาท
@@ -394,88 +482,94 @@
             </div>
             <div class="overflow-x-auto max-h-56">
               <table class="w-full text-xs border-collapse tabular-nums">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-700">
+                <thead class="bg-slate-100 sticky top-0">
+                  <tr>
                     <th class="border border-slate-200 px-2.5 py-1.5 text-left">วันที่</th>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-right">ผลจริง New</th>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-right">ผลจริง Renew</th>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-right">รวมสุทธิวัน</th>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-right">ยอดสะสมเดือน</th>
+                    <th class="border border-slate-200 px-2.5 py-1.5 text-right text-emerald-700">ผลจริง New</th>
+                    <th class="border border-slate-200 px-2.5 py-1.5 text-right text-sky-700">ผลจริง Renew</th>
+                    <th class="border border-slate-200 px-2.5 py-1.5 text-right font-bold">รวมสุทธิวัน</th>
+                    <th class="border border-slate-200 px-2.5 py-1.5 text-right font-bold bg-slate-200/70">ยอดสะสมเดือน</th>
                   </tr>
                 </thead>
                 <tbody id="monthlyAdminLogBody"></tbody>
               </table>
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 2: WEEKLY TARGETS & PERFORMANCE                                   -->
-    <!-- ===================================================================== -->
+    <!-- =====================================================================
+         TAB 2: WEEKLY TARGETS & PERFORMANCE (แท็บเป้ารายสัปดาห์)
+         ===================================================================== -->
     <section id="tab-weekly" class="tab-section hidden space-y-5">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-500">เลือกเดือน</label>
-            <select id="weeklyMonthSelect" onchange="renderWeeklyTab()"
-              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 bg-white">
-            </select>
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 no-screenshot">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">เลือกเดือนที่ต้องการดูเป้ารายสัปดาห์</label>
+              <select id="weeklyMonthSelect" onchange="renderWeeklyTab()"
+                class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-[#1e4378] bg-white focus:ring-2 focus:ring-blue-500">
+              </select>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-xs">
+              <span class="text-slate-600">วันทำงานในเดือน (หักวันหยุดแล้ว):</span>
+              <strong id="weeklyWorkdaysCount" class="text-blue-800 text-sm ml-1">0 วัน</strong>
+            </div>
           </div>
-          <div class="bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5">
-            <span class="text-xs text-blue-700 block">วันทำงานทั้งเดือน</span>
-            <span id="weeklyWorkdaysCount" class="text-sm font-extrabold text-blue-950">0 วัน</span>
-          </div>
-        </div>
 
-        <!-- Quick Edit Monthly Targets right from Weekly View -->
-        <div class="flex flex-wrap items-end gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200 no-screenshot">
-          <div>
-            <label class="block text-[11px] font-bold text-emerald-700">เป้า New เดือนนี้ (บาท)</label>
-            <input type="number" step="100" id="weeklyMonthlyNewTarget"
-              class="border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold tabular-nums w-36 text-right bg-white">
+          <div class="flex flex-wrap items-end gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-bold text-emerald-700 mb-1">เป้ารายเดือน New (บาท)</label>
+              <input type="number" step="0.01" id="weeklyMonthlyNewTarget"
+                class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold tabular-nums w-36 bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-sky-700 mb-1">เป้ารายเดือน Renew (บาท)</label>
+              <input type="number" step="0.01" id="weeklyMonthlyRenewTarget"
+                class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold tabular-nums w-36 bg-white">
+            </div>
+            <button onclick="saveMonthlyTargetFromWeekly()"
+              class="bg-[#1e4378] hover:bg-[#16335c] text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition cursor-pointer">
+              คำนวณ &amp; บันทึกเป้าเดือน
+            </button>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-sky-700">เป้า Renew เดือนนี้ (บาท)</label>
-            <input type="number" step="100" id="weeklyMonthlyRenewTarget"
-              class="border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold tabular-nums w-36 text-right bg-white">
-          </div>
-          <button onclick="saveMonthlyTargetFromWeekly()"
-            class="bg-[#1e4378] hover:bg-[#16335c] text-white font-bold text-xs px-3.5 py-2 rounded-lg cursor-pointer">
-            อัปเดตเป้าเดือนนี้
-          </button>
         </div>
       </div>
 
-      <!-- Weekly Breakdown Table -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
+      <!-- Weekly Table Card -->
+      <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-[#1e4378] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-sm sm:text-base">📊 ตารางสรุปเป้าหมายและผลงานรายสัปดาห์ (คำนวณตามวันทำงานจริง)</h2>
-          <span class="text-xs text-blue-200">* ผลงานจริงดึงจากยอดที่แอดมินบันทึกในแต่ละวัน</span>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base">📊 ตารางสรุปเป้าหมายและผลงานรายสัปดาห์ (แยก New &amp; Renew) - สาขานครสวรรค์</h2>
+            <p class="text-xs text-blue-200" id="weeklySubtitle">หารเป้ารายสัปดาห์ตามวันทำงานจริง (ไม่นับเสาร์-อาทิตย์ และวันหยุดที่แอดมินบันทึก) • ผลจริงดึงจากยอดแอดมินย้อนหลัง 1 วัน</p>
+          </div>
+          <button onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
+            📸 แคปเต็มตาราง
+          </button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-xs sm:text-sm tabular-nums">
+
+        <div class="table-scroll-wrapper overflow-x-auto">
+          <table class="fit-table dense-table w-full border-collapse text-xs sm:text-sm tabular-nums">
             <thead>
               <tr class="bg-slate-100 text-slate-800 font-bold">
                 <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">สัปดาห์ที่</th>
                 <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">ช่วงวันที่</th>
-                <th rowspan="2" class="border border-slate-300 px-2 py-2 text-center">วันทำงาน</th>
-                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-sky-100 text-sky-950">งานต่ออายุ (Renew)</th>
-                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-emerald-100 text-emerald-950">งานใหม่ (New)</th>
-                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-amber-100 text-amber-950">รวมทั้งหมด (Total)</th>
+                <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">วันทำงาน</th>
+                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#ddebf7] text-sky-950">งาน Renew (ต่ออายุ)</th>
+                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#e2efda] text-emerald-950">งาน New (งานใหม่)</th>
+                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#fce4d6] text-orange-950">รวมสุทธิ (New + Renew)</th>
               </tr>
-              <tr class="bg-slate-50 text-slate-700 text-xs">
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-sky-50">เป้าสัปดาห์</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-sky-50">ทำได้จริง</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-sky-50">ขาด / เกิน</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-emerald-50">เป้าสัปดาห์</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-emerald-50">ทำได้จริง</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-emerald-50">ขาด / เกิน</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-amber-50">เป้ารวม</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-amber-50">ทำได้จริง</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-amber-50">ขาด / เกิน</th>
+              <tr class="text-[11px] font-bold">
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#eef5fc]">เป้า Renew</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#eef5fc]">ผลจริงแอดมิน</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#eef5fc]">ห่างเป้า / คงเหลือ</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#f1f8ed]">เป้า New</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#f1f8ed]">ผลจริงแอดมิน</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#f1f8ed]">ห่างเป้า / คงเหลือ</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#fef2eb]">เป้ารวมสุทธิ</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#fef2eb]">ผลจริงรวม</th>
+                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#fef2eb]">ห่างเป้า / คงเหลือ</th>
               </tr>
             </thead>
             <tbody id="weeklyTableBody"></tbody>
@@ -484,83 +578,80 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 3: ANNUAL & MONTHLY RE-BALANCING                                  -->
-    <!-- ===================================================================== -->
+    <!-- =====================================================================
+         TAB 3: ANNUAL & MONTHLY TARGET RE-BALANCING (แท็บเป้ารายปี & รายเดือน)
+         ===================================================================== -->
     <section id="tab-annual" class="tab-section hidden space-y-5">
-
-      <!-- Annual Goal Summary Cards -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="font-extrabold text-base sm:text-lg text-slate-900">🎯 บริหารเป้ารายปี & ปรับเกลี่ยเป้ารายเดือน (ปี 2026)</h2>
-            <p class="text-xs text-slate-500">เปรียบเทียบ <strong>เป้าบริษัทกำหนด</strong>, <strong>เป้าสาขา/รับปาก</strong> และ <strong>ผลงานปีที่ผ่านมา (2025)</strong></p>
+            <h2 class="font-bold text-base sm:text-lg text-[#1e4378]">🎯 บริหารเป้ารายปี &amp; เป้ารายเดือน (เปรียบเทียบเป้าบริษัท &amp; ผลงานปี 2025)</h2>
+            <p class="text-xs text-slate-500">เดือนที่ปิดยอดแล้วจะถูกล็อกเป้าไว้ • เมื่อปลดล็อกเดือนย้อนหลัง ผลจริงที่แอดมินหยอดสะสมไว้จะไม่ถูกล้าง</p>
           </div>
-          <button onclick="distributeRemainingAnnualEvenly()"
-            class="no-screenshot bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition cursor-pointer">
-            ⚖️ เกลี่ยเป้าสาขาที่เหลือให้ลงตัวตามเป้าปีอัตโนมัติ
-          </button>
+          <div class="flex flex-wrap items-center gap-2 no-screenshot">
+            <button onclick="distributeRemainingAnnualEvenly()"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
+              ⚖️ เกลี่ยเป้าที่เหลือให้เท่ากันทุกเดือนที่เปิดอยู่
+            </button>
+            <button onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg cursor-pointer">
+              📸 แคปเต็มตาราง
+            </button>
+          </div>
         </div>
 
+        <!-- Annual KPI Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums">
-          <!-- Company Target -->
           <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
-            <label class="block text-xs font-bold text-indigo-900 mb-1">🏢 เป้าบริษัทกำหนดทั้งปี 2026</label>
+            <label class="block text-[11px] font-bold text-indigo-900 mb-1">🏢 เป้ารวมบริษัทกำหนด 2026</label>
             <input type="number" step="1000" id="annualCompanyTargetInput" onchange="updateAnnualCompanyTarget()"
-              class="screenshot-clean-input w-full border border-indigo-300 bg-white rounded-lg px-2.5 py-1 text-base sm:text-lg font-extrabold text-indigo-950">
-            <span id="annualCompanyDiffText" class="text-[11px] text-indigo-700 mt-1 block">ผลรวมรายเดือน: 0</span>
+              class="screenshot-clean-input w-full border border-indigo-300 rounded-lg px-2.5 py-1 text-base font-extrabold text-indigo-950 bg-white focus:ring-2 focus:ring-indigo-500">
+            <div class="text-[11px] text-indigo-700 mt-1" id="annualCompanyDiffText">รวมรายเดือนบริษัท: 0</div>
           </div>
 
-          <!-- Branch Target -->
           <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
-            <label class="block text-xs font-bold text-blue-900 mb-1">🎯 เป้าสาขา / รับปากทั้งปี 2026</label>
+            <label class="block text-[11px] font-bold text-blue-900 mb-1">🎯 เป้าสาขา / รับปาก 2026</label>
             <input type="number" step="1000" id="annualTargetInput" onchange="updateAnnualTarget()"
-              class="screenshot-clean-input w-full border border-blue-300 bg-white rounded-lg px-2.5 py-1 text-base sm:text-lg font-extrabold text-blue-950">
-            <span id="annualLastYearTotalText" class="text-[11px] text-blue-700 mt-1 block">ผลงานปี 2025: 0</span>
+              class="screenshot-clean-input w-full border border-blue-300 rounded-lg px-2.5 py-1 text-base font-extrabold text-blue-950 bg-white focus:ring-2 focus:ring-blue-500">
+            <div class="text-[11px] text-blue-700 mt-1" id="annualLastYearTotalText">ผลงานรวมปี 2025: 0</div>
           </div>
 
-          <!-- Locked Actuals -->
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-            <span class="block text-xs font-bold text-emerald-900 mb-1">🔒 ผลงานจริงเดือนที่ปิดยอดแล้ว</span>
-            <div id="annualLockedActualSum" class="text-base sm:text-lg font-extrabold text-emerald-800">0.00</div>
-            <span id="annualLockedCountText" class="text-[11px] text-emerald-700 mt-1 block">ปิดยอดแล้ว 0 เดือน</span>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="block text-[11px] font-bold text-slate-600 mb-1">🔒 ผลงานจริงสะสม (เดือนที่ปิดยอด)</span>
+            <div id="annualLockedActualSum" class="text-base sm:text-lg font-extrabold text-slate-800">0.00</div>
+            <span class="text-[11px] text-slate-500" id="annualLockedCountText">ปิดยอดแล้ว 0 เดือน</span>
           </div>
 
-          <!-- Remaining Target -->
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-            <span class="block text-xs font-bold text-amber-900 mb-1">⏳ เป้าสาขาที่ต้องทำเพิ่ม</span>
+            <span class="block text-[11px] font-bold text-amber-800 mb-1">📌 เป้าคงเหลือสำหรับเดือนที่เปิดอยู่</span>
             <div id="annualRemainingNeeded" class="text-base sm:text-lg font-extrabold text-amber-900">0.00</div>
-            <span id="annualOpenCountText" class="text-[11px] text-amber-700 mt-1 block">เหลือเดือนปรับเป้า 0 เดือน</span>
+            <span class="text-[11px] text-amber-700" id="annualOpenCountText">เหลือเดือนทำงาน 0 เดือน</span>
           </div>
 
-          <!-- Balance Diff -->
-          <div id="annualBalanceCard" class="bg-slate-100 border border-slate-300 rounded-xl p-3 col-span-2 lg:col-span-1">
-            <span class="block text-xs font-bold text-slate-700 mb-1">📌 สถานะการจัดสรรเป้า</span>
-            <div id="annualBalanceStatus" class="text-base sm:text-lg font-extrabold text-slate-900">ลงตัว 0.00</div>
-            <span id="annualBalanceHint" class="text-[11px] text-slate-500 mt-1 block">เทียบเป้าสาขารายปี</span>
+          <div id="annualBalanceCard" class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 col-span-2 lg:col-span-1">
+            <span class="block text-[11px] font-bold text-slate-700 mb-1">⚖️ สถานะจัดสรรเป้าสาขา</span>
+            <div id="annualBalanceStatus" class="text-base sm:text-lg font-extrabold text-emerald-700">ลงตัวพอดี 0.00</div>
+            <span id="annualBalanceHint" class="text-[11px] text-slate-600">ยอดรวมตรงกับเป้าปี</span>
           </div>
         </div>
-      </div>
 
-      <!-- 12-Month Table -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-xs tabular-nums">
+        <!-- Monthly Breakdown Table -->
+        <div class="table-scroll-wrapper overflow-x-auto">
+          <table class="fit-table dense-table w-full border-collapse text-xs tabular-nums">
             <thead>
-              <tr class="bg-[#1e4378] text-white">
-                <th class="border border-slate-400 px-2 py-2.5 text-center no-screenshot">สถานะ</th>
-                <th class="border border-slate-400 px-2 py-2.5 text-left">เดือน</th>
-                <th class="border border-slate-400 px-1.5 py-2.5 text-center">วันงาน</th>
-                <th class="border border-slate-400 px-2 py-2.5 text-right bg-indigo-900/70">เป้าบริษัทกำหนด</th>
-                <th class="border border-slate-400 px-2 py-2.5 text-right bg-slate-700">ผลงานปี 2025</th>
-                <th class="border border-slate-400 px-2 py-2.5 text-right">เป้า New สาขา</th>
-                <th class="border border-slate-400 px-2 py-2.5 text-right">เป้า Renew สาขา</th>
-                <th class="border border-slate-400 px-2 py-2.5 text-right bg-blue-900/60">เป้ารวมสาขา</th>
-                <th class="border border-slate-400 px-2 py-2.5 text-right">ทำได้จริง 2026</th>
-                <th class="border border-slate-400 px-2 py-2.5 text-right">ขาด / เกินเป้าสาขา</th>
-                <th class="border border-slate-400 px-1.5 py-2.5 text-right">% เทียบบริษัท</th>
-                <th class="border border-slate-400 px-1.5 py-2.5 text-right">% เทียบสาขา</th>
-                <th class="border border-slate-400 px-1.5 py-2.5 text-right">% GR (25→26)</th>
+              <tr class="bg-[#1e4378] text-white font-bold">
+                <th class="border border-slate-400 px-2 py-2 text-center no-screenshot">สถานะ</th>
+                <th class="border border-slate-400 px-2 py-2 text-left">เดือน</th>
+                <th class="border border-slate-400 px-1.5 py-2 text-center">วันงาน</th>
+                <th class="border border-slate-400 px-2 py-2 text-right bg-indigo-900/60">เป้าบริษัท 2026</th>
+                <th class="border border-slate-400 px-2 py-2 text-right bg-slate-700/70">ผลงานปี 2025</th>
+                <th class="border border-slate-400 px-2 py-2 text-right bg-emerald-900/50">เป้าสาขา New</th>
+                <th class="border border-slate-400 px-2 py-2 text-right bg-sky-900/50">เป้าสาขา Renew</th>
+                <th class="border border-slate-400 px-2 py-2 text-right">รวมเป้าสาขา</th>
+                <th class="border border-slate-400 px-2 py-2 text-right">ผลงานจริง 2026</th>
+                <th class="border border-slate-400 px-2 py-2 text-right">คงเหลือเทียบสาขา</th>
+                <th class="border border-slate-400 px-1.5 py-2 text-right">%บริษัท</th>
+                <th class="border border-slate-400 px-1.5 py-2 text-right">%สาขา</th>
+                <th class="border border-slate-400 px-1.5 py-2 text-right">%GR ปีก่อน</th>
               </tr>
             </thead>
             <tbody id="annualMonthlyTableBody"></tbody>
@@ -569,39 +660,46 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 4: CHARTS & ANALYTICS (แท็บกราฟเปรียบเทียบผลงาน)                  -->
-    <!-- ===================================================================== -->
+    <!-- =====================================================================
+         TAB 4: ANALYTICS & COMPARISON CHARTS (แท็บกราฟเปรียบเทียบผลงาน)
+         ===================================================================== -->
     <section id="tab-charts" class="tab-section hidden space-y-5">
-      <!-- KPI Highlight Banner -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums" id="chartsSummaryCards"></div>
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-screenshot">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg text-[#1e4378]">📈 แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย &amp; ผลงานปีที่ผ่านมา (2025 vs 2026)</h2>
+          <p class="text-xs text-slate-500">อัปเดตอัตโนมัติจากตารางเป้ารายปีและผลงานจริงที่แอดมินบันทึกสะสม</p>
+        </div>
+        <button onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-lg shadow cursor-pointer">
+          📸 แคปหน้ากราฟทั้งหมด
+        </button>
+      </div>
 
-      <!-- Main Combo Chart: Company Target vs Branch Target vs Actual 2026 vs Last Year 2025 -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <div id="chartsSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums"></div>
+
+      <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="font-extrabold text-base text-slate-900">📊 กราฟเปรียบเทียบรายเดือน: เป้าบริษัท vs เป้าสาขา vs ผลงานจริง 2026 vs ปี 2025</h3>
-            <p class="text-xs text-slate-500">แสดงแนวโน้มเบี้ยประกันภัยรวมทุกเดือน (หน่วย: ล้านบาท)</p>
+            <h3 class="font-bold text-sm sm:text-base text-slate-800">📊 เปรียบเทียบผลงานรายเดือน: ปี 2026 vs ปี 2025 vs เป้าบริษัท &amp; เป้าสาขา</h3>
+            <p class="text-xs text-slate-500">แท่งสีน้ำเงิน = ผลงานจริง 2026 | แท่งสีเทา = ผลงานปี 2025 | เส้นสีม่วง = เป้าบริษัท | เส้นสีส้ม = เป้าสาขา</p>
           </div>
         </div>
-        <div class="relative h-80 w-full">
+        <div class="relative h-80 sm:h-96 w-full">
           <canvas id="monthlyComparisonChart"></canvas>
         </div>
       </div>
 
-      <!-- Two Sub-Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-          <h3 class="font-extrabold text-sm sm:text-base text-slate-900 mb-1">📈 กราฟยอดสะสมรายปี (YTD Cumulative Progress)</h3>
-          <p class="text-xs text-slate-500 mb-3">เปรียบเทียบเส้นสะสมเป้าบริษัท, เป้าสาขา และผลงานจริงสะสมปี 2026</p>
+        <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <h3 class="font-bold text-sm sm:text-base text-slate-800 mb-1">🚀 กราฟเส้นยอดสะสมทั้งปี (Cumulative YTD 2026 vs เป้าหมาย)</h3>
+          <p class="text-xs text-slate-500 mb-3">เปรียบเทียบอัตราเร่งเบี้ยสะสมทั้งปีเทียบกับเป้าบริษัทและเป้าสาขา</p>
           <div class="relative h-72 w-full">
             <canvas id="cumulativeYtdChart"></canvas>
           </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-          <h3 class="font-extrabold text-sm sm:text-base text-slate-900 mb-1">🧱 สัดส่วนผลงานจริง New vs Renew รายเดือน (ปี 2026)</h3>
-          <p class="text-xs text-slate-500 mb-3">แยกสัดส่วนงานใหม่และงานต่ออายุในแต่ละเดือน</p>
+        <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <h3 class="font-bold text-sm sm:text-base text-slate-800 mb-1">🧩 สัดส่วนผลงานจริงรายเดือน แยกงาน New vs Renew (ปี 2026)</h3>
+          <p class="text-xs text-slate-500 mb-3">สัดส่วนเบี้ยงานใหม่ (สีเขียว) และงานต่ออายุ (สีฟ้า) ในแต่ละเดือน</p>
           <div class="relative h-72 w-full">
             <canvas id="newRenewStackChart"></canvas>
           </div>
@@ -609,14 +707,14 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 5: HOLIDAY MANAGEMENT                                             -->
-    <!-- ===================================================================== -->
+    <!-- =====================================================================
+         TAB 5: HOLIDAY MANAGEMENT (แท็บจัดการวันหยุด)
+         ===================================================================== -->
     <section id="tab-holidays" class="tab-section hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-        <div class="md:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-4 h-fit no-screenshot">
-          <h2 class="font-bold text-base text-slate-900 mb-1">🗓️ เพิ่มวันหยุดสาขา (ปี 2026)</h2>
-          <p class="text-xs text-slate-500 mb-4">วันหยุดที่เพิ่มจะถูกหักออกจากจำนวนวันทำงานอัตโนมัติ (วันเสาร์-อาทิตย์ถูกหักให้อัตโนมัติอยู่แล้ว)</p>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 screenshot-grid-single">
+        <div class="md:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-5 h-fit no-screenshot">
+          <h2 class="font-bold text-base text-[#1e4378] mb-1">🗓️ บันทึกวันหยุดนักขัตฤกษ์ / วันหยุดพิเศษ</h2>
+          <p class="text-xs text-slate-500 mb-4">วันที่บันทึกในหน้านี้จะไม่ถูกนับเป็นวันทำงาน และระบบจะไม่นำมาหารเป้ารายสัปดาห์และเป้ารายวันคงเหลือ</p>
           <form onsubmit="handleAddHoliday(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">วันที่หยุด</label>
@@ -624,26 +722,31 @@
                 class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อวันหยุด</label>
-              <input type="text" id="holidayNameInput" placeholder="เช่น วันหยุดชดเชย / วันหยุดพิเศษสาขา" required
+              <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อวันหยุด / รายละเอียด</label>
+              <input type="text" id="holidayNameInput" required placeholder="เช่น วันหยุดชดเชย / วันหยุดบริษัท"
                 class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
             </div>
             <button type="submit"
-              class="w-full bg-[#1e4378] hover:bg-[#16335c] text-white font-bold py-2 rounded-lg text-sm cursor-pointer">
-              ➕ เพิ่มวันหยุด
+              class="w-full bg-[#1e4378] hover:bg-[#16335c] text-white font-bold py-2.5 rounded-lg text-sm shadow transition cursor-pointer">
+              ➕ เพิ่มวันหยุดเข้าระบบ
             </button>
           </form>
         </div>
 
-        <div class="md:col-span-7 screenshot-expand bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
-            <h3 class="font-bold text-sm text-slate-800">รายการวันหยุดนักขัตฤกษ์และวันหยุดสาขา</h3>
-            <span id="holidayTotalBadge" class="text-xs font-bold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">0 วัน</span>
+        <div class="md:col-span-7 screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#1e4378] text-white px-4 py-3 flex items-center justify-between">
+            <h3 class="font-bold text-sm">รายการวันหยุดที่บันทึกไว้ในระบบ</h3>
+            <div class="flex items-center gap-2">
+              <span id="holidayTotalBadge" class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full">0 วัน</span>
+              <button onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 text-slate-900 font-bold text-xs px-2.5 py-1 rounded cursor-pointer">
+                📸 แคปเต็มตาราง
+              </button>
+            </div>
           </div>
-          <div class="overflow-x-auto max-h-[500px]">
-            <table class="w-full text-sm border-collapse">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 text-xs">
+          <div class="table-scroll-wrapper overflow-x-auto max-h-[520px]">
+            <table class="fit-table w-full text-sm border-collapse">
+              <thead class="bg-slate-100 sticky top-0">
+                <tr>
                   <th class="border-b border-slate-200 px-4 py-2 text-left">วันที่</th>
                   <th class="border-b border-slate-200 px-4 py-2 text-center">วัน</th>
                   <th class="border-b border-slate-200 px-4 py-2 text-left">รายละเอียดวันหยุด</th>
@@ -657,19 +760,19 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 6: STAFF & AVATAR SETTINGS                                        -->
-    <!-- ===================================================================== -->
-    <section id="tab-staff" class="tab-section hidden space-y-5">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+    <!-- =====================================================================
+         TAB 6: STAFF & AVATAR SETTINGS (ตั้งค่าทีม & รูปโปรไฟล์)
+         ===================================================================== -->
+    <section id="tab-staff" class="tab-section hidden space-y-5 no-screenshot">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="font-bold text-base text-slate-900">👥 จัดการรายชื่อผู้รับผิดชอบ & รูปโปรไฟล์</h2>
-            <p class="text-xs text-slate-500">อัปโหลดรูปโปรไฟล์ขนาดเล็กสำหรับแสดงหน้าชื่อในตารางรายงานรายวัน</p>
+            <h2 class="font-bold text-base text-[#1e4378]">👥 จัดการรายชื่อผู้รับผิดชอบและรูปโปรไฟล์เล็กๆ</h2>
+            <p class="text-xs text-slate-500">อัปโหลดรูปภาพหรือแก้ไขชื่อเพื่อให้แสดงคู่กับชื่อในตารางรายงานรายวันสำหรับแคปจอ</p>
           </div>
           <button onclick="addNewStaffMember()"
-            class="no-screenshot bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg cursor-pointer">
-            ➕ เพิ่มรายชื่อผู้รับผิดชอบ
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
+            ➕ เพิ่มรายชื่อพนักงาน
           </button>
         </div>
 
@@ -679,60 +782,63 @@
 
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: EDIT INDIVIDUAL STAFF ENTRY HISTORY (PENCIL ICON)              -->
-  <!-- ===================================================================== -->
-  <div id="historyModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
-      <div class="bg-[#1e4378] text-white px-4 py-3 flex items-center justify-between">
+  <!-- MODAL 1: EDIT ENTRY HISTORY -->
+  <div id="historyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="bg-[#1e4378] text-white px-5 py-3.5 flex items-center justify-between">
         <div>
-          <h3 id="historyModalTitle" class="font-bold text-base">ประวัติการหยอดเบี้ย</h3>
-          <p id="historyModalSubtitle" class="text-xs text-blue-200">วันที่ 09/12/2026</p>
+          <h3 class="font-bold text-base" id="historyModalTitle">ประวัติการหยอดเบี้ย</h3>
+          <p class="text-xs text-blue-200" id="historyModalSubtitle">วันที่ --/--/----</p>
         </div>
-        <button onclick="closeHistoryModal()" class="text-white hover:text-amber-300 text-xl font-bold px-2 cursor-pointer">✕</button>
+        <button onclick="closeHistoryModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
       </div>
-      <div id="historyModalList" class="p-4 space-y-2.5 max-h-96 overflow-y-auto"></div>
-      <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end">
-        <button onclick="closeHistoryModal()" class="bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-lg cursor-pointer">
-          เสร็จสิ้น
+      <div class="p-4 max-h-96 overflow-y-auto space-y-2.5" id="historyModalList"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center">
+        <span class="text-xs text-slate-500">แก้ไขตัวเลขหรือลบรายการได้ทันที (รองรับปุ่มย้อนกลับ)</span>
+        <button onclick="closeHistoryModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+          ปิดหน้าต่าง
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: BACKUP & RESTORE JSON                                          -->
-  <!-- ===================================================================== -->
-  <div id="dataModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
-        <h3 class="font-bold text-base">💾 สำรอง / กู้คืนข้อมูลระบบ</h3>
-        <button onclick="closeDataModal()" class="text-white hover:text-amber-300 text-xl font-bold px-2 cursor-pointer">✕</button>
+  <!-- MODAL 2: BACKUP / RESTORE JSON DATA -->
+  <div id="dataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-[#1e4378] text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base">💾 สำรอง / โอนย้ายข้อมูลระบบ</h3>
+        <button onclick="closeDataModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
       </div>
-      <div class="p-4 space-y-3 text-sm">
-        <p class="text-xs text-slate-600">ข้อมูลทั้งหมดถูกบันทึกอัตโนมัติในเบราว์เซอร์และซิงค์ขึ้น Google Apps Script คุณสามารถดาวน์โหลดไฟล์สำรอง (.json) เก็บไว้ได้</p>
-        <button onclick="exportBackupJson()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-xs cursor-pointer">
+      <div class="p-5 space-y-4 text-sm">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-900">
+          <strong>🔗 เชื่อมต่อ Google Apps Script (V2):</strong><br/>
+          <span class="break-all text-[11px] text-blue-700">https://script.google.com/macros/s/AKfycbwcBDySn2iO3lH6aQ8v5s9sVedtPGGRLAUL-8MuxxN4LFLaY_ijwYbGHzrcUXMiHcBiyw/exec</span>
+        </div>
+        <button onclick="exportBackupJson()"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg shadow transition cursor-pointer">
           ⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)
         </button>
-        <label class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-xs cursor-pointer">
-          ⬆️ นำเข้าไฟล์สำรองข้อมูล (.json)
-          <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
-        </label>
-        <hr class="my-2">
-        <button onclick="resetToDefaultSeedData()" class="w-full bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold py-2 rounded-lg text-xs cursor-pointer">
-          ⚠️ รีเซ็ตกลับเป็นข้อมูลเริ่มต้น
-        </button>
+        <div class="border-t border-slate-200 pt-3">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">⬆️ นำเข้าไฟล์สำรองข้อมูล (.json)</label>
+          <input type="file" accept=".json" onchange="importBackupJson(event)"
+            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+        </div>
+        <div class="border-t border-slate-200 pt-3">
+          <button onclick="resetToDefaultSeedData()"
+            class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-2 rounded-lg text-xs transition cursor-pointer">
+            🔄 รีเซ็ตกลับเป็นข้อมูลตั้งต้น (สาขานครสวรรค์ 2026)
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- =========================================================================
+       EMBEDDED JAVASCRIPT + GOOGLE APPS SCRIPT CLOUD SYNC (V2)
+       ========================================================================= -->
   <script>
-    /* ============================================================================
-       NSW PREMIUM TRACKER & DYNAMIC GOAL MANAGEMENT SYSTEM
-       สาขานครสวรรค์ (NSW) • กรุงเทพประกันภัย
-       ============================================================================ */
-
-    const GAS_WEB_APP_URL = https://script.google.com/macros/s/AKfycbwcBDySn2iO3lH6aQ8v5s9sVedtPGGRLAUL-8MuxxN4LFLaY_ijwYbGHzrcUXMiHcBiyw/exec
+    // URL Google Apps Script Web App ล่าสุดของสาขานครสวรรค์ (V2 - รองรับช่องคำแซวแอดมิน)
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwcBDySn2iO3lH6aQ8v5s9sVedtPGGRLAUL-8MuxxN4LFLaY_ijwYbGHzrcUXMiHcBiyw/exec';
     const STORAGE_KEY = 'nsw_premium_tracker_v3';
 
     const THAI_MONTHS = [
@@ -836,71 +942,60 @@
     /* ============================================================================
        GOOGLE APPS SCRIPT CLOUD SYNC (เชื่อมต่อฐานข้อมูลออนไลน์)
        ============================================================================ */
-    function updateSyncBadge(text, isError = false) {
-      const badge = document.getElementById('cloudSyncStatus');
-      if (!badge) return;
-      badge.textContent = text;
-      badge.className = isError
-        ? 'bg-amber-500/20 text-amber-200 px-2 py-0.5 rounded-full text-[11px] font-semibold'
-        : 'bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-semibold';
+    function setSyncStatus(text, colorClass = 'text-emerald-300') {
+      const el = document.getElementById('cloudSyncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `bg-white/10 ${colorClass} px-2 py-0.5 rounded-full text-[11px] font-semibold`;
     }
 
     async function fetchFromGoogleAppsScript(showAlert = false) {
       if (!GAS_WEB_APP_URL) return;
-      updateSyncBadge('⏳ กำลังซิงค์ข้อมูลจากคลาวด์...');
+      setSyncStatus('⏳ กำลังซิงค์ข้อมูลจากคลาวด์...', 'text-amber-300');
       try {
-        const urlWithBypass = `${GAS_WEB_APP_URL}?t=${Date.now()}`;
-        const response = await fetch(urlWithBypass, {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        const data = await response.json();
+        const res = await fetch(GAS_WEB_APP_URL, { method: 'GET', cache: 'no-store' });
+        const data = await res.json();
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
         if (remoteState && remoteState.staff && remoteState.monthlyConfigs) {
-          const currentSelectedDate = state.selectedDate;
+          const keepSelectedDate = state.selectedDate;
           state = {
             ...DEFAULT_SEED_STATE,
             ...remoteState,
             dailyTeases: remoteState.dailyTeases || {},
-            selectedDate: currentSelectedDate || remoteState.selectedDate || '2026-12-09',
+            selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
             monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(remoteState.monthlyConfigs || {}) }
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
-          updateSyncBadge('🟢 ซิงค์ออนไลน์แล้ว');
+          setSyncStatus('🟢 ซิงค์ออนไลน์แล้ว', 'text-emerald-300');
           if (showAlert) alert('ดึงข้อมูลล่าสุดจาก Google Apps Script เรียบร้อยแล้วครับ!');
-        } else if (data && data.status === 'empty') {
+        } else {
+          // หากในคลาวด์ยังว่างเปล่า ให้ส่งข้อมูลเริ่มต้นขึ้นไปเก็บ
           await pushToGoogleAppsScript();
-          if (showAlert) alert('ส่งข้อมูลเริ่มต้นขึ้น Google Sheets เรียบร้อยแล้วครับ!');
+          setSyncStatus('🟢 เชื่อมต่อออนไลน์แล้ว', 'text-emerald-300');
         }
       } catch (err) {
-        console.warn('Google Apps Script GET error:', err);
-        updateSyncBadge('⚠️ ออฟไลน์ (ใช้ข้อมูลในเครื่อง)', true);
-        if (showAlert) alert('ไม่สามารถเชื่อมต่อ Google Apps Script ได้ชั่วคราว กรุณาตรวจสอบสิทธิ์ Deploy เป็น "ทุกคน (Anyone)" ครับ');
+        console.warn('Cloud fetch fallback to local:', err);
+        setSyncStatus('⚠️ ออฟไลน์ (ใช้ข้อมูลในเครื่อง)', 'text-amber-300');
+        if (showAlert) alert('ไม่สามารถเชื่อมต่อ Google Apps Script ได้ชั่วคราว ระบบกำลังใช้ข้อมูลในเครื่องครับ');
       }
     }
 
     async function pushToGoogleAppsScript() {
       if (!GAS_WEB_APP_URL) return;
-      updateSyncBadge('⏳ กำลังบันทึกขึ้นคลาวด์...');
+      setSyncStatus('⏳ กำลังบันทึกขึ้นคลาวด์...', 'text-amber-300');
       try {
-        const response = await fetch(GAS_WEB_APP_URL, {
+        await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
-          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'saveState', state: state })
         });
-        const resJson = await response.json();
-        if (resJson && resJson.status === 'success') {
-          const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-          updateSyncBadge(`🟢 บันทึกออนไลน์แล้ว (${timeStr})`);
-        } else {
-          throw new Error(resJson.message || 'Save failed');
-        }
+        const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus(`🟢 บันทึกออนไลน์แล้ว (${nowTime})`, 'text-emerald-300');
       } catch (err) {
-        console.warn('Google Apps Script POST error:', err);
-        updateSyncBadge('⚠️ บันทึกในเครื่องแล้ว (รอซิงค์)', true);
+        console.warn('Cloud save failed:', err);
+        setSyncStatus('⚠️ บันทึกในเครื่องแล้ว (รอซิงค์)', 'text-amber-300');
       }
     }
 
@@ -917,7 +1012,8 @@
       if (undoStack.length === 0) return;
       const previousJson = undoStack.pop();
       state = JSON.parse(previousJson);
-      saveState(false);
+      if (!state.dailyTeases) state.dailyTeases = {};
+      saveState();
       updateUndoButtonUI();
       renderAll();
       if (currentHistoryModalStaffId) {
@@ -960,22 +1056,22 @@
       return JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
     }
 
-    function saveState(skipCloudSync = false) {
+    function saveState() {
+      if (!state.dailyTeases) state.dailyTeases = {};
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (!skipCloudSync) {
-        clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(() => {
-          pushToGoogleAppsScript();
-        }, 300);
-      }
+      clearTimeout(syncTimeout);
+      syncTimeout = setTimeout(() => {
+        pushToGoogleAppsScript();
+      }, 400);
     }
 
-    function escapeHtmlAttr(str) {
+    function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function formatMoney(val) {
@@ -1166,7 +1262,7 @@
       const val = document.getElementById('dailyDateInput').value;
       if (!val) return;
       state.selectedDate = val;
-      saveState(true);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderDailyTab();
     }
 
@@ -1175,14 +1271,14 @@
       dt.setDate(dt.getDate() + days);
       state.selectedDate = toIsoDate(dt);
       document.getElementById('dailyDateInput').value = state.selectedDate;
-      saveState(true);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderDailyTab();
     }
 
     function setTodayDailyDate() {
       state.selectedDate = toIsoDate(new Date());
       document.getElementById('dailyDateInput').value = state.selectedDate;
-      saveState(true);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderDailyTab();
     }
 
@@ -1217,20 +1313,36 @@
       renderDailyTab();
     }
 
-    function updateStaffDailyTease(staffId, text) {
+    /* --- Admin Tease / Comment Handlers (V2) --- */
+    function onTeaseStaffChange() {
+      const staffId = document.getElementById('teaseStaffSelect').value;
       const dateKey = state.selectedDate;
-      if (!state.dailyTeases) state.dailyTeases = {};
-      if (!state.dailyTeases[dateKey]) state.dailyTeases[dateKey] = {};
-      const cleaned = text.trim();
-      if (state.dailyTeases[dateKey][staffId] === cleaned) return;
+      const currentMsg = (state.dailyTeases && state.dailyTeases[dateKey] && state.dailyTeases[dateKey][staffId]) || '';
+      document.getElementById('teaseMessageInput').value = currentMsg;
+    }
+
+    function saveAdminTease() {
+      const staffId = document.getElementById('teaseStaffSelect').value;
+      const msg = document.getElementById('teaseMessageInput').value.trim();
+      const dateKey = state.selectedDate;
 
       pushUndoSnapshot();
-      if (cleaned) {
-        state.dailyTeases[dateKey][staffId] = cleaned;
+      if (!state.dailyTeases) state.dailyTeases = {};
+      if (!state.dailyTeases[dateKey]) state.dailyTeases[dateKey] = {};
+
+      if (msg) {
+        state.dailyTeases[dateKey][staffId] = msg;
       } else {
         delete state.dailyTeases[dateKey][staffId];
       }
+
       saveState();
+      renderDailyTab();
+    }
+
+    function clearAdminTease() {
+      document.getElementById('teaseMessageInput').value = '';
+      saveAdminTease();
     }
 
     function copyStaffSumToAdmin() {
@@ -1274,19 +1386,29 @@
       if (isHoliday(dateIso)) holidayBadge.classList.remove('hidden');
       else holidayBadge.classList.add('hidden');
 
+      const staffOptionsHtml = state.staff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+
       const staffSelect = document.getElementById('entryStaffSelect');
       const prevSelectedStaff = staffSelect.value;
-      staffSelect.innerHTML = state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      staffSelect.innerHTML = staffOptionsHtml;
       if (prevSelectedStaff && state.staff.some(s => s.id === prevSelectedStaff)) {
         staffSelect.value = prevSelectedStaff;
       }
+
+      const teaseSelect = document.getElementById('teaseStaffSelect');
+      const prevTeaseStaff = teaseSelect.value;
+      teaseSelect.innerHTML = staffOptionsHtml;
+      if (prevTeaseStaff && state.staff.some(s => s.id === prevTeaseStaff)) {
+        teaseSelect.value = prevTeaseStaff;
+      }
+      onTeaseStaffChange();
 
       const adminDay = state.adminDailyActuals[dateIso] || { new: '', renew: '' };
       document.getElementById('adminNewInput').value = adminDay.new !== '' ? adminDay.new : '';
       document.getElementById('adminRenewInput').value = adminDay.renew !== '' ? adminDay.renew : '';
 
       const entries = state.dailyEntries[dateIso] || [];
-      const dayTeases = (state.dailyTeases && state.dailyTeases[dateIso]) ? state.dailyTeases[dateIso] : {};
+      const dayTeases = (state.dailyTeases && state.dailyTeases[dateIso]) || {};
       let grandNew = 0;
       let grandRenew = 0;
 
@@ -1296,7 +1418,7 @@
         const sumNew = personEntries.filter(e => e.type === 'new').reduce((acc, cur) => acc + Number(cur.amount), 0);
         const sumRenew = personEntries.filter(e => e.type === 'renew').reduce((acc, cur) => acc + Number(cur.amount), 0);
         const sumTotal = sumNew + sumRenew;
-        const teaseText = dayTeases[person.id] || '';
+        const teaseMsg = String(dayTeases[person.id] || '').trim();
 
         grandNew += sumNew;
         grandRenew += sumRenew;
@@ -1305,30 +1427,27 @@
           <tr class="hover:bg-slate-50 transition">
             <td class="border border-slate-400 px-2.5 py-1.5 font-bold text-slate-900 bg-white">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-1 min-w-0">
-                  <img src="${person.avatar}" alt="${person.name}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
-                  <span class="shrink-0">${person.name}</span>
-                  <input type="text"
-                    value="${escapeHtmlAttr(teaseText)}"
-                    onchange="updateStaffDailyTease('${person.id}', this.value)"
-                    placeholder="💬 แซว..."
-                    title="ช่องพิมพ์คำแซวของแอดมิน (ซ่อนช่องว่างอัตโนมัติตอนแคปรูป)"
-                    class="tease-input screenshot-clean-input flex-1 min-w-[75px] bg-amber-50/80 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-amber-400 rounded px-2 py-0.5 text-xs font-semibold text-amber-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none">
+                <div class="flex items-center gap-2 min-w-0">
+                  <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
+                  <div class="min-w-0">
+                    <div class="leading-tight">${escapeHtml(person.name)}</div>
+                    ${teaseMsg ? `<div class="text-[11px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 rounded px-1.5 py-0.5 mt-0.5 inline-block leading-snug">💬 ${escapeHtml(teaseMsg)}</div>` : ''}
+                  </div>
                 </div>
-                <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${person.name}"
+                <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${escapeHtml(person.name)}"
                   class="no-screenshot shrink-0 text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1">
                   <span>✏️</span>
                   ${personEntries.length > 0 ? `<span class="text-[10px] font-bold text-blue-700">(${personEntries.length})</span>` : ''}
                 </button>
               </div>
             </td>
-            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-medium text-slate-800 bg-white">
+            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-medium text-slate-800 bg-white align-middle">
               ${formatMoney(sumNew)}
             </td>
-            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-medium text-slate-800 bg-white">
+            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-medium text-slate-800 bg-white align-middle">
               ${formatMoney(sumRenew)}
             </td>
-            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-bold text-slate-900 bg-white">
+            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-bold text-slate-900 bg-white align-middle">
               ${formatMoney(sumTotal)}
             </td>
           </tr>
@@ -1438,7 +1557,7 @@
               </span>
               <span class="text-xs text-slate-400">รายการที่ ${idx + 1} ${item.timestamp ? `(${item.timestamp})` : ''}</span>
             </div>
-            ${item.note ? `<div class="text-xs text-slate-600">หมายเหตุ: ${item.note}</div>` : ''}
+            ${item.note ? `<div class="text-xs text-slate-600">หมายเหตุ: ${escapeHtml(item.note)}</div>` : ''}
           </div>
           <div class="flex items-center gap-2">
             <input type="number" step="0.01" value="${item.amount}"
@@ -1876,7 +1995,7 @@
     }
 
     /* ============================================================================
-       TAB 4: ANALYTICS & COMPARISON CHARTS
+       TAB 4: ANALYTICS & COMPARISON CHARTS (แท็บกราฟเปรียบเทียบผลงาน)
        ============================================================================ */
     function renderChartsTab() {
       const monthKeys = Array.from({ length: 12 }, (_, idx) => `2026-${String(idx + 1).padStart(2, '0')}`);
@@ -2163,7 +2282,7 @@
           <tr class="hover:bg-slate-50">
             <td class="border-b border-slate-200 px-4 py-2 font-bold text-slate-800">${formatDateDMY(h.date)}</td>
             <td class="border-b border-slate-200 px-4 py-2 text-center text-xs font-semibold text-rose-600">${dow}</td>
-            <td class="border-b border-slate-200 px-4 py-2 text-slate-700">${h.name}</td>
+            <td class="border-b border-slate-200 px-4 py-2 text-slate-700">${escapeHtml(h.name)}</td>
             <td class="border-b border-slate-200 px-4 py-2 text-center no-screenshot">
               <button onclick="removeHoliday('${h.date}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold cursor-pointer">
                 ลบ
@@ -2181,9 +2300,9 @@
       const grid = document.getElementById('staffSettingsGrid');
       grid.innerHTML = state.staff.map(person => `
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex items-center gap-3.5">
-          <img src="${person.avatar}" alt="${person.name}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow">
+          <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow">
           <div class="flex-1 space-y-2">
-            <input type="text" value="${person.name}"
+            <input type="text" value="${escapeHtml(person.name)}"
               onchange="updateStaffName('${person.id}', this.value)"
               class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold bg-white">
             <div class="flex items-center justify-between gap-2">
@@ -2301,8 +2420,11 @@
           const imported = JSON.parse(e.target.result);
           if (imported && imported.staff && imported.monthlyConfigs) {
             pushUndoSnapshot();
-            state = imported;
-            if (!state.dailyTeases) state.dailyTeases = {};
+            state = {
+              ...DEFAULT_SEED_STATE,
+              ...imported,
+              dailyTeases: imported.dailyTeases || {}
+            };
             saveState();
             renderAll();
             closeDataModal();
