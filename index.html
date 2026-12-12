@@ -225,15 +225,23 @@
               class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
           <div class="pt-4 sm:pt-5 flex items-center gap-1.5">
-            <button onclick="shiftDailyDate(-1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">◀ วันก่อนหน้า</button>
-            <button onclick="setTodayDailyDate()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer">วันนี้</button>
-            <button onclick="shiftDailyDate(1)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">วันถัดไป ▶</button>
+            <button onclick="shiftDailyWorkDate(-1)" title="ย้อนกลับ 1 วันทำงาน (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
+              class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
+              ◀ วันทำงานก่อนหน้า
+            </button>
+            <button onclick="setTodayDailyDate()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer">
+              วันนี้
+            </button>
+            <button onclick="shiftDailyWorkDate(1)" title="เลื่อนไป 1 วันทำงานถัดไป (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
+              class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
+              วันทำงานถัดไป ▶
+            </button>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <div id="dailyHolidayBadge" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
-            🚫 วันหยุดนักขัตฤกษ์ / วันหยุดสาขา
+            🚫 วันหยุดเสาร์-อาทิตย์ / วันหยุดพิเศษ
           </div>
           <div class="text-right">
             <span class="text-xs text-slate-500 block">เดือนที่กำลังดูข้อมูล</span>
@@ -242,10 +250,10 @@
         </div>
       </div>
 
+      <!-- TOP SECTION: STAFF ENTRY (LEFT) + REPORT TABLE (RIGHT) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start screenshot-grid-single">
-        <!-- LEFT COLUMN: Quick Entry Form + Admin 1-Day Lag Entry + Admin Daily Banter -->
-        <div class="lg:col-span-5 space-y-5 no-screenshot">
-          <!-- 1. Staff Self-Entry Card -->
+        <!-- LEFT COLUMN: Staff Self-Entry Form Only (ไม่ขวางสายตา) -->
+        <div class="lg:col-span-5 no-screenshot">
           <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="bg-[#2c5282] text-white px-4 py-3 flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -298,77 +306,16 @@
               </button>
             </form>
           </div>
-
-          <!-- 2. Admin 1-Day Lag Official Actuals Card -->
-          <div class="bg-white rounded-xl shadow-sm border border-amber-300 overflow-hidden">
-            <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">🛡️</span>
-                <div>
-                  <h2 class="font-bold text-sm">แอดมินหยอดยอดจริง (ย้อนหลัง 1 วัน)</h2>
-                  <p class="text-[11px] text-amber-100">ใช้ตัดยอดสะสมรายเดือน / รายสัปดาห์ / รายปี</p>
-                </div>
-              </div>
-            </div>
-            <div class="p-4 space-y-3 bg-amber-50/40">
-              <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-amber-200">
-                กำลังบันทึกผลจริงของวันที่: <strong id="adminTargetDateLabel" class="text-amber-800">09/12/2026</strong>
-                <span class="block text-[11px] text-slate-500 mt-0.5">* ยอดนี้จะถูกนำไปคำนวณ "ยอดสะสมย้อนหลัง 1 วัน" และเชื่อมไปยังหน้าเป้ารายสัปดาห์/รายปี</span>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-emerald-800 mb-1">ผลจริง New สุทธิ (บาท)</label>
-                  <input type="number" step="0.01" id="adminNewInput" placeholder="0.00"
-                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-sky-800 mb-1">ผลจริง Renew สุทธิ (บาท)</label>
-                  <input type="number" step="0.01" id="adminRenewInput" placeholder="0.00"
-                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <button type="button" onclick="copyStaffSumToAdmin()"
-                  class="flex-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold py-2 rounded-lg text-xs transition cursor-pointer">
-                  📋 ดึงยอดรวมทีมงานวันนี้
-                </button>
-                <button type="button" onclick="saveAdminActuals()"
-                  class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
-                  💾 บันทึกยอดจริงแอดมิน
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. Admin Daily Banter / Teasing Card (ช่องแซวรายวันสำหรับแอดมิน) -->
-          <div class="bg-white rounded-xl shadow-sm border border-fuchsia-300 overflow-hidden">
-            <div class="bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white px-4 py-3 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">💬</span>
-                <div>
-                  <h2 class="font-bold text-sm">แอดมินพิมพ์คำแซวประจำวัน (สีเด่นหลังชื่อ)</h2>
-                  <p class="text-[11px] text-fuchsia-100">ขึ้นป้ายสีสดหลังชื่อในตารางด้านขวาเฉพาะวันที่ <span id="banterDateLabel" class="underline font-bold">09/12/2026</span></p>
-                </div>
-              </div>
-              <button type="button" onclick="clearDailyBanters()" title="ล้างคำแซวของวันนี้ทั้งหมด"
-                class="text-[11px] bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer">
-                ล้างวันนี้
-              </button>
-            </div>
-            <div id="dailyBanterInputsContainer" class="p-3.5 space-y-2.5 bg-fuchsia-50/40">
-              <!-- Populated dynamically by JS -->
-            </div>
-          </div>
         </div>
 
-        <!-- RIGHT COLUMN: REPORT TABLE FOR SCREENSHOT -->
-        <div class="lg:col-span-7 space-y-5">
+        <!-- RIGHT COLUMN: REPORT TABLE FOR SCREENSHOT (พร้อมแก้ไขคำแซวหลังชื่อโดยตรง) -->
+        <div class="lg:col-span-7">
           <div id="reportTableCard" class="screenshot-card bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden">
             <div class="table-scroll-wrapper overflow-x-auto">
               <table class="fit-table w-full border-collapse text-sm tabular-nums">
                 <thead>
                   <tr>
-                    <th rowspan="3" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-2.5 text-center align-middle w-[38%]">
+                    <th rowspan="3" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-2.5 text-center align-middle w-[34%]">
                       <div class="flex flex-col items-center justify-center gap-1">
                         <div class="text-base font-bold tracking-wide flex items-center gap-1.5">
                           <span class="bg-white/20 px-1.5 py-0.5 rounded text-xs">📅</span>
@@ -377,44 +324,45 @@
                         <div class="text-sm font-semibold text-blue-100">สาขานครสวรรค์</div>
                       </div>
                     </th>
-                    <th colspan="3" id="reportDateHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1.5 text-center font-bold text-base">
+                    <th colspan="4" id="reportDateHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1.5 text-center font-bold text-base">
                       09/12/2026
                     </th>
                   </tr>
                   <tr>
-                    <th colspan="3" id="reportDayHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1 text-center font-bold text-sm">
+                    <th colspan="4" id="reportDayHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1 text-center font-bold text-sm">
                       Wed
                     </th>
                   </tr>
                   <tr>
-                    <th class="bg-[#e2efda] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[20%]">New</th>
-                    <th class="bg-[#ddebf7] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[20%]">Renew</th>
-                    <th class="bg-[#fce4d6] text-slate-900 border border-slate-400 px-2.5 py-1.5 text-center font-bold w-[22%]">รวม</th>
+                    <th class="bg-[#e2efda] text-slate-900 border border-slate-400 px-2 py-1.5 text-center font-bold w-[16%]">New</th>
+                    <th class="bg-[#ddebf7] text-slate-900 border border-slate-400 px-2 py-1.5 text-center font-bold w-[16%]">Renew</th>
+                    <th class="bg-[#fce4d6] text-slate-900 border border-slate-400 px-2 py-1.5 text-center font-bold w-[17%]">รวม</th>
+                    <th class="bg-[#e9d8fd] text-indigo-950 border border-slate-400 px-2 py-1.5 text-center font-bold w-[17%]">รวมทั้งเดือน</th>
                   </tr>
                   <tr>
                     <th class="bg-[#f8fafc] text-slate-900 border border-slate-400 px-3 py-1.5 text-center font-bold">
                       รายชื่อผู้รับผิดชอบ
                     </th>
-                    <th colspan="3" class="bg-[#f8fafc] text-slate-500 border border-slate-400 px-2 py-1 text-right text-[11px] font-normal">
-                      หน่วย: บาท (คลิก ✏️ เพื่อแก้ไขประวัติการหยอด)
+                    <th colspan="4" class="bg-[#f8fafc] text-slate-500 border border-slate-400 px-2 py-1 text-right text-[11px] font-normal">
+                      คลิกป้ายหลังชื่อเพื่อแซว • คลิก ✏️ เพื่อแก้ยอด
                     </th>
                   </tr>
                 </thead>
 
                 <tbody id="dailyReportStaffBody"></tbody>
 
-                <!-- Section 2: Control Table -->
+                <!-- Section 2: Control Table (ข้ามวันหยุดให้อัตโนมัติ) -->
                 <tbody>
                   <tr>
-                    <td colspan="4" class="bg-[#d9e1f2] text-slate-900 border border-slate-400 px-3 py-1.5 font-bold text-xs sm:text-sm">
-                      ⚙️ [ส่วนที่ 2] ตารางคุมเป้าหมาย ปรับปรุงย้อนหลัง 1 วัน (ข้อมูลจริงจากแอดมิน)
+                    <td colspan="5" class="bg-[#d9e1f2] text-slate-900 border border-slate-400 px-3 py-1.5 font-bold text-xs sm:text-sm">
+                      ⚙️ [ส่วนที่ 2] ตารางคุมเป้าหมาย ปรับปรุงย้อนหลัง 1 วันทำงาน (ข้อมูลจริงจากแอดมิน)
                     </td>
                   </tr>
                   <tr class="bg-[#fce4d6]">
                     <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
                       ยอด Renew สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate1" class="underline">08/12/2026</span>)
                     </td>
-                    <td colspan="3" id="ctrlCumRenew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
+                    <td colspan="4" id="ctrlCumRenew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
                       0.00
                     </td>
                   </tr>
@@ -422,7 +370,7 @@
                     <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
                       ยอด New สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate2" class="underline">08/12/2026</span>)
                     </td>
-                    <td colspan="3" id="ctrlCumNew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
+                    <td colspan="4" id="ctrlCumNew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
                       0.00
                     </td>
                   </tr>
@@ -430,7 +378,7 @@
                     <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
                       ยอดเป้าหมายรวมคงเหลือทั้งเดือน
                     </td>
-                    <td colspan="3" id="ctrlRemainingTarget" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
+                    <td colspan="4" id="ctrlRemainingTarget" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
                       0.00
                     </td>
                   </tr>
@@ -438,7 +386,7 @@
                     <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
                       จำนวนวันที่เหลือในเดือน (วันทำงาน)
                     </td>
-                    <td colspan="3" id="ctrlRemainingDays" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
+                    <td colspan="4" id="ctrlRemainingDays" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
                       0
                     </td>
                   </tr>
@@ -446,7 +394,7 @@
                     <td class="border border-slate-400 px-3 py-2 font-bold text-sm">
                       กำหนดเป้ารวมเฉลี่ย/วันที่เหลือ
                     </td>
-                    <td colspan="3" id="ctrlAvgPerDay" class="border border-slate-400 px-3 py-2 text-right font-extrabold text-lg">
+                    <td colspan="4" id="ctrlAvgPerDay" class="border border-slate-400 px-3 py-2 text-right font-extrabold text-lg">
                       0.00
                     </td>
                   </tr>
@@ -454,29 +402,73 @@
               </table>
             </div>
           </div>
+        </div>
+      </div>
 
-          <!-- Monthly Admin Actuals Overview -->
-          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 no-screenshot">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-sm text-slate-800">📑 สรุปยอดจริงรายวันของแอดมินในเดือนนี้ (ใช้ตัดยอดเดือน)</h3>
-              <span id="monthlyAdminTotalBadge" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-1 rounded-lg">
-                รวมสะสมทั้งเดือน: 0.00 บาท
-              </span>
+      <!-- BOTTOM SECTION: ADMIN ACTUALS ENTRY & MONTHLY ADMIN LOG (ย้ายมาไว้ด้านล่างไม่ให้ขวางการหยอดยอดรายคน) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start no-screenshot pt-2 border-t border-slate-200">
+        <!-- Admin 1-Day Lag Official Actuals Card -->
+        <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-amber-300 overflow-hidden">
+          <div class="bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🛡️</span>
+              <div>
+                <h2 class="font-bold text-sm">แอดมินหยอดยอดจริง (ย้อนหลัง 1 วัน)</h2>
+                <p class="text-[11px] text-amber-100">ใช้ตัดยอดสะสมรายเดือน / รายสัปดาห์ / รายปี</p>
+              </div>
             </div>
-            <div class="overflow-x-auto max-h-56">
-              <table class="w-full text-xs border-collapse tabular-nums">
-                <thead class="bg-slate-100 sticky top-0">
-                  <tr>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-left">วันที่</th>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-right text-emerald-700">ผลจริง New</th>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-right text-sky-700">ผลจริง Renew</th>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-right font-bold">รวมสุทธิวัน</th>
-                    <th class="border border-slate-200 px-2.5 py-1.5 text-right font-bold bg-slate-200/70">ยอดสะสมเดือน</th>
-                  </tr>
-                </thead>
-                <tbody id="monthlyAdminLogBody"></tbody>
-              </table>
+          </div>
+          <div class="p-4 space-y-3 bg-amber-50/40">
+            <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-amber-200">
+              กำลังบันทึกผลจริงของวันที่: <strong id="adminTargetDateLabel" class="text-amber-800">09/12/2026</strong>
+              <span class="block text-[11px] text-slate-500 mt-0.5">* ยอดนี้จะถูกนำไปคำนวณ "ยอดสะสมย้อนหลัง 1 วัน" และเชื่อมไปยังหน้าเป้ารายสัปดาห์/รายปี</span>
             </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-emerald-800 mb-1">ผลจริง New สุทธิ (บาท)</label>
+                <input type="number" step="0.01" id="adminNewInput" placeholder="0.00"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-sky-800 mb-1">ผลจริง Renew สุทธิ (บาท)</label>
+                <input type="number" step="0.01" id="adminRenewInput" placeholder="0.00"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="copyStaffSumToAdmin()"
+                class="flex-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold py-2 rounded-lg text-xs transition cursor-pointer">
+                📋 ดึงยอดรวมทีมงานวันนี้
+              </button>
+              <button type="button" onclick="saveAdminActuals()"
+                class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
+                💾 บันทึกยอดจริงแอดมิน
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Admin Actuals Overview -->
+        <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-slate-800">📑 สรุปยอดจริงรายวันของแอดมินในเดือนนี้ (ใช้ตัดยอดเดือน)</h3>
+            <span id="monthlyAdminTotalBadge" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-1 rounded-lg">
+              รวมสะสมทั้งเดือน: 0.00 บาท
+            </span>
+          </div>
+          <div class="overflow-x-auto max-h-56">
+            <table class="w-full text-xs border-collapse tabular-nums">
+              <thead class="bg-slate-100 sticky top-0">
+                <tr>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-left">วันที่</th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-right text-emerald-700">ผลจริง New</th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-right text-sky-700">ผลจริง Renew</th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-right font-bold">รวมสุทธิวัน</th>
+                  <th class="border border-slate-200 px-2.5 py-1.5 text-right font-bold bg-slate-200/70">ยอดสะสมเดือน</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyAdminLogBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -697,7 +689,7 @@
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 screenshot-grid-single">
         <div class="md:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-5 h-fit no-screenshot">
           <h2 class="font-bold text-base text-[#1e4378] mb-1">🗓️ บันทึกวันหยุดนักขัตฤกษ์ / วันหยุดพิเศษ</h2>
-          <p class="text-xs text-slate-500 mb-4">วันที่บันทึกในหน้านี้จะไม่ถูกนับเป็นวันทำงาน และระบบจะไม่นำมาหารเป้ารายสัปดาห์และเป้ารายวันคงเหลือ</p>
+          <p class="text-xs text-slate-500 mb-4">วันที่บันทึกในหน้านี้จะไม่ถูกนับเป็นวันทำงาน และระบบจะข้ามวันหยุดนี้เมื่อกดเลื่อนวันหรือคำนวณยอดย้อนหลัง</p>
           <form onsubmit="handleAddHoliday(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">วันที่หยุด</label>
@@ -785,7 +777,47 @@
     </div>
   </div>
 
-  <!-- MODAL 2: BACKUP / RESTORE JSON DATA -->
+  <!-- MODAL 2: INLINE BANTER POPOVER MODAL (หน้าต่างเล็กแก้ไขคำแซวหลังชื่อ) -->
+  <div id="banterModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-slate-200">
+      <div class="bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm" id="banterModalTitle">💬 ป้ายคำแซวหลังชื่อ</h3>
+          <p class="text-[11px] text-fuchsia-100" id="banterModalSubtitle">วันที่ --/--/----</p>
+        </div>
+        <button onclick="closeBanterModal()" class="text-white/80 hover:text-white text-lg font-bold px-1.5 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveBanterFromModal(event)" class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความแซวสั้นๆ (เว้นว่างเพื่อลบป้าย)</label>
+          <input type="text" id="banterModalTextInput" maxlength="28" placeholder="เช่น 🔥 ตัวตึง New / ⚡ เจ้าแม่ Renew"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-fuchsia-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">สีป้ายแสดงหลังชื่อ</label>
+          <div id="banterModalColorPicker" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="clearSingleBanterFromModal()"
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 text-xs font-bold cursor-pointer">
+            🗑️ ลบป้าย
+          </button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="closeBanterModal()"
+              class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
+              ยกเลิก
+            </button>
+            <button type="submit"
+              class="px-4 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold shadow cursor-pointer">
+              บันทึก
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: BACKUP / RESTORE JSON DATA -->
   <div id="dataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="bg-[#1e4378] text-white px-5 py-3.5 flex items-center justify-between">
@@ -934,6 +966,8 @@
     let undoStack = [];
     let activeTab = 'daily';
     let currentHistoryModalStaffId = null;
+    let currentBanterModalStaffId = null;
+    let selectedBanterModalColor = 'amber';
     let chartInstances = { monthly: null, cumulative: null, stack: null };
     let syncTimeout = null;
 
@@ -1032,7 +1066,7 @@
     }
 
     /* ============================================================================
-       PERSISTENCE & HELPER FUNCTIONS
+       PERSISTENCE & WORKDAY HELPER FUNCTIONS (ข้ามวันหยุดธรรมดาและวันหยุดพิเศษ)
        ============================================================================ */
     function loadState() {
       try {
@@ -1098,22 +1132,39 @@
       return `${y}-${m}-${d}`;
     }
 
-    function getPrevDayIso(isoStr) {
-      const dt = parseIsoDate(isoStr);
-      dt.setDate(dt.getDate() - 1);
-      return toIsoDate(dt);
-    }
-
     function isHoliday(isoStr) {
       return state.holidays.some(h => h.date === isoStr);
     }
 
+    // ตรวจสอบว่าเป็นวันทำงานหรือไม่ (ข้ามเสาร์-อาทิตย์ และวันหยุดพิเศษ)
     function isWorkingDay(isoStr) {
       const dt = parseIsoDate(isoStr);
       const dow = dt.getDay();
       if (dow === 0 || dow === 6) return false;
       if (isHoliday(isoStr)) return false;
       return true;
+    }
+
+    // หาวันทำงานก่อนหน้าล่าสุด (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ)
+    function getPrevWorkingDayIso(isoStr) {
+      const dt = parseIsoDate(isoStr);
+      for (let i = 0; i < 60; i++) {
+        dt.setDate(dt.getDate() - 1);
+        const candidate = toIsoDate(dt);
+        if (isWorkingDay(candidate)) return candidate;
+      }
+      return toIsoDate(dt);
+    }
+
+    // หาวันทำงานถัดไปล่าสุด (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ)
+    function getNextWorkingDayIso(isoStr) {
+      const dt = parseIsoDate(isoStr);
+      for (let i = 0; i < 60; i++) {
+        dt.setDate(dt.getDate() + 1);
+        const candidate = toIsoDate(dt);
+        if (isWorkingDay(candidate)) return candidate;
+      }
+      return toIsoDate(dt);
     }
 
     function getMonthWorkdays(year, monthIndex0) {
@@ -1250,7 +1301,7 @@
     }
 
     /* ============================================================================
-       TAB 1: DAILY TRACKER, BANTER & REPORT LOGIC
+       TAB 1: DAILY TRACKER, INLINE BANTER & REPORT LOGIC
        ============================================================================ */
     function onDailyDateChange() {
       const val = document.getElementById('dailyDateInput').value;
@@ -1260,17 +1311,24 @@
       renderDailyTab();
     }
 
-    function shiftDailyDate(days) {
-      const dt = parseIsoDate(state.selectedDate);
-      dt.setDate(dt.getDate() + days);
-      state.selectedDate = toIsoDate(dt);
+    // เลื่อนวันทำงานก่อนหน้า / ถัดไป (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)
+    function shiftDailyWorkDate(direction) {
+      if (direction < 0) {
+        state.selectedDate = getPrevWorkingDayIso(state.selectedDate);
+      } else {
+        state.selectedDate = getNextWorkingDayIso(state.selectedDate);
+      }
       document.getElementById('dailyDateInput').value = state.selectedDate;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderDailyTab();
     }
 
     function setTodayDailyDate() {
-      state.selectedDate = toIsoDate(new Date());
+      let targetIso = toIsoDate(new Date());
+      if (!isWorkingDay(targetIso)) {
+        targetIso = getPrevWorkingDayIso(targetIso);
+      }
+      state.selectedDate = targetIso;
       document.getElementById('dailyDateInput').value = state.selectedDate;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderDailyTab();
@@ -1329,81 +1387,88 @@
       renderDailyTab();
     }
 
-    // บันทึกคำแซวรายวันของแอดมิน
-    function updateDailyBanterText(staffId, textVal) {
-      if (!state.dailyBanters) state.dailyBanters = {};
+    /* ============================================================================
+       INLINE BANTER MODAL (คลิกแก้ไขและแสดงคำแซวหลังชื่อโดยตรง)
+       ============================================================================ */
+    function openBanterModal(staffId) {
+      currentBanterModalStaffId = staffId;
+      const person = state.staff.find(s => s.id === staffId);
       const dateKey = state.selectedDate;
-      if (!state.dailyBanters[dateKey]) state.dailyBanters[dateKey] = {};
+      const dayBanters = (state.dailyBanters && state.dailyBanters[dateKey]) || {};
+      const existing = dayBanters[staffId] || { text: '', color: 'amber' };
 
-      pushUndoSnapshot();
-      const prevColor = (state.dailyBanters[dateKey][staffId] && state.dailyBanters[dateKey][staffId].color) || 'amber';
-      const trimmed = textVal.trim();
+      document.getElementById('banterModalTitle').textContent = `💬 คำแซวหลังชื่อ: ${person ? person.name : ''}`;
+      document.getElementById('banterModalSubtitle').textContent = `แสดงเฉพาะวันที่ ${formatDateDMY(dateKey)}`;
+      document.getElementById('banterModalTextInput').value = existing.text || '';
+      selectedBanterModalColor = existing.color || 'amber';
 
-      if (!trimmed) {
-        delete state.dailyBanters[dateKey][staffId];
-      } else {
-        state.dailyBanters[dateKey][staffId] = { text: trimmed, color: prevColor };
-      }
-      saveState();
-      renderDailyTab();
+      renderBanterModalColorPicker();
+
+      const modal = document.getElementById('banterModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('banterModalTextInput').focus(), 50);
     }
 
-    function updateDailyBanterColor(staffId, colorKey) {
-      if (!state.dailyBanters) state.dailyBanters = {};
-      const dateKey = state.selectedDate;
-      if (!state.dailyBanters[dateKey]) state.dailyBanters[dateKey] = {};
-
-      pushUndoSnapshot();
-      const prevText = (state.dailyBanters[dateKey][staffId] && state.dailyBanters[dateKey][staffId].text) || '';
-      state.dailyBanters[dateKey][staffId] = { text: prevText, color: colorKey };
-      saveState();
-      renderDailyTab();
+    function closeBanterModal() {
+      currentBanterModalStaffId = null;
+      const modal = document.getElementById('banterModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    function clearDailyBanters() {
-      const dateKey = state.selectedDate;
-      if (!state.dailyBanters || !state.dailyBanters[dateKey] || Object.keys(state.dailyBanters[dateKey]).length === 0) {
-        return;
-      }
-      pushUndoSnapshot();
-      delete state.dailyBanters[dateKey];
-      saveState();
-      renderDailyTab();
+    function selectBanterModalColor(colorKey) {
+      selectedBanterModalColor = colorKey;
+      renderBanterModalColorPicker();
     }
 
-    function renderDailyBanterInputs(dateIso) {
-      const container = document.getElementById('dailyBanterInputsContainer');
-      const labelEl = document.getElementById('banterDateLabel');
-      if (labelEl) labelEl.textContent = formatDateDMY(dateIso);
-      if (!container) return;
-
-      const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
-
-      container.innerHTML = state.staff.map(person => {
-        const bObj = dayBanters[person.id] || { text: '', color: 'amber' };
-        const colorOptions = Object.entries(BANTER_STYLES).map(([key, cfg]) =>
-          `<option value="${key}" ${bObj.color === key ? 'selected' : ''}>${cfg.label}</option>`
-        ).join('');
-
+    function renderBanterModalColorPicker() {
+      const container = document.getElementById('banterModalColorPicker');
+      container.innerHTML = Object.entries(BANTER_STYLES).map(([key, cfg]) => {
+        const isSelected = selectedBanterModalColor === key;
         return `
-          <div class="bg-white border border-fuchsia-200 rounded-lg p-2 flex flex-col sm:flex-row sm:items-center gap-2">
-            <div class="flex items-center gap-1.5 min-w-[92px] shrink-0">
-              <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-5 h-5 rounded-full object-cover border border-slate-300">
-              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(person.name)}</span>
-            </div>
-            <div class="flex-1 flex items-center gap-1.5">
-              <input type="text" value="${escapeHtml(bObj.text)}"
-                onchange="updateDailyBanterText('${person.id}', this.value)"
-                placeholder="พิมพ์คำแซวหลังชื่อ..."
-                class="flex-1 border border-slate-300 rounded-md px-2 py-1 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-fuchsia-500 focus:outline-none">
-              <select onchange="updateDailyBanterColor('${person.id}', this.value)" title="เลือกสีป้ายคำแซว"
-                class="border border-slate-300 rounded-md px-1.5 py-1 text-[11px] font-bold bg-slate-50 text-slate-800 focus:outline-none">
-                ${colorOptions}
-              </select>
-            </div>
-          </div>
+          <button type="button" onclick="selectBanterModalColor('${key}')"
+            class="px-2 py-1.5 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${cfg.badgeClass} ${isSelected ? 'ring-2 ring-offset-1 ring-slate-900 scale-[1.02]' : 'opacity-75 hover:opacity-100'}">
+            ${isSelected ? '✓ ' : ''}${cfg.label}
+          </button>
         `;
       }).join('');
+    }
+
+    function saveBanterFromModal(e) {
+      e.preventDefault();
+      if (!currentBanterModalStaffId) return;
+
+      if (!state.dailyBanters) state.dailyBanters = {};
+      const dateKey = state.selectedDate;
+      if (!state.dailyBanters[dateKey]) state.dailyBanters[dateKey] = {};
+
+      pushUndoSnapshot();
+      const trimmed = document.getElementById('banterModalTextInput').value.trim();
+      if (!trimmed) {
+        delete state.dailyBanters[dateKey][currentBanterModalStaffId];
+      } else {
+        state.dailyBanters[dateKey][currentBanterModalStaffId] = {
+          text: trimmed,
+          color: selectedBanterModalColor
+        };
+      }
+
+      saveState();
+      closeBanterModal();
+      renderDailyTab();
+    }
+
+    function clearSingleBanterFromModal() {
+      if (!currentBanterModalStaffId) return;
+      const dateKey = state.selectedDate;
+      if (state.dailyBanters && state.dailyBanters[dateKey] && state.dailyBanters[dateKey][currentBanterModalStaffId]) {
+        pushUndoSnapshot();
+        delete state.dailyBanters[dateKey][currentBanterModalStaffId];
+        saveState();
+      }
+      closeBanterModal();
+      renderDailyTab();
     }
 
     function renderDailyTab() {
@@ -1422,7 +1487,7 @@
       document.getElementById('adminTargetDateLabel').textContent = formatDateDMY(dateIso);
 
       const holidayBadge = document.getElementById('dailyHolidayBadge');
-      if (isHoliday(dateIso)) holidayBadge.classList.remove('hidden');
+      if (!isWorkingDay(dateIso)) holidayBadge.classList.remove('hidden');
       else holidayBadge.classList.add('hidden');
 
       const staffSelect = document.getElementById('entryStaffSelect');
@@ -1436,13 +1501,25 @@
       document.getElementById('adminNewInput').value = adminDay.new !== '' ? adminDay.new : '';
       document.getElementById('adminRenewInput').value = adminDay.renew !== '' ? adminDay.renew : '';
 
-      // Render Admin Banter Form for current date
-      renderDailyBanterInputs(dateIso);
-
       const entries = state.dailyEntries[dateIso] || [];
       const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
+
+      // คำนวณยอดสะสมทั้งเดือนรายบุคคล (รวมทุกวันในเดือนนั้นๆ)
+      const staffMonthTotals = {};
+      state.staff.forEach(s => { staffMonthTotals[s.id] = 0; });
+      Object.entries(state.dailyEntries || {}).forEach(([dKey, list]) => {
+        if (dKey.startsWith(monthKey) && Array.isArray(list)) {
+          list.forEach(item => {
+            if (staffMonthTotals[item.staffId] !== undefined) {
+              staffMonthTotals[item.staffId] += Number(item.amount) || 0;
+            }
+          });
+        }
+      });
+
       let grandNew = 0;
       let grandRenew = 0;
+      let grandMonthTotal = 0;
 
       const tbody = document.getElementById('dailyReportStaffBody');
       tbody.innerHTML = state.staff.map(person => {
@@ -1450,17 +1527,26 @@
         const sumNew = personEntries.filter(e => e.type === 'new').reduce((acc, cur) => acc + Number(cur.amount), 0);
         const sumRenew = personEntries.filter(e => e.type === 'renew').reduce((acc, cur) => acc + Number(cur.amount), 0);
         const sumTotal = sumNew + sumRenew;
+        const personMonthTotal = staffMonthTotals[person.id] || 0;
 
         grandNew += sumNew;
         grandRenew += sumRenew;
+        grandMonthTotal += personMonthTotal;
 
         const bObj = dayBanters[person.id];
         const banterText = bObj && bObj.text ? bObj.text.trim() : '';
         const styleCfg = (bObj && BANTER_STYLES[bObj.color]) ? BANTER_STYLES[bObj.color] : BANTER_STYLES.amber;
 
-        const banterBadgeHtml = banterText
-          ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight ${styleCfg.badgeClass}">${escapeHtml(banterText)}</span>`
-          : '';
+        // ถ้ามีคำแซว: แสดงป้ายสีสดหลังชื่อ (คลิกแก้ได้โดยตรง) | ถ้ายังไม่มี: แสดงปุ่มเล็ก "+ แซว" เฉพาะตอนไม่ได้แคปจอ
+        const banterInlineHtml = banterText
+          ? `<button type="button" onclick="openBanterModal('${person.id}')" title="คลิกเพื่อแก้ไขหรือลบคำแซว"
+               class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight cursor-pointer hover:opacity-90 transition ${styleCfg.badgeClass}">
+               ${escapeHtml(banterText)}
+             </button>`
+          : `<button type="button" onclick="openBanterModal('${person.id}')" title="เพิ่มคำแซวหลังชื่อ"
+               class="no-screenshot inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-dashed border-fuchsia-300 cursor-pointer transition">
+               + แซว
+             </button>`;
 
         return `
           <tr class="hover:bg-slate-50 transition">
@@ -1469,7 +1555,7 @@
                 <div class="flex items-center flex-wrap gap-1.5">
                   <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
                   <span class="whitespace-nowrap">${escapeHtml(person.name)}</span>
-                  ${banterBadgeHtml}
+                  ${banterInlineHtml}
                 </div>
                 <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${escapeHtml(person.name)}"
                   class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1 shrink-0">
@@ -1478,27 +1564,32 @@
                 </button>
               </div>
             </td>
-            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-medium text-slate-800 bg-white">
+            <td class="border border-slate-400 px-2 py-1.5 text-right font-medium text-slate-800 bg-white">
               ${formatMoney(sumNew)}
             </td>
-            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-medium text-slate-800 bg-white">
+            <td class="border border-slate-400 px-2 py-1.5 text-right font-medium text-slate-800 bg-white">
               ${formatMoney(sumRenew)}
             </td>
-            <td class="border border-slate-400 px-2.5 py-1.5 text-right font-bold text-slate-900 bg-white">
+            <td class="border border-slate-400 px-2 py-1.5 text-right font-bold text-slate-900 bg-white">
               ${formatMoney(sumTotal)}
+            </td>
+            <td class="border border-slate-400 px-2 py-1.5 text-right font-bold text-indigo-950 bg-indigo-50/40">
+              ${formatMoney(personMonthTotal)}
             </td>
           </tr>
         `;
       }).join('') + `
         <tr class="bg-[#ededed] font-bold text-slate-950">
           <td class="border border-slate-400 px-3 py-2 text-center font-extrabold">รวมยอดประจำวัน</td>
-          <td class="border border-slate-400 px-2.5 py-2 text-right font-extrabold">${formatMoney(grandNew)}</td>
-          <td class="border border-slate-400 px-2.5 py-2 text-right font-extrabold">${formatMoney(grandRenew)}</td>
-          <td class="border border-slate-400 px-2.5 py-2 text-right font-extrabold bg-[#fce4d6]">${formatMoney(grandNew + grandRenew)}</td>
+          <td class="border border-slate-400 px-2 py-2 text-right font-extrabold">${formatMoney(grandNew)}</td>
+          <td class="border border-slate-400 px-2 py-2 text-right font-extrabold">${formatMoney(grandRenew)}</td>
+          <td class="border border-slate-400 px-2 py-2 text-right font-extrabold bg-[#fce4d6]">${formatMoney(grandNew + grandRenew)}</td>
+          <td class="border border-slate-400 px-2 py-2 text-right font-extrabold bg-[#e9d8fd] text-indigo-950">${formatMoney(grandMonthTotal)}</td>
         </tr>
       `;
 
-      const lagDateIso = getPrevDayIso(dateIso);
+      // ใช้ "วันทำงานก่อนหน้าล่าสุด" (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ) สำหรับยอดสะสมย้อนหลัง 1 วัน
+      const lagDateIso = getPrevWorkingDayIso(dateIso);
       const lagMonthKey = getMonthKey(lagDateIso);
       const lagCum = lagMonthKey === monthKey
         ? getAdminMonthActuals(monthKey, lagDateIso)
@@ -1513,8 +1604,9 @@
       const monthTotalTarget = (Number(mCfg.newTarget) || 0) + (Number(mCfg.renewTarget) || 0);
       const remainingTarget = Math.max(0, monthTotalTarget - lagCum.total);
 
+      // นับวันทำงานที่เหลือในเดือนถัดจากวันที่เลือกปัจจุบัน (ตรงตามสูตร Excel NETWORKDAYS(date+1, EOMONTH, holidays))
       const monthWorkdays = getMonthWorkdays(year, monthIdx);
-      const remainingWorkdays = monthWorkdays.filter(d => d >= dateIso).length;
+      const remainingWorkdays = monthWorkdays.filter(d => d > dateIso).length;
       const avgPerDay = remainingWorkdays > 0 ? (remainingTarget / remainingWorkdays) : remainingTarget;
 
       document.getElementById('ctrlRemainingTarget').textContent = formatMoney(remainingTarget);
