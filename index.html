@@ -1,959 +1,4 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบติดตามเป้าหมายและบันทึกผลเบี้ยประกันภัยรายวัน - สาขานครสวรรค์ (NSW)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Sarabun', sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-    }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #e2e8f0; }
-    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
-
-    /* =========================================================================
-       UNIVERSAL FULL-TABLE SCREENSHOT MODE (โหมดแคปรูปเต็มตารางทุกหน้า)
-       ========================================================================= */
-    body.screenshot-mode {
-      background-color: #ffffff !important;
-      padding-bottom: 32px;
-    }
-    body.screenshot-mode .no-screenshot {
-      display: none !important;
-    }
-    body.screenshot-mode .only-screenshot {
-      display: flex !important;
-    }
-    body.screenshot-mode .only-screenshot-block {
-      display: block !important;
-    }
-    body.screenshot-mode main {
-      max-width: 100% !important;
-      width: 100% !important;
-      padding: 12px 16px !important;
-    }
-    body.screenshot-mode .tab-section:not(.hidden) {
-      width: 100% !important;
-    }
-    body.screenshot-mode .screenshot-grid-single {
-      display: block !important;
-    }
-    body.screenshot-mode .screenshot-card {
-      box-shadow: none !important;
-      border: 1.5px solid #94a3b8 !important;
-      border-radius: 6px !important;
-      max-width: 100% !important;
-      width: 100% !important;
-      margin: 0 auto 14px auto !important;
-      overflow: visible !important;
-    }
-    body.screenshot-mode .table-scroll-wrapper {
-      overflow: visible !important;
-      width: 100% !important;
-    }
-    body.screenshot-mode table.fit-table {
-      width: 100% !important;
-      min-width: 0 !important;
-      table-layout: auto !important;
-      font-size: 11px !important;
-    }
-    body.screenshot-mode table.fit-table th,
-    body.screenshot-mode table.fit-table td {
-      padding: 5px 5px !important;
-      white-space: nowrap !important;
-    }
-    body.screenshot-mode table.fit-table.dense-table {
-      font-size: 10px !important;
-    }
-    body.screenshot-mode table.fit-table.dense-table th,
-    body.screenshot-mode table.fit-table.dense-table td {
-      padding: 4px 4px !important;
-    }
-    body.screenshot-mode .screenshot-clean-input {
-      border: none !important;
-      background: transparent !important;
-      padding: 0 !important;
-      box-shadow: none !important;
-      pointer-events: none !important;
-      font-weight: 700 !important;
-      text-align: right !important;
-      width: auto !important;
-      max-width: 92px !important;
-      color: inherit !important;
-    }
-    body.screenshot-mode input[type="number"]::-webkit-inner-spin-button,
-    body.screenshot-mode input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    @media print {
-      .no-screenshot { display: none !important; }
-      body { background: #fff !important; }
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- TOP NAVIGATION BAR -->
-  <header class="bg-[#1e4378] text-white shadow-md sticky top-0 z-40 no-screenshot">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl font-bold border border-white/20">
-          NSW
-        </div>
-        <div>
-          <h1 class="text-base md:text-lg font-bold leading-tight">ระบบติดตามเป้าหมาย &amp; บันทึกเบี้ยรายวัน</h1>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-blue-200">
-            <span>สาขานครสวรรค์ (NSW) • กรุงเทพประกันภัย</span>
-            <span id="cloudSyncStatus" class="bg-white/10 text-emerald-300 px-2 py-0.5 rounded-full text-[11px] font-semibold">
-              ⏳ กำลังเชื่อมต่อฐานข้อมูล...
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Global Action Buttons: Year + Sync + Undo + Excel + Screenshot + Backup -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg border border-white/20">
-          <span class="text-[11px] text-blue-200 font-semibold">ปี:</span>
-          <select id="activeYearSelect" onchange="onActiveYearChange()"
-            class="bg-transparent text-white font-extrabold text-xs md:text-sm focus:outline-none cursor-pointer">
-          </select>
-        </div>
-
-        <button onclick="fetchFromGoogleAppsScript(true)" title="ดึงข้อมูลล่าสุดจาก Google Sheets / Apps Script"
-          class="flex items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-semibold text-xs px-3 py-1.5 rounded-lg border border-emerald-400/30 transition cursor-pointer">
-          <span>🔄 โหลดข้อมูลล่าสุด</span>
-        </button>
-
-        <button id="btnUndo" onclick="undoLastAction()" disabled
-          title="ย้อนกลับการแก้ไขล่าสุด (Undo)"
-          class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs md:text-sm px-3 py-1.5 rounded-lg border border-white/25 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
-          </svg>
-          <span>ย้อนกลับ</span>
-          <span id="undoBadge" class="hidden bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
-        </button>
-
-        <button onclick="exportToExcelWorkbook()" title="ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์ Excel (.xlsx)"
-          class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded-lg shadow transition cursor-pointer">
-          <span>📥 โหลด Excel (.xlsx)</span>
-        </button>
-
-        <button id="btnScreenshotToggle" onclick="toggleScreenshotMode()"
-          class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow transition cursor-pointer">
-          <span>📸 โหมดแคปรูปเต็มตาราง</span>
-        </button>
-
-        <button onclick="openDataModal()"
-          class="flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg border border-white/20 transition cursor-pointer">
-          <span>💾 สำรอง / ข้ามปี</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- TABS MENU -->
-    <nav class="bg-[#16335c] border-t border-white/10 overflow-x-auto">
-      <div class="max-w-7xl mx-auto px-4 flex space-x-1">
-        <button onclick="switchTab('daily')" id="tab-btn-daily"
-          class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-amber-400 text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-          <span>📅 1. บันทึกรายวัน &amp; สรุปผล</span>
-        </button>
-        <button onclick="switchTab('weekly')" id="tab-btn-weekly"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-          <span>📊 2. เป้ารายสัปดาห์</span>
-        </button>
-        <button onclick="switchTab('annual')" id="tab-btn-annual"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-          <span>🎯 3. เป้ารายปี &amp; รายเดือน</span>
-        </button>
-        <button onclick="switchTab('charts')" id="tab-btn-charts"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-          <span>📈 4. กราฟเปรียบเทียบผลงาน</span>
-        </button>
-        <button onclick="switchTab('holidays')" id="tab-btn-holidays"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-          <span>🗓️ 5. จัดการวันหยุด</span>
-        </button>
-        <button onclick="switchTab('staff')" id="tab-btn-staff"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-          <span>👥 6. ตั้งค่าทีม &amp; รูปโปรไฟล์</span>
-        </button>
-      </div>
-    </nav>
-  </header>
-
-  <!-- SCREENSHOT MODE BANNER -->
-  <div id="screenshotBanner" class="hidden only-screenshot bg-slate-900 text-white px-4 py-2.5 items-center justify-between shadow-md sticky top-0 z-50">
-    <div class="flex flex-wrap items-center gap-2 text-sm">
-      <span class="bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded text-xs">📸 โหมดแคปรูปเต็มตาราง</span>
-      <span id="screenshotBannerTitle" class="font-semibold text-amber-200">ตารางรายงาน</span>
-      <span class="text-xs text-slate-300 hidden sm:inline">• จัดหน้าให้เห็นข้อมูลครบทุกคอลัมน์ในเฟรมเดียวแล้ว</span>
-    </div>
-    <div class="flex items-center gap-2">
-      <button onclick="downloadActiveTablePng()" id="btnDownloadPng"
-        class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow cursor-pointer flex items-center gap-1.5">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-        </svg>
-        <span>บันทึกรูปภาพตาราง (PNG)</span>
-      </button>
-      <button onclick="toggleScreenshotMode()"
-        class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow cursor-pointer">
-        ✕ ออกจากโหมดแคป
-      </button>
-    </div>
-  </div>
-
-  <!-- MAIN CONTENT AREA -->
-  <main id="captureArea" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 space-y-5">
-
-    <!-- =====================================================================
-         TAB 1: DAILY TRACKER & REPORT (บันทึกรายวัน & รายงานผล)
-         ===================================================================== -->
-    <section id="tab-daily" class="tab-section space-y-5">
-      <!-- Date & Month Selector Bar -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4 no-screenshot">
-        <div class="flex flex-wrap items-center gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">เลือกวันที่บันทึกผล</label>
-            <input type="date" id="dailyDateInput" onchange="onDailyDateChange()"
-              class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div class="pt-4 sm:pt-5 flex items-center gap-1.5">
-            <button onclick="shiftDailyWorkDate(-1)" title="ย้อนกลับ 1 วันทำงาน (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
-              class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
-              ◀ วันทำงานก่อนหน้า
-            </button>
-            <button onclick="setTodayDailyDate()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer">
-              วันนี้
-            </button>
-            <button onclick="shiftDailyWorkDate(1)" title="เลื่อนไป 1 วันทำงานถัดไป (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
-              class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
-              วันทำงานถัดไป ▶
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div id="dailyHolidayBadge" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
-            🚫 วันหยุดเสาร์-อาทิตย์ / วันหยุดพิเศษ
-          </div>
-          <div class="text-right">
-            <span class="text-xs text-slate-500 block">เดือนที่กำลังดูข้อมูล</span>
-            <span id="dailyMonthTitleBadge" class="text-sm font-bold text-[#1e4378]">ธันวาคม 2026</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- TOP SECTION: STAFF ENTRY (LEFT) + REPORT TABLE (RIGHT) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start screenshot-grid-single">
-        <!-- LEFT COLUMN: Staff Self-Entry Form Only (ไม่ขวางสายตา) -->
-        <div class="lg:col-span-5 no-screenshot">
-          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="bg-[#2c5282] text-white px-4 py-3 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">✍️</span>
-                <h2 class="font-bold text-sm">หยอดเบี้ยรายวัน (บวกสะสมอัตโนมัติ)</h2>
-              </div>
-              <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded">สำหรับทีมงาน</span>
-            </div>
-            <form onsubmit="handleAddStaffEntry(event)" class="p-4 space-y-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">1. เลือกชื่อผู้รับผิดชอบ</label>
-                <select id="entryStaffSelect" required
-                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">2. ประเภทงาน</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="entryType" value="new" checked class="peer sr-only">
-                    <div class="text-center py-2 px-3 rounded-lg border border-slate-300 text-sm font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
-                      งาน New (งานใหม่)
-                    </div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="entryType" value="renew" class="peer sr-only">
-                    <div class="text-center py-2 px-3 rounded-lg border border-slate-300 text-sm font-bold text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 transition">
-                      งาน Renew (ต่ออายุ)
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">3. จำนวนเบี้ยประกันภัย (บาท)</label>
-                <input type="number" step="0.01" id="entryAmountInput" required placeholder="เช่น 25400.50 (ใส่ค่าติดลบได้)"
-                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base font-bold tabular-nums text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ / ชื่อลูกค้า (ไม่บังคับ)</label>
-                <input type="text" id="entryNoteInput" placeholder="เช่น บ.ทวีพัฒนา / งานหน้าร้าน"
-                  class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              </div>
-
-              <button type="submit"
-                class="w-full bg-[#1e4378] hover:bg-[#16335c] text-white font-bold py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>➕ บันทึกและบวกยอดสะสม</span>
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <!-- RIGHT COLUMN: REPORT TABLE FOR SCREENSHOT (พร้อมแก้ไขคำแซวหลังชื่อโดยตรง) -->
-        <div class="lg:col-span-7">
-          <div id="reportTableCard" class="screenshot-card bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden">
-            <div class="table-scroll-wrapper overflow-x-auto">
-              <table class="fit-table w-full border-collapse text-sm tabular-nums">
-                <thead>
-                  <tr>
-                    <th rowspan="3" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-2.5 text-center align-middle w-[34%]">
-                      <div class="flex flex-col items-center justify-center gap-1">
-                        <div class="text-base font-bold tracking-wide flex items-center gap-1.5">
-                          <span class="bg-white/20 px-1.5 py-0.5 rounded text-xs">📅</span>
-                          <span>ตารางบันทึกผลรายวัน</span>
-                        </div>
-                        <div class="text-sm font-semibold text-blue-100">สาขานครสวรรค์</div>
-                      </div>
-                    </th>
-                    <th colspan="4" id="reportDateHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1.5 text-center font-bold text-base">
-                      09/12/2026
-                    </th>
-                  </tr>
-                  <tr>
-                    <th colspan="4" id="reportDayHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1 text-center font-bold text-sm">
-                      Wed
-                    </th>
-                  </tr>
-                  <tr>
-                    <th class="bg-[#e2efda] text-slate-900 border border-slate-400 px-2 py-1.5 text-center font-bold w-[16%]">New</th>
-                    <th class="bg-[#ddebf7] text-slate-900 border border-slate-400 px-2 py-1.5 text-center font-bold w-[16%]">Renew</th>
-                    <th class="bg-[#fce4d6] text-slate-900 border border-slate-400 px-2 py-1.5 text-center font-bold w-[17%]">รวม</th>
-                    <th class="bg-[#e9d8fd] text-indigo-950 border border-slate-400 px-2 py-1.5 text-center font-bold w-[17%]">รวมทั้งเดือน</th>
-                  </tr>
-                  <tr>
-                    <th class="bg-[#f8fafc] text-slate-900 border border-slate-400 px-3 py-1.5 text-center font-bold">
-                      รายชื่อผู้รับผิดชอบ
-                    </th>
-                    <th colspan="4" class="bg-[#f8fafc] text-slate-500 border border-slate-400 px-2 py-1 text-right text-[11px] font-normal">
-                      คลิกป้ายหลังชื่อเพื่อแซว • คลิก ✏️ เพื่อแก้ยอด
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody id="dailyReportStaffBody"></tbody>
-
-                <!-- Section 2: Control Table (ข้ามวันหยุดให้อัตโนมัติ) -->
-                <tbody>
-                  <tr>
-                    <td colspan="5" class="bg-[#d9e1f2] text-slate-900 border border-slate-400 px-3 py-1.5 font-bold text-xs sm:text-sm">
-                      ⚙️ [ส่วนที่ 2] ตารางคุมเป้าหมาย ปรับปรุงย้อนหลัง 1 วันทำงาน (ข้อมูลจริงจากแอดมิน)
-                    </td>
-                  </tr>
-                  <tr class="bg-[#fce4d6]">
-                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
-                      ยอด Renew สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate1" class="underline">08/12/2026</span>)
-                    </td>
-                    <td colspan="4" id="ctrlCumRenew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
-                      0.00
-                    </td>
-                  </tr>
-                  <tr class="bg-[#fff2cc]">
-                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
-                      ยอด New สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate2" class="underline">08/12/2026</span>)
-                    </td>
-                    <td colspan="4" id="ctrlCumNew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
-                      0.00
-                    </td>
-                  </tr>
-                  <tr class="bg-[#ededed]">
-                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
-                      ยอดเป้าหมายรวมคงเหลือทั้งเดือน
-                    </td>
-                    <td colspan="4" id="ctrlRemainingTarget" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
-                      0.00
-                    </td>
-                  </tr>
-                  <tr class="bg-white">
-                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
-                      จำนวนวันที่เหลือในเดือน (วันทำงาน)
-                    </td>
-                    <td colspan="4" id="ctrlRemainingDays" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
-                      0
-                    </td>
-                  </tr>
-                  <tr class="bg-[#2c5282] text-white">
-                    <td class="border border-slate-400 px-3 py-2 font-bold text-sm">
-                      กำหนดเป้ารวมเฉลี่ย/วันที่เหลือ
-                    </td>
-                    <td colspan="4" id="ctrlAvgPerDay" class="border border-slate-400 px-3 py-2 text-right font-extrabold text-lg">
-                      0.00
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- BOTTOM SECTION: ADMIN ACTUALS ENTRY & MONTHLY ADMIN LOG (ย้ายมาไว้ด้านล่างไม่ให้ขวางการหยอดยอดรายคน) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start no-screenshot pt-2 border-t border-slate-200">
-        <!-- Admin 1-Day Lag Official Actuals Card -->
-        <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-amber-300 overflow-hidden">
-          <div class="bg-amber-600 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">🛡️</span>
-              <div>
-                <h2 class="font-bold text-sm">แอดมินหยอดยอดจริง (ย้อนหลัง 1 วัน)</h2>
-                <p class="text-[11px] text-amber-100">รองรับกรอกยอดสะสมเดือน (ลบวันก่อนหน้าให้อัตโนมัติ)</p>
-              </div>
-            </div>
-            <div class="flex bg-amber-800/60 p-0.5 rounded-lg text-[11px] font-bold">
-              <button type="button" id="btnModeMtd" onclick="setAdminInputMode('mtd')"
-                class="px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-xs cursor-pointer transition">
-                ยอดสะสมเดือน (MTD)
-              </button>
-              <button type="button" id="btnModeDaily" onclick="setAdminInputMode('daily')"
-                class="px-2.5 py-1 rounded-md text-amber-100 hover:text-white cursor-pointer transition">
-                ยอดรายวันสุทธิ
-              </button>
-            </div>
-          </div>
-          <div class="p-4 space-y-3 bg-amber-50/40">
-            <div class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-amber-200 space-y-1">
-              <div>กำลังบันทึกผลจริงของวันที่: <strong id="adminTargetDateLabel" class="text-amber-800">09/12/2026</strong></div>
-              <div id="adminPrevCumInfo" class="text-[11px] text-slate-500"></div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label id="adminNewLabel" class="block text-xs font-bold text-emerald-800 mb-1">ยอดสะสม New ถึงวันนี้ (บาท)</label>
-                <input type="number" step="0.01" id="adminNewInput" oninput="updateAdminCalcPreview()" placeholder="0.00"
-                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
-              </div>
-              <div>
-                <label id="adminRenewLabel" class="block text-xs font-bold text-sky-800 mb-1">ยอดสะสม Renew ถึงวันนี้ (บาท)</label>
-                <input type="number" step="0.01" id="adminRenewInput" oninput="updateAdminCalcPreview()" placeholder="0.00"
-                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
-              </div>
-            </div>
-            <div id="adminNetPreviewBox" class="bg-emerald-50/90 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2 tabular-nums">
-              <span class="font-semibold text-slate-600">ยอดสุทธิวันที่ <span id="adminPreviewDateLabel">09/12/2026</span>:</span>
-              <div class="font-bold">
-                <span class="text-emerald-700">New: <span id="adminPreviewNetNew">0.00</span></span>
-                <span class="mx-1.5 text-slate-300">|</span>
-                <span class="text-sky-700">Renew: <span id="adminPreviewNetRenew">0.00</span></span>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="copyStaffSumToAdmin()"
-                class="flex-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold py-2 rounded-lg text-xs transition cursor-pointer">
-                📋 ดึงยอดรวมทีมงานวันนี้
-              </button>
-              <button type="button" onclick="saveAdminActuals()"
-                class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
-                💾 บันทึกยอดจริงแอดมิน
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Monthly Admin Actuals Overview -->
-        <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-sm text-slate-800">📑 สรุปยอดจริงรายวันของแอดมินในเดือนนี้ (ใช้ตัดยอดเดือน)</h3>
-            <span id="monthlyAdminTotalBadge" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-1 rounded-lg">
-              รวมสะสมทั้งเดือน: 0.00 บาท
-            </span>
-          </div>
-          <div class="overflow-x-auto max-h-56">
-            <table class="w-full text-xs border-collapse tabular-nums">
-              <thead class="bg-slate-100 sticky top-0">
-                <tr>
-                  <th class="border border-slate-200 px-2.5 py-1.5 text-left">วันที่</th>
-                  <th class="border border-slate-200 px-2.5 py-1.5 text-right text-emerald-700">ผลจริง New</th>
-                  <th class="border border-slate-200 px-2.5 py-1.5 text-right text-sky-700">ผลจริง Renew</th>
-                  <th class="border border-slate-200 px-2.5 py-1.5 text-right font-bold">รวมสุทธิวัน</th>
-                  <th class="border border-slate-200 px-2.5 py-1.5 text-right font-bold bg-slate-200/70">ยอดสะสมเดือน</th>
-                </tr>
-              </thead>
-              <tbody id="monthlyAdminLogBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         TAB 2: WEEKLY TARGETS & PERFORMANCE (แท็บเป้ารายสัปดาห์)
-         ===================================================================== -->
-    <section id="tab-weekly" class="tab-section hidden space-y-5">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 no-screenshot">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div class="flex flex-wrap items-center gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">เลือกเดือนที่ต้องการดูเป้ารายสัปดาห์</label>
-              <select id="weeklyMonthSelect" onchange="renderWeeklyTab()"
-                class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-[#1e4378] bg-white focus:ring-2 focus:ring-blue-500">
-              </select>
-            </div>
-            <div class="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-xs">
-              <span class="text-slate-600">วันทำงานในเดือน (หักวันหยุดแล้ว):</span>
-              <strong id="weeklyWorkdaysCount" class="text-blue-800 text-sm ml-1">0 วัน</strong>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-end gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <div>
-              <label class="block text-[11px] font-bold text-emerald-700 mb-1">เป้ารายเดือน New (บาท)</label>
-              <input type="number" step="0.01" id="weeklyMonthlyNewTarget"
-                class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold tabular-nums w-36 bg-white">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-sky-700 mb-1">เป้ารายเดือน Renew (บาท)</label>
-              <input type="number" step="0.01" id="weeklyMonthlyRenewTarget"
-                class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold tabular-nums w-36 bg-white">
-            </div>
-            <button onclick="saveMonthlyTargetFromWeekly()"
-              class="bg-[#1e4378] hover:bg-[#16335c] text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition cursor-pointer">
-              คำนวณ &amp; บันทึกเป้าเดือน
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Weekly Table Card -->
-      <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-[#1e4378] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="font-bold text-sm sm:text-base">📊 ตารางสรุปเป้าหมายและผลงานรายสัปดาห์ (แยก New &amp; Renew) - สาขานครสวรรค์</h2>
-            <p class="text-xs text-blue-200" id="weeklySubtitle">หารเป้ารายสัปดาห์ตามวันทำงานจริง (ไม่นับเสาร์-อาทิตย์ และวันหยุดที่แอดมินบันทึก) • ผลจริงดึงจากยอดแอดมินย้อนหลัง 1 วัน</p>
-          </div>
-          <button onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
-            📸 แคปเต็มตาราง
-          </button>
-        </div>
-
-        <div class="table-scroll-wrapper overflow-x-auto">
-          <table class="fit-table dense-table w-full border-collapse text-xs sm:text-sm tabular-nums">
-            <thead>
-              <tr class="bg-slate-100 text-slate-800 font-bold">
-                <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">สัปดาห์ที่</th>
-                <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">ช่วงวันที่</th>
-                <th rowspan="2" class="border border-slate-300 px-2.5 py-2 text-center">วันทำงาน</th>
-                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#ddebf7] text-sky-950">งาน Renew (ต่ออายุ)</th>
-                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#e2efda] text-emerald-950">งาน New (งานใหม่)</th>
-                <th colspan="3" class="border border-slate-300 px-2 py-1.5 text-center bg-[#fce4d6] text-orange-950">รวมสุทธิ (New + Renew)</th>
-              </tr>
-              <tr class="text-[11px] font-bold">
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#eef5fc]">เป้า Renew</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#eef5fc]">ผลจริงแอดมิน</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#eef5fc]">ห่างเป้า / คงเหลือ</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#f1f8ed]">เป้า New</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#f1f8ed]">ผลจริงแอดมิน</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#f1f8ed]">ห่างเป้า / คงเหลือ</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#fef2eb]">เป้ารวมสุทธิ</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#fef2eb]">ผลจริงรวม</th>
-                <th class="border border-slate-300 px-2 py-1.5 text-right bg-[#fef2eb]">ห่างเป้า / คงเหลือ</th>
-              </tr>
-            </thead>
-            <tbody id="weeklyTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         TAB 3: ANNUAL & MONTHLY TARGET RE-BALANCING (แท็บเป้ารายปี & รายเดือน)
-         ===================================================================== -->
-    <section id="tab-annual" class="tab-section hidden space-y-5">
-      <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <h2 id="annualMainTitle" class="font-bold text-base sm:text-lg text-[#1e4378]">🎯 บริหารเป้ารายปี &amp; เป้ารายเดือน (เปรียบเทียบเป้าบริษัท &amp; ผลงานปี 2025)</h2>
-            <p class="text-xs text-slate-500">แสดงยอดจริงแยก New / Renew ชัดเจน (ใช้พล็อตกราฟแท็บ 4 โดยตรง) • แก้ไขยอดปิดเดือนย้อนหลังได้ทันที</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 no-screenshot">
-            <button onclick="openRolloverModal()"
-              class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
-              🗓️ ปิดปี &amp; ขึ้นปีใหม่ (Rollover)
-            </button>
-            <button onclick="distributeRemainingAnnualEvenly()"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
-              ⚖️ เกลี่ยเป้าที่เหลือให้เท่ากันทุกเดือนที่เปิดอยู่
-            </button>
-            <button onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg cursor-pointer">
-              📸 แคปเต็มตาราง
-            </button>
-          </div>
-        </div>
-
-        <!-- Annual KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums">
-          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
-            <label id="annualCompanyTargetLabel" class="block text-[11px] font-bold text-indigo-900 mb-1">🏢 เป้ารวมบริษัทกำหนด 2026</label>
-            <input type="number" step="1000" id="annualCompanyTargetInput" onchange="updateAnnualCompanyTarget()"
-              class="screenshot-clean-input w-full border border-indigo-300 rounded-lg px-2.5 py-1 text-base font-extrabold text-indigo-950 bg-white focus:ring-2 focus:ring-indigo-500">
-            <div class="text-[11px] text-indigo-700 mt-1" id="annualCompanyDiffText">รวมรายเดือนบริษัท: 0</div>
-          </div>
-
-          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
-            <label id="annualBranchTargetLabel" class="block text-[11px] font-bold text-blue-900 mb-1">🎯 เป้าสาขา / รับปาก 2026</label>
-            <input type="number" step="1000" id="annualTargetInput" onchange="updateAnnualTarget()"
-              class="screenshot-clean-input w-full border border-blue-300 rounded-lg px-2.5 py-1 text-base font-extrabold text-blue-950 bg-white focus:ring-2 focus:ring-blue-500">
-            <div class="text-[11px] text-blue-700 mt-1" id="annualLastYearTotalText">ผลงานรวมปีก่อน: 0</div>
-          </div>
-
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <span class="block text-[11px] font-bold text-slate-600 mb-1">🔒 ผลงานจริงสะสม (เดือนที่ปิดยอด)</span>
-            <div id="annualLockedActualSum" class="text-base sm:text-lg font-extrabold text-slate-800">0.00</div>
-            <span class="text-[11px] text-slate-500" id="annualLockedCountText">ปิดยอดแล้ว 0 เดือน</span>
-          </div>
-
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-            <span class="block text-[11px] font-bold text-amber-800 mb-1">📌 เป้าคงเหลือสำหรับเดือนที่เปิดอยู่</span>
-            <div id="annualRemainingNeeded" class="text-base sm:text-lg font-extrabold text-amber-900">0.00</div>
-            <span class="text-[11px] text-amber-700" id="annualOpenCountText">เหลือเดือนทำงาน 0 เดือน</span>
-          </div>
-
-          <div id="annualBalanceCard" class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 col-span-2 lg:col-span-1">
-            <span class="block text-[11px] font-bold text-slate-700 mb-1">⚖️ สถานะจัดสรรเป้าสาขา</span>
-            <div id="annualBalanceStatus" class="text-base sm:text-lg font-extrabold text-emerald-700">ลงตัวพอดี 0.00</div>
-            <span id="annualBalanceHint" class="text-[11px] text-slate-600">ยอดรวมตรงกับเป้าปี</span>
-          </div>
-        </div>
-
-        <!-- Monthly Breakdown Table -->
-        <div class="table-scroll-wrapper overflow-x-auto">
-          <table class="fit-table dense-table w-full border-collapse text-xs tabular-nums">
-            <thead>
-              <tr class="bg-[#1e4378] text-white font-bold">
-                <th class="border border-slate-400 px-2 py-2 text-center no-screenshot">สถานะ</th>
-                <th class="border border-slate-400 px-2 py-2 text-left">เดือน</th>
-                <th class="border border-slate-400 px-1.5 py-2 text-center">วันงาน</th>
-                <th id="thAnnualCompany" class="border border-slate-400 px-2 py-2 text-right bg-indigo-900/60">เป้าบริษัท 2026</th>
-                <th id="thAnnualLastYear" class="border border-slate-400 px-2 py-2 text-right bg-slate-700/70">ผลงานปี 2025</th>
-                <th class="border border-slate-400 px-2 py-2 text-right bg-emerald-900/50">เป้าสาขา New</th>
-                <th class="border border-slate-400 px-2 py-2 text-right bg-sky-900/50">เป้าสาขา Renew</th>
-                <th class="border border-slate-400 px-2 py-2 text-right">รวมเป้าสาขา</th>
-                <th class="border border-slate-400 px-2 py-2 text-right bg-emerald-800/70">ผลจริง New</th>
-                <th class="border border-slate-400 px-2 py-2 text-right bg-sky-800/70">ผลจริง Renew</th>
-                <th id="thAnnualActualTotal" class="border border-slate-400 px-2 py-2 text-right">รวมจริง 2026</th>
-                <th class="border border-slate-400 px-2 py-2 text-right">คงเหลือเทียบสาขา</th>
-                <th class="border border-slate-400 px-1.5 py-2 text-right">%บริษัท</th>
-                <th class="border border-slate-400 px-1.5 py-2 text-right">%สาขา</th>
-                <th class="border border-slate-400 px-1.5 py-2 text-right">%GR ปีก่อน</th>
-              </tr>
-            </thead>
-            <tbody id="annualMonthlyTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         TAB 4: ANALYTICS & COMPARISON CHARTS (แท็บกราฟเปรียบเทียบผลงาน)
-         ===================================================================== -->
-    <section id="tab-charts" class="tab-section hidden space-y-5">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-screenshot">
-        <div>
-          <h2 id="chartsMainHeader" class="font-bold text-base sm:text-lg text-[#1e4378]">📈 แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย &amp; ผลงานปีที่ผ่านมา (2025 vs 2026)</h2>
-          <p class="text-xs text-slate-500">อัปเดตอัตโนมัติจากตารางเป้ารายปีและผลงานจริงที่แอดมินบันทึกสะสม</p>
-        </div>
-        <button onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-lg shadow cursor-pointer">
-          📸 แคปหน้ากราฟทั้งหมด
-        </button>
-      </div>
-
-      <div id="chartsSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums"></div>
-
-      <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 id="chartMonthlyTitle" class="font-bold text-sm sm:text-base text-slate-800">📊 เปรียบเทียบผลงานรายเดือน: ปี 2026 vs ปี 2025 vs เป้าบริษัท &amp; เป้าสาขา</h3>
-            <p class="text-xs text-slate-500">แท่งสีน้ำเงิน = ผลงานจริง 2026 | แท่งสีเทา = ผลงานปี 2025 | เส้นสีม่วง = เป้าบริษัท | เส้นสีส้ม = เป้าสาขา</p>
-          </div>
-        </div>
-        <div class="relative h-80 sm:h-96 w-full">
-          <canvas id="monthlyComparisonChart"></canvas>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
-          <h3 id="chartCumTitle" class="font-bold text-sm sm:text-base text-slate-800 mb-1">🚀 กราฟเส้นยอดสะสมทั้งปี (Cumulative YTD 2026 vs เป้าหมาย)</h3>
-          <p class="text-xs text-slate-500 mb-3">เปรียบเทียบอัตราเร่งเบี้ยสะสมทั้งปีเทียบกับเป้าบริษัทและเป้าสาขา</p>
-          <div class="relative h-72 w-full">
-            <canvas id="cumulativeYtdChart"></canvas>
-          </div>
-        </div>
-
-        <div class="screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
-          <h3 id="chartStackTitle" class="font-bold text-sm sm:text-base text-slate-800 mb-1">🧩 สัดส่วนผลงานจริงรายเดือน แยกงาน New vs Renew (ปี 2026)</h3>
-          <p class="text-xs text-slate-500 mb-3">สัดส่วนเบี้ยงานใหม่ (สีเขียว) และงานต่ออายุ (สีฟ้า) ในแต่ละเดือน</p>
-          <div class="relative h-72 w-full">
-            <canvas id="newRenewStackChart"></canvas>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         TAB 5: HOLIDAY MANAGEMENT (แท็บจัดการวันหยุด)
-         ===================================================================== -->
-    <section id="tab-holidays" class="tab-section hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 screenshot-grid-single">
-        <div class="md:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-5 h-fit no-screenshot">
-          <h2 class="font-bold text-base text-[#1e4378] mb-1">🗓️ บันทึกวันหยุดนักขัตฤกษ์ / วันหยุดพิเศษ</h2>
-          <p class="text-xs text-slate-500 mb-4">วันที่บันทึกในหน้านี้จะไม่ถูกนับเป็นวันทำงาน และระบบจะข้ามวันหยุดนี้เมื่อกดเลื่อนวันหรือคำนวณยอดย้อนหลัง</p>
-          <form onsubmit="handleAddHoliday(event)" class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">วันที่หยุด</label>
-              <input type="date" id="holidayDateInput" required
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อวันหยุด / รายละเอียด</label>
-              <input type="text" id="holidayNameInput" required placeholder="เช่น วันหยุดชดเชย / วันหยุดบริษัท"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            </div>
-            <button type="submit"
-              class="w-full bg-[#1e4378] hover:bg-[#16335c] text-white font-bold py-2.5 rounded-lg text-sm shadow transition cursor-pointer">
-              ➕ เพิ่มวันหยุดเข้าระบบ
-            </button>
-          </form>
-        </div>
-
-        <div class="md:col-span-7 screenshot-card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="bg-[#1e4378] text-white px-4 py-3 flex items-center justify-between">
-            <h3 class="font-bold text-sm">รายการวันหยุดที่บันทึกไว้ในระบบ</h3>
-            <div class="flex items-center gap-2">
-              <span id="holidayTotalBadge" class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full">0 วัน</span>
-              <button onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 text-slate-900 font-bold text-xs px-2.5 py-1 rounded cursor-pointer">
-                📸 แคปเต็มตาราง
-              </button>
-            </div>
-          </div>
-          <div class="table-scroll-wrapper overflow-x-auto max-h-[520px]">
-            <table class="fit-table w-full text-sm border-collapse">
-              <thead class="bg-slate-100 sticky top-0">
-                <tr>
-                  <th class="border-b border-slate-200 px-4 py-2 text-left">วันที่</th>
-                  <th class="border-b border-slate-200 px-4 py-2 text-center">วัน</th>
-                  <th class="border-b border-slate-200 px-4 py-2 text-left">รายละเอียดวันหยุด</th>
-                  <th class="border-b border-slate-200 px-4 py-2 text-center no-screenshot">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody id="holidayTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         TAB 6: STAFF & AVATAR SETTINGS (ตั้งค่าทีม & รูปโปรไฟล์)
-         ===================================================================== -->
-    <section id="tab-staff" class="tab-section hidden space-y-5 no-screenshot">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="font-bold text-base text-[#1e4378]">👥 จัดการรายชื่อผู้รับผิดชอบและรูปโปรไฟล์เล็กๆ</h2>
-            <p class="text-xs text-slate-500">อัปโหลดรูปภาพหรือแก้ไขชื่อเพื่อให้แสดงคู่กับชื่อในตารางรายงานรายวันสำหรับแคปจอ</p>
-          </div>
-          <button onclick="addNewStaffMember()"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
-            ➕ เพิ่มรายชื่อพนักงาน
-          </button>
-        </div>
-
-        <div id="staffSettingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- MODAL 1: EDIT ENTRY HISTORY -->
-  <div id="historyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
-      <div class="bg-[#1e4378] text-white px-5 py-3.5 flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-base" id="historyModalTitle">ประวัติการหยอดเบี้ย</h3>
-          <p class="text-xs text-blue-200" id="historyModalSubtitle">วันที่ --/--/----</p>
-        </div>
-        <button onclick="closeHistoryModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
-      </div>
-      <div class="p-4 max-h-96 overflow-y-auto space-y-2.5" id="historyModalList"></div>
-      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center">
-        <span class="text-xs text-slate-500">แก้ไขตัวเลขหรือลบรายการได้ทันที (รองรับปุ่มย้อนกลับ)</span>
-        <button onclick="closeHistoryModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
-          ปิดหน้าต่าง
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: INLINE BANTER POPOVER MODAL (หน้าต่างเล็กแก้ไขคำแซวหลังชื่อ) -->
-  <div id="banterModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-slate-200">
-      <div class="bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white px-4 py-3 flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-sm" id="banterModalTitle">💬 ป้ายคำแซวหลังชื่อ</h3>
-          <p class="text-[11px] text-fuchsia-100" id="banterModalSubtitle">วันที่ --/--/----</p>
-        </div>
-        <button onclick="closeBanterModal()" class="text-white/80 hover:text-white text-lg font-bold px-1.5 cursor-pointer">✕</button>
-      </div>
-      <form onsubmit="saveBanterFromModal(event)" class="p-4 space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความแซวสั้นๆ (เว้นว่างเพื่อลบป้าย)</label>
-          <input type="text" id="banterModalTextInput" maxlength="28" placeholder="เช่น 🔥 ตัวตึง New / ⚡ เจ้าแม่ Renew"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-fuchsia-500 focus:outline-none">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">สีป้ายแสดงหลังชื่อ</label>
-          <div id="banterModalColorPicker" class="grid grid-cols-3 gap-1.5"></div>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="clearSingleBanterFromModal()"
-            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 text-xs font-bold cursor-pointer">
-            🗑️ ลบป้าย
-          </button>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="closeBanterModal()"
-              class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
-              ยกเลิก
-            </button>
-            <button type="submit"
-              class="px-4 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold shadow cursor-pointer">
-              บันทึก
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 3: BACKUP / RESTORE / ROLLOVER DATA -->
-  <div id="dataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="bg-[#1e4378] text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="font-bold text-base">💾 สำรองข้อมูล &amp; จัดการข้ามปี</h3>
-        <button onclick="closeDataModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
-      </div>
-      <div class="p-5 space-y-3.5 text-sm">
-        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-2">
-          <div class="font-bold text-indigo-950 text-xs">🗓️ ระบบข้ามปีอัตโนมัติ (ไม่ลบข้อมูลปีเก่า)</div>
-          <p class="text-[11px] text-indigo-800 leading-relaxed">
-            เมื่อขึ้นปีใหม่ ระบบจะเก็บข้อมูลปีเก่าไว้ดูย้อนหลังได้ตลอด และยกยอดผลงานจริงปีเก่าไปเป็น <strong>"ผลงานปีก่อน"</strong> ของปีใหม่อัตโนมัติ
-          </p>
-          <button onclick="closeDataModal(); openRolloverModal();"
-            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
-            🚀 ปิดปีปัจจุบัน &amp; เปิดปีถัดไป (Rollover Year)
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportToExcelWorkbook()"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-lg text-xs shadow transition cursor-pointer">
-            📥 โหลด Excel (.xlsx)
-          </button>
-          <button onclick="exportBackupJson()"
-            class="bg-slate-700 hover:bg-slate-800 text-white font-bold py-2.5 px-3 rounded-lg text-xs shadow transition cursor-pointer">
-            ⬇️ สำรองไฟล์ (.json)
-          </button>
-        </div>
-
-        <div class="border-t border-slate-200 pt-3">
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">⬆️ นำเข้าไฟล์สำรองข้อมูล (.json)</label>
-          <input type="file" accept=".json" onchange="importBackupJson(event)"
-            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-        </div>
-        <div class="border-t border-slate-200 pt-3">
-          <button onclick="resetToDefaultSeedData()"
-            class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-2 rounded-lg text-xs transition cursor-pointer">
-            🔄 รีเซ็ตกลับเป็นข้อมูลตั้งต้น (สาขานครสวรรค์ 2026)
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 4: YEAR ROLLOVER MODAL (หน้าต่างปิดปี & เริ่มต้นปีใหม่) -->
-  <div id="rolloverModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="bg-gradient-to-r from-[#1e4378] to-indigo-700 text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="font-bold text-base">🗓️ ปิดปี &amp; เริ่มต้นปีงบประมาณใหม่</h3>
-        <button onclick="closeRolloverModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
-      </div>
-      <div class="p-5 space-y-3.5 text-xs">
-        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-950 space-y-1">
-          <div class="font-bold">✨ สิ่งที่ระบบจะทำให้โดยอัตโนมัติ (ข้อมูลปีเก่าไม่หาย):</div>
-          <ul class="list-disc pl-4 space-y-0.5 text-[11px]">
-            <li>ล็อกปิดยอดปี <strong id="rolloverFromYearLabel">2026</strong> ทั้ง 12 เดือน และดาวน์โหลดไฟล์ Excel + JSON สำรองไว้ในเครื่อง</li>
-            <li>ดึงยอดผลงานจริงแต่ละเดือนของปี <strong id="rolloverFromYearLabel2">2026</strong> ไปใส่ช่อง <strong>"ผลงานปีก่อน"</strong> ของปี <strong id="rolloverToYearLabel">2027</strong></li>
-            <li>สร้างตารางเป้าหมาย 12 เดือนของปี <strong id="rolloverToYearLabel2">2027</strong> สถานะเปิดปรับ พร้อมใช้งานทันที</li>
-          </ul>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">ปีที่ต้องการสร้างใหม่</label>
-            <input type="number" id="rolloverTargetYearInput" min="2025" max="2040"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-extrabold text-indigo-900 bg-slate-50">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">เป้าสาขารวมทั้งปีใหม่ (บาท)</label>
-            <input type="number" step="1000" id="rolloverNewAnnualBranchInput"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums">
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">เป้ารวมบริษัทกำหนดปีใหม่ (บาท)</label>
-          <input type="number" step="1000" id="rolloverNewAnnualCompanyInput"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums">
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-          <button type="button" onclick="closeRolloverModal()"
-            class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">
-            ยกเลิก
-          </button>
-          <button type="button" onclick="executeYearRollover()"
-            class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow cursor-pointer">
-            ✅ ยืนยันขึ้นปีใหม่ทันที
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       EMBEDDED JAVASCRIPT + GOOGLE APPS SCRIPT CLOUD SYNC
-       ========================================================================= -->
   <script>
-    // URL Google Apps Script Web App ของสาขานครสวรรค์
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwcBDySn2iO3lH6aQ8v5s9sVedtPGGRLAUL-8MuxxN4LFLaY_ijwYbGHzrcUXMiHcBiyw/exec';
     const STORAGE_KEY = 'nsw_premium_tracker_v3';
 
@@ -970,7 +15,6 @@
     const SHORT_DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const SHORT_DAYS_TH = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
-    // ชุดสีเด่นสำหรับป้ายคำแซวรายวัน
     const BANTER_STYLES = {
       amber:   { label: 'เหลืองทอง', badgeClass: 'bg-amber-400 text-slate-950 border-amber-600 shadow-xs' },
       rose:    { label: 'แดงชมพู',   badgeClass: 'bg-rose-600 text-white border-rose-800 shadow-xs' },
@@ -1063,6 +107,34 @@
       }
     };
 
+    function sanitizeState(rawState) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
+      const src = (rawState && typeof rawState === 'object') ? rawState : {};
+      const selectedDate = (typeof src.selectedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(src.selectedDate))
+        ? src.selectedDate
+        : base.selectedDate;
+      const activeYear = Number(src.activeYear) || Number(selectedDate.slice(0, 4)) || 2026;
+
+      return {
+        ...base,
+        ...src,
+        activeYear,
+        selectedDate,
+        staff: Array.isArray(src.staff) && src.staff.length > 0 ? src.staff : base.staff,
+        holidays: Array.isArray(src.holidays) ? src.holidays : base.holidays,
+        dailyEntries: (src.dailyEntries && typeof src.dailyEntries === 'object') ? src.dailyEntries : base.dailyEntries,
+        dailyBanters: (src.dailyBanters && typeof src.dailyBanters === 'object') ? src.dailyBanters : {},
+        adminDailyActuals: (src.adminDailyActuals && typeof src.adminDailyActuals === 'object') ? src.adminDailyActuals : base.adminDailyActuals,
+        monthlyConfigs: { ...base.monthlyConfigs, ...((src.monthlyConfigs && typeof src.monthlyConfigs === 'object') ? src.monthlyConfigs : {}) },
+        yearlyTargets: (src.yearlyTargets && typeof src.yearlyTargets === 'object') ? src.yearlyTargets : {
+          2026: {
+            annualTarget: Number(src.annualTarget) || base.annualTarget,
+            annualCompanyTarget: Number(src.annualCompanyTarget) || base.annualCompanyTarget
+          }
+        }
+      };
+    }
+
     let state = loadState();
     let undoStack = [];
     let activeTab = 'daily';
@@ -1071,12 +143,11 @@
     let currentBanterModalStaffId = null;
     let selectedBanterModalColor = 'amber';
     let chartInstances = { monthly: null, cumulative: null, stack: null };
-    let syncTimeout = null;
+    let pendingCloudQueue = [];
+    let isFlushingCloud = false;
 
     function getActiveYear() {
-      if (state.activeYear) return Number(state.activeYear);
-      if (state.selectedDate) return Number(state.selectedDate.slice(0, 4));
-      return 2026;
+      return Number(state.activeYear) || Number((state.selectedDate || '2026-12-09').slice(0, 4)) || 2026;
     }
 
     function ensureYearTargets(year) {
@@ -1084,8 +155,8 @@
       if (!state.yearlyTargets) state.yearlyTargets = {};
       if (!state.yearlyTargets[y]) {
         state.yearlyTargets[y] = {
-          annualTarget: y === 2026 ? (Number(state.annualTarget) || 205000000) : (Number(state.annualTarget) || 205000000),
-          annualCompanyTarget: y === 2026 ? (Number(state.annualCompanyTarget) || 206460405) : (Number(state.annualCompanyTarget) || 206460405)
+          annualTarget: Number(state.annualTarget) || 205000000,
+          annualCompanyTarget: Number(state.annualCompanyTarget) || 206460405
         };
       }
       if (y === getActiveYear()) {
@@ -1123,21 +194,18 @@
       const newYear = Number(sel.value);
       state.activeYear = newYear;
       ensureYearTargets(newYear);
-      // Adjust selectedDate to keep same month/day in newYear if current selectedDate is in another year
       if (state.selectedDate && Number(state.selectedDate.slice(0, 4)) !== newYear) {
-        const rest = state.selectedDate.slice(4); // -MM-DD
+        const rest = state.selectedDate.slice(4);
         let candidate = `${newYear}${rest}`;
-        if (!isWorkingDay(candidate)) {
-          candidate = getPrevWorkingDayIso(candidate);
-        }
+        if (!isWorkingDay(candidate)) candidate = getPrevWorkingDayIso(candidate);
         state.selectedDate = candidate;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveLocalOnly();
       renderAll();
     }
 
     /* ============================================================================
-       GOOGLE APPS SCRIPT CLOUD SYNC (เชื่อมต่อฐานข้อมูลออนไลน์)
+       GOOGLE APPS SCRIPT CLOUD SYNC (บันทึกขึ้น Google Sheets ก่อน แล้วค่อยคำนวณ/แสดงผล)
        ============================================================================ */
     function setSyncStatus(text, colorClass = 'text-emerald-300') {
       const el = document.getElementById('cloudSyncStatus');
@@ -1146,8 +214,27 @@
       el.className = `bg-white/10 ${colorClass} px-2 py-0.5 rounded-full text-[11px] font-semibold`;
     }
 
+    function applyServerState(remoteState) {
+      if (!remoteState || !remoteState.staff || !remoteState.monthlyConfigs) return;
+      const keepSelectedDate = state.selectedDate;
+      const keepActiveYear = state.activeYear;
+      const merged = sanitizeState({
+        ...remoteState,
+        activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
+        selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09'
+      });
+      const yTargets = merged.yearlyTargets?.[merged.activeYear];
+      if (yTargets) {
+        merged.annualTarget = Number(yTargets.annualTarget) || 0;
+        merged.annualCompanyTarget = Number(yTargets.annualCompanyTarget) || 0;
+      }
+      state = merged;
+      saveLocalOnly();
+    }
+
     async function fetchFromGoogleAppsScript(showAlert = false) {
       if (!GAS_WEB_APP_URL) return;
+      if (pendingCloudQueue.length > 0 && !showAlert) return;
       if (showAlert) setSyncStatus('⏳ กำลังซิงค์ข้อมูลจากคลาวด์...', 'text-amber-300');
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, {
@@ -1159,55 +246,71 @@
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
         if (remoteState && remoteState.staff && remoteState.monthlyConfigs) {
-          const keepSelectedDate = state.selectedDate;
-          const keepActiveYear = state.activeYear;
-          state = {
-            ...DEFAULT_SEED_STATE,
-            ...remoteState,
-            activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
-            selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
-            yearlyTargets: remoteState.yearlyTargets || state.yearlyTargets || {
-              2026: {
-                annualTarget: Number(remoteState.annualTarget) || 205000000,
-                annualCompanyTarget: Number(remoteState.annualCompanyTarget) || 206460405
-              }
-            },
-            dailyBanters: remoteState.dailyBanters || {},
-            monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(remoteState.monthlyConfigs || {}) }
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          applyServerState(remoteState);
           renderAll();
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ซิงค์ออนไลน์แล้ว (${nowTime})`, 'text-emerald-300');
-          if (showAlert) alert('ดึงข้อมูลล่าสุดจาก Google Apps Script เรียบร้อยแล้วครับ!');
+          if (showAlert) alert('ดึงข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้วครับ!');
         } else if (showAlert) {
-          await pushToGoogleAppsScript();
+          await pushCloudAction({ action: 'saveState', state: state });
           setSyncStatus('🟢 เชื่อมต่อออนไลน์แล้ว', 'text-emerald-300');
         }
       } catch (err) {
         console.warn('Cloud fetch fallback to local:', err);
         setSyncStatus('⚠️ ออฟไลน์ (ใช้ข้อมูลในเครื่อง)', 'text-amber-300');
-        if (showAlert) alert('ไม่สามารถเชื่อมต่อ Google Apps Script ได้ชั่วคราว ระบบกำลังใช้ข้อมูลในเครื่องครับ');
+        if (showAlert) alert('ไม่สามารถเชื่อมต่อ Google Sheets ได้ชั่วคราว ระบบกำลังใช้ข้อมูลในเครื่องครับ');
       }
     }
 
-    async function pushToGoogleAppsScript() {
-      if (!GAS_WEB_APP_URL) return;
-      setSyncStatus('⏳ กำลังบันทึกขึ้นคลาวด์...', 'text-amber-300');
+    async function sendSingleCloudPayload(payload) {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json().catch(() => null);
+      if (data && data.status === 'error') {
+        throw new Error(data.message || 'Cloud error');
+      }
+      if (data && data.status === 'success' && data.state) {
+        applyServerState(data.state);
+      }
+      return data;
+    }
+
+    async function flushCloudQueue() {
+      if (!GAS_WEB_APP_URL || isFlushingCloud) return;
+      isFlushingCloud = true;
+      setSyncStatus('⏳ กำลังบันทึกลง Google Sheets...', 'text-amber-300');
+
       try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveState', state: state })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        while (pendingCloudQueue.length > 0) {
+          const item = pendingCloudQueue[0];
+          await sendSingleCloudPayload(item);
+          pendingCloudQueue.shift();
+        }
+        renderAll();
+        if (currentHistoryModalStaffId) renderHistoryModalList();
         const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-        setSyncStatus(`🟢 บันทึกออนไลน์แล้ว (${nowTime})`, 'text-emerald-300');
+        setSyncStatus(`🟢 บันทึก Google Sheets แล้ว (${nowTime})`, 'text-emerald-300');
       } catch (err) {
         console.warn('Cloud save failed:', err);
         setSyncStatus('⚠️ บันทึกในเครื่องแล้ว (รอซิงค์)', 'text-amber-300');
+      } finally {
+        isFlushingCloud = false;
       }
+    }
+
+    async function pushCloudAction(payload) {
+      if (!GAS_WEB_APP_URL) return;
+      pendingCloudQueue.push(payload);
+      await flushCloudQueue();
+    }
+
+    async function pushToGoogleAppsScript() {
+      await pushCloudAction({ action: 'saveState', state: state });
     }
 
     /* ============================================================================
@@ -1222,13 +325,14 @@
     function undoLastAction() {
       if (undoStack.length === 0) return;
       const previousJson = undoStack.pop();
-      state = JSON.parse(previousJson);
-      saveState();
+      state = sanitizeState(JSON.parse(previousJson));
+      saveLocalOnly();
       updateUndoButtonUI();
       renderAll();
       if (currentHistoryModalStaffId) {
         renderHistoryModalList();
       }
+      pushCloudAction({ action: 'saveState', state: state });
     }
 
     function updateUndoButtonUI() {
@@ -1246,45 +350,22 @@
     }
 
     /* ============================================================================
-       PERSISTENCE & WORKDAY HELPER FUNCTIONS (ข้ามวันหยุดธรรมดาและวันหยุดพิเศษ)
+       PERSISTENCE & WORKDAY HELPER FUNCTIONS
        ============================================================================ */
+    function saveLocalOnly() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          const merged = {
-            ...DEFAULT_SEED_STATE,
-            ...parsed,
-            activeYear: parsed.activeYear || Number((parsed.selectedDate || '2026-12-09').slice(0, 4)),
-            yearlyTargets: parsed.yearlyTargets || {
-              2026: {
-                annualTarget: Number(parsed.annualTarget) || 205000000,
-                annualCompanyTarget: Number(parsed.annualCompanyTarget) || 206460405
-              }
-            },
-            dailyBanters: parsed.dailyBanters || {},
-            monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(parsed.monthlyConfigs || {}) }
-          };
-          return merged;
+          return sanitizeState(JSON.parse(raw));
         }
       } catch (e) {
         console.error('Failed to load state:', e);
       }
-      const seed = JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
-      seed.activeYear = 2026;
-      seed.yearlyTargets = {
-        2026: { annualTarget: seed.annualTarget, annualCompanyTarget: seed.annualCompanyTarget }
-      };
-      return seed;
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      clearTimeout(syncTimeout);
-      syncTimeout = setTimeout(() => {
-        pushToGoogleAppsScript();
-      }, 400);
+      return sanitizeState(DEFAULT_SEED_STATE);
     }
 
     function escapeHtml(str) {
@@ -1296,26 +377,30 @@
     }
 
     function formatMoney(val) {
-      const num = Number(val) || 0;
-      return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const num = Number(val);
+      const safeNum = Number.isFinite(num) ? num : 0;
+      return safeNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function formatCompactMoney(val) {
-      const num = Number(val) || 0;
-      if (Math.abs(num) >= 1000000) return (num / 1000000).toFixed(2) + 'M';
-      if (Math.abs(num) >= 1000) return (num / 1000).toFixed(0) + 'K';
-      return num.toFixed(0);
+      const num = Number(val);
+      const safeNum = Number.isFinite(num) ? num : 0;
+      if (Math.abs(safeNum) >= 1000000) return (safeNum / 1000000).toFixed(2) + 'M';
+      if (Math.abs(safeNum) >= 1000) return (safeNum / 1000).toFixed(0) + 'K';
+      return safeNum.toFixed(0);
     }
 
     function formatDateDMY(isoStr) {
-      if (!isoStr) return '';
-      const [y, m, d] = isoStr.split('-');
+      if (!isoStr || typeof isoStr !== 'string') return '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const [y, m, d] = parts;
       return `${d}/${m}/${y}`;
     }
 
     function parseIsoDate(isoStr) {
-      const [y, m, d] = isoStr.split('-').map(Number);
-      return new Date(y, m - 1, d);
+      const [y, m, d] = String(isoStr || '2026-12-09').split('-').map(Number);
+      return new Date(y || 2026, (m || 12) - 1, d || 9);
     }
 
     function toIsoDate(dateObj) {
@@ -1326,10 +411,9 @@
     }
 
     function isHoliday(isoStr) {
-      return state.holidays.some(h => h.date === isoStr);
+      return (state.holidays || []).some(h => h.date === isoStr);
     }
 
-    // ตรวจสอบว่าเป็นวันทำงานหรือไม่ (ข้ามเสาร์-อาทิตย์ และวันหยุดพิเศษ)
     function isWorkingDay(isoStr) {
       const dt = parseIsoDate(isoStr);
       const dow = dt.getDay();
@@ -1338,7 +422,6 @@
       return true;
     }
 
-    // หาวันทำงานก่อนหน้าล่าสุด (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ)
     function getPrevWorkingDayIso(isoStr) {
       const dt = parseIsoDate(isoStr);
       for (let i = 0; i < 60; i++) {
@@ -1349,7 +432,6 @@
       return toIsoDate(dt);
     }
 
-    // หาวันทำงานถัดไปล่าสุด (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ)
     function getNextWorkingDayIso(isoStr) {
       const dt = parseIsoDate(isoStr);
       for (let i = 0; i < 60; i++) {
@@ -1371,10 +453,11 @@
     }
 
     function getMonthKey(isoStr) {
-      return isoStr.slice(0, 7);
+      return String(isoStr || '2026-12-09').slice(0, 7);
     }
 
     function ensureMonthConfig(monthKey) {
+      if (!state.monthlyConfigs) state.monthlyConfigs = {};
       if (!state.monthlyConfigs[monthKey]) {
         state.monthlyConfigs[monthKey] = {
           locked: false,
@@ -1392,12 +475,10 @@
     function getAdminMonthActuals(monthKey, upToIsoDate = null) {
       let newSum = 0;
       let renewSum = 0;
-      Object.entries(state.adminDailyActuals).forEach(([dateStr, val]) => {
-        if (dateStr.startsWith(monthKey)) {
-          if (!upToIsoDate || dateStr <= upToIsoDate) {
-            newSum += Number(val.new) || 0;
-            renewSum += Number(val.renew) || 0;
-          }
+      Object.entries(state.adminDailyActuals || {}).forEach(([dateStr, val]) => {
+        if (dateStr.startsWith(monthKey) && (!upToIsoDate || dateStr <= upToIsoDate) && val) {
+          newSum += Number(val.new) || 0;
+          renewSum += Number(val.renew) || 0;
         }
       });
       return { new: newSum, renew: renewSum, total: newSum + renewSum };
@@ -1407,11 +488,9 @@
       const cfg = ensureMonthConfig(monthKey);
       const adminSum = getAdminMonthActuals(monthKey);
       if (cfg.locked) {
-        return {
-          new: Number(cfg.lockedActualNew) || 0,
-          renew: Number(cfg.lockedActualRenew) || 0,
-          total: (Number(cfg.lockedActualNew) || 0) + (Number(cfg.lockedActualRenew) || 0)
-        };
+        const lNew = Number(cfg.lockedActualNew) || 0;
+        const lRenew = Number(cfg.lockedActualRenew) || 0;
+        return { new: lNew, renew: lRenew, total: lNew + lRenew };
       }
       return adminSum;
     }
@@ -1422,7 +501,8 @@
     function switchTab(tabName) {
       activeTab = tabName;
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const targetSec = document.getElementById(`tab-${tabName}`);
+      if (targetSec) targetSec.classList.remove('hidden');
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('border-amber-400', 'text-white', 'font-semibold');
@@ -1446,9 +526,9 @@
       const titles = {
         daily: `รายงานผลรายวัน สาขานครสวรรค์ (${formatDateDMY(state.selectedDate)})`,
         weekly: 'ตารางสรุปเป้าหมายและผลงานรายสัปดาห์ สาขานครสวรรค์',
-        annual: 'ตารางบริหารเป้ารายปี & เป้ารายเดือน ปี 2026 สาขานครสวรรค์',
-        charts: 'แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย & ผลงานปี 2025 vs 2026',
-        holidays: 'ปฏิทินวันหยุดสาขานครสวรรค์ ประจำปี 2026',
+        annual: `ตารางบริหารเป้ารายปี & เป้ารายเดือน ปี ${getActiveYear()} สาขานครสวรรค์`,
+        charts: `แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย & ผลงานปี ${getActiveYear() - 1} vs ${getActiveYear()}`,
+        holidays: `ปฏิทินวันหยุดสาขานครสวรรค์ ประจำปี ${getActiveYear()}`,
         staff: 'รายชื่อผู้รับผิดชอบ สาขานครสวรรค์'
       };
       const el = document.getElementById('screenshotBannerTitle');
@@ -1506,19 +586,16 @@
         ensureYearTargets(y);
         renderYearSelector();
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveLocalOnly();
       renderDailyTab();
     }
 
-    // เลื่อนวันทำงานก่อนหน้า / ถัดไป (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)
     function shiftDailyWorkDate(direction) {
-      if (direction < 0) {
-        state.selectedDate = getPrevWorkingDayIso(state.selectedDate);
-      } else {
-        state.selectedDate = getNextWorkingDayIso(state.selectedDate);
-      }
+      state.selectedDate = direction < 0
+        ? getPrevWorkingDayIso(state.selectedDate)
+        : getNextWorkingDayIso(state.selectedDate);
       document.getElementById('dailyDateInput').value = state.selectedDate;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveLocalOnly();
       renderDailyTab();
     }
 
@@ -1529,39 +606,47 @@
       }
       state.selectedDate = targetIso;
       document.getElementById('dailyDateInput').value = state.selectedDate;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveLocalOnly();
       renderDailyTab();
     }
 
     function handleAddStaffEntry(e) {
       e.preventDefault();
-      const staffId = document.getElementById('entryStaffSelect').value;
-      const type = document.querySelector('input[name="entryType"]:checked').value;
-      const amount = parseFloat(document.getElementById('entryAmountInput').value);
-      const note = document.getElementById('entryNoteInput').value.trim();
+      try {
+        const staffId = document.getElementById('entryStaffSelect').value;
+        const checkedRadio = document.querySelector('input[name="entryType"]:checked');
+        const type = checkedRadio ? checkedRadio.value : 'new';
+        const amount = parseFloat(document.getElementById('entryAmountInput').value);
+        const note = document.getElementById('entryNoteInput').value.trim();
 
-      if (isNaN(amount) || amount === 0) {
-        alert('กรุณากรอกจำนวนเบี้ยประกันภัยที่ถูกต้อง');
-        return;
+        if (!Number.isFinite(amount) || amount === 0) {
+          alert('กรุณากรอกจำนวนเบี้ยประกันภัยที่ถูกต้อง');
+          return;
+        }
+
+        pushUndoSnapshot();
+
+        const dateKey = state.selectedDate;
+        if (!state.dailyEntries[dateKey]) state.dailyEntries[dateKey] = [];
+        const newEntry = {
+          id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          staffId,
+          type,
+          amount,
+          note,
+          timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+        };
+        state.dailyEntries[dateKey].push(newEntry);
+
+        document.getElementById('entryAmountInput').value = '';
+        document.getElementById('entryNoteInput').value = '';
+        saveLocalOnly();
+        renderDailyTab();
+        pushCloudAction({ action: 'addEntry', date: dateKey, entry: newEntry });
+      } catch (err) {
+        console.error('handleAddStaffEntry error:', err);
+        alert('เกิดข้อผิดพลาดในการบันทึกรายการ กรุณาลองใหม่อีกครั้งครับ');
       }
-
-      pushUndoSnapshot();
-
-      const dateKey = state.selectedDate;
-      if (!state.dailyEntries[dateKey]) state.dailyEntries[dateKey] = [];
-      state.dailyEntries[dateKey].push({
-        id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        staffId,
-        type,
-        amount,
-        note,
-        timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-      });
-
-      document.getElementById('entryAmountInput').value = '';
-      document.getElementById('entryNoteInput').value = '';
-      saveState();
-      renderDailyTab();
     }
 
     function getPrevAdminMonthCum(dateIso) {
@@ -1569,8 +654,8 @@
       let newSum = 0;
       let renewSum = 0;
       let lastDate = null;
-      Object.entries(state.adminDailyActuals).forEach(([d, val]) => {
-        if (d.startsWith(monthKey) && d < dateIso) {
+      Object.entries(state.adminDailyActuals || {}).forEach(([d, val]) => {
+        if (d.startsWith(monthKey) && d < dateIso && val) {
           newSum += Number(val.new) || 0;
           renewSum += Number(val.renew) || 0;
           if (!lastDate || d > lastDate) lastDate = d;
@@ -1594,7 +679,7 @@
     }
 
     function populateAdminInputsForDate(dateIso) {
-      const adminDay = state.adminDailyActuals[dateIso];
+      const adminDay = state.adminDailyActuals?.[dateIso];
       const prevCum = getPrevAdminMonthCum(dateIso);
       const newEl = document.getElementById('adminNewInput');
       const renewEl = document.getElementById('adminRenewInput');
@@ -1647,7 +732,7 @@
     }
 
     function copyStaffSumToAdmin() {
-      const entries = state.dailyEntries[state.selectedDate] || [];
+      const entries = state.dailyEntries?.[state.selectedDate] || [];
       let sumNew = 0;
       let sumRenew = 0;
       entries.forEach(item => {
@@ -1666,26 +751,33 @@
     }
 
     function saveAdminActuals() {
-      const inputNew = parseFloat(document.getElementById('adminNewInput').value) || 0;
-      const inputRenew = parseFloat(document.getElementById('adminRenewInput').value) || 0;
+      try {
+        const inputNew = parseFloat(document.getElementById('adminNewInput').value) || 0;
+        const inputRenew = parseFloat(document.getElementById('adminRenewInput').value) || 0;
 
-      let netNew = inputNew;
-      let netRenew = inputRenew;
+        let netNew = inputNew;
+        let netRenew = inputRenew;
 
-      if (adminInputMode === 'mtd') {
-        const prevCum = getPrevAdminMonthCum(state.selectedDate);
-        netNew = Math.round((inputNew - prevCum.new) * 100) / 100;
-        netRenew = Math.round((inputRenew - prevCum.renew) * 100) / 100;
+        if (adminInputMode === 'mtd') {
+          const prevCum = getPrevAdminMonthCum(state.selectedDate);
+          netNew = Math.round((inputNew - prevCum.new) * 100) / 100;
+          netRenew = Math.round((inputRenew - prevCum.renew) * 100) / 100;
+        }
+
+        pushUndoSnapshot();
+        const dateKey = state.selectedDate;
+        state.adminDailyActuals[dateKey] = { new: netNew, renew: netRenew };
+        saveLocalOnly();
+        renderDailyTab();
+        pushCloudAction({ action: 'saveAdminActual', date: dateKey, new: netNew, renew: netRenew });
+      } catch (err) {
+        console.error('saveAdminActuals error:', err);
+        alert('เกิดข้อผิดพลาดในการบันทึกยอดจริงแอดมินครับ');
       }
-
-      pushUndoSnapshot();
-      state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
-      saveState();
-      renderDailyTab();
     }
 
     /* ============================================================================
-       INLINE BANTER MODAL (คลิกแก้ไขและแสดงคำแซวหลังชื่อโดยตรง)
+       INLINE BANTER MODAL
        ============================================================================ */
     function openBanterModal(staffId) {
       currentBanterModalStaffId = staffId;
@@ -1738,181 +830,184 @@
 
       if (!state.dailyBanters) state.dailyBanters = {};
       const dateKey = state.selectedDate;
+      const staffId = currentBanterModalStaffId;
       if (!state.dailyBanters[dateKey]) state.dailyBanters[dateKey] = {};
 
       pushUndoSnapshot();
       const trimmed = document.getElementById('banterModalTextInput').value.trim();
+      let banterPayload = null;
       if (!trimmed) {
-        delete state.dailyBanters[dateKey][currentBanterModalStaffId];
+        delete state.dailyBanters[dateKey][staffId];
       } else {
-        state.dailyBanters[dateKey][currentBanterModalStaffId] = {
-          text: trimmed,
-          color: selectedBanterModalColor
-        };
+        banterPayload = { text: trimmed, color: selectedBanterModalColor };
+        state.dailyBanters[dateKey][staffId] = banterPayload;
       }
 
-      saveState();
+      saveLocalOnly();
       closeBanterModal();
       renderDailyTab();
+      pushCloudAction({ action: 'saveBanter', date: dateKey, staffId, banter: banterPayload });
     }
 
     function clearSingleBanterFromModal() {
       if (!currentBanterModalStaffId) return;
       const dateKey = state.selectedDate;
-      if (state.dailyBanters && state.dailyBanters[dateKey] && state.dailyBanters[dateKey][currentBanterModalStaffId]) {
+      const staffId = currentBanterModalStaffId;
+      if (state.dailyBanters && state.dailyBanters[dateKey] && state.dailyBanters[dateKey][staffId]) {
         pushUndoSnapshot();
-        delete state.dailyBanters[dateKey][currentBanterModalStaffId];
-        saveState();
+        delete state.dailyBanters[dateKey][staffId];
+        saveLocalOnly();
+        pushCloudAction({ action: 'saveBanter', date: dateKey, staffId, banter: null });
       }
       closeBanterModal();
       renderDailyTab();
     }
 
     function renderDailyTab() {
-      const dateIso = state.selectedDate;
-      document.getElementById('dailyDateInput').value = dateIso;
+      try {
+        const dateIso = state.selectedDate;
+        document.getElementById('dailyDateInput').value = dateIso;
 
-      const dt = parseIsoDate(dateIso);
-      const year = dt.getFullYear();
-      const monthIdx = dt.getMonth();
-      const monthKey = getMonthKey(dateIso);
-      const dowEn = SHORT_DAYS_EN[dt.getDay()];
+        const dt = parseIsoDate(dateIso);
+        const year = dt.getFullYear();
+        const monthIdx = dt.getMonth();
+        const monthKey = getMonthKey(dateIso);
+        const dowEn = SHORT_DAYS_EN[dt.getDay()];
 
-      document.getElementById('dailyMonthTitleBadge').textContent = `${THAI_MONTHS[monthIdx]} ${year}`;
-      document.getElementById('reportDateHeader').textContent = formatDateDMY(dateIso);
-      document.getElementById('reportDayHeader').textContent = dowEn;
-      document.getElementById('adminTargetDateLabel').textContent = formatDateDMY(dateIso);
+        document.getElementById('dailyMonthTitleBadge').textContent = `${THAI_MONTHS[monthIdx]} ${year}`;
+        document.getElementById('reportDateHeader').textContent = formatDateDMY(dateIso);
+        document.getElementById('reportDayHeader').textContent = dowEn;
+        document.getElementById('adminTargetDateLabel').textContent = formatDateDMY(dateIso);
 
-      const holidayBadge = document.getElementById('dailyHolidayBadge');
-      if (!isWorkingDay(dateIso)) holidayBadge.classList.remove('hidden');
-      else holidayBadge.classList.add('hidden');
+        const holidayBadge = document.getElementById('dailyHolidayBadge');
+        if (!isWorkingDay(dateIso)) holidayBadge.classList.remove('hidden');
+        else holidayBadge.classList.add('hidden');
 
-      const staffSelect = document.getElementById('entryStaffSelect');
-      const prevSelectedStaff = staffSelect.value;
-      staffSelect.innerHTML = state.staff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
-      if (prevSelectedStaff && state.staff.some(s => s.id === prevSelectedStaff)) {
-        staffSelect.value = prevSelectedStaff;
-      }
-
-      populateAdminInputsForDate(dateIso);
-
-      const entries = state.dailyEntries[dateIso] || [];
-      const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
-
-      // คำนวณยอดสะสมทั้งเดือนรายบุคคล (รวมทุกวันในเดือนนั้นๆ)
-      const staffMonthTotals = {};
-      state.staff.forEach(s => { staffMonthTotals[s.id] = 0; });
-      Object.entries(state.dailyEntries || {}).forEach(([dKey, list]) => {
-        if (dKey.startsWith(monthKey) && Array.isArray(list)) {
-          list.forEach(item => {
-            if (staffMonthTotals[item.staffId] !== undefined) {
-              staffMonthTotals[item.staffId] += Number(item.amount) || 0;
-            }
-          });
+        const staffSelect = document.getElementById('entryStaffSelect');
+        const prevSelectedStaff = staffSelect.value;
+        staffSelect.innerHTML = state.staff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+        if (prevSelectedStaff && state.staff.some(s => s.id === prevSelectedStaff)) {
+          staffSelect.value = prevSelectedStaff;
         }
-      });
 
-      let grandNew = 0;
-      let grandRenew = 0;
-      let grandMonthTotal = 0;
+        populateAdminInputsForDate(dateIso);
 
-      const tbody = document.getElementById('dailyReportStaffBody');
-      tbody.innerHTML = state.staff.map(person => {
-        const personEntries = entries.filter(e => e.staffId === person.id);
-        const sumNew = personEntries.filter(e => e.type === 'new').reduce((acc, cur) => acc + Number(cur.amount), 0);
-        const sumRenew = personEntries.filter(e => e.type === 'renew').reduce((acc, cur) => acc + Number(cur.amount), 0);
-        const sumTotal = sumNew + sumRenew;
-        const personMonthTotal = staffMonthTotals[person.id] || 0;
+        const entries = Array.isArray(state.dailyEntries?.[dateIso]) ? state.dailyEntries[dateIso] : [];
+        const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
 
-        grandNew += sumNew;
-        grandRenew += sumRenew;
-        grandMonthTotal += personMonthTotal;
+        const staffMonthTotals = {};
+        state.staff.forEach(s => { staffMonthTotals[s.id] = 0; });
+        Object.entries(state.dailyEntries || {}).forEach(([dKey, list]) => {
+          if (dKey.startsWith(monthKey) && Array.isArray(list)) {
+            list.forEach(item => {
+              if (item && staffMonthTotals[item.staffId] !== undefined) {
+                staffMonthTotals[item.staffId] += Number(item.amount) || 0;
+              }
+            });
+          }
+        });
 
-        const bObj = dayBanters[person.id];
-        const banterText = bObj && bObj.text ? bObj.text.trim() : '';
-        const styleCfg = (bObj && BANTER_STYLES[bObj.color]) ? BANTER_STYLES[bObj.color] : BANTER_STYLES.amber;
+        let grandNew = 0;
+        let grandRenew = 0;
+        let grandMonthTotal = 0;
 
-        // ถ้ามีคำแซว: แสดงป้ายสีสดหลังชื่อ (คลิกแก้ได้โดยตรง) | ถ้ายังไม่มี: แสดงปุ่มเล็ก "+ แซว" เฉพาะตอนไม่ได้แคปจอ
-        const banterInlineHtml = banterText
-          ? `<button type="button" onclick="openBanterModal('${person.id}')" title="คลิกเพื่อแก้ไขหรือลบคำแซว"
-               class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight cursor-pointer hover:opacity-90 transition ${styleCfg.badgeClass}">
-               ${escapeHtml(banterText)}
-             </button>`
-          : `<button type="button" onclick="openBanterModal('${person.id}')" title="เพิ่มคำแซวหลังชื่อ"
-               class="no-screenshot inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-dashed border-fuchsia-300 cursor-pointer transition">
-               + แซว
-             </button>`;
+        const tbody = document.getElementById('dailyReportStaffBody');
+        tbody.innerHTML = state.staff.map(person => {
+          const personEntries = entries.filter(e => e && e.staffId === person.id);
+          const sumNew = personEntries.filter(e => e.type === 'new').reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
+          const sumRenew = personEntries.filter(e => e.type === 'renew').reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
+          const sumTotal = sumNew + sumRenew;
+          const personMonthTotal = staffMonthTotals[person.id] || 0;
 
-        return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="border border-slate-400 px-2.5 py-1.5 font-bold text-slate-900 bg-white">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center flex-wrap gap-1.5">
-                  <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
-                  <span class="whitespace-nowrap">${escapeHtml(person.name)}</span>
-                  ${banterInlineHtml}
+          grandNew += sumNew;
+          grandRenew += sumRenew;
+          grandMonthTotal += personMonthTotal;
+
+          const bObj = dayBanters[person.id];
+          const banterText = bObj && bObj.text ? String(bObj.text).trim() : '';
+          const styleCfg = (bObj && BANTER_STYLES[bObj.color]) ? BANTER_STYLES[bObj.color] : BANTER_STYLES.amber;
+
+          const banterInlineHtml = banterText
+            ? `<button type="button" onclick="openBanterModal('${person.id}')" title="คลิกเพื่อแก้ไขหรือลบคำแซว"
+                 class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight cursor-pointer hover:opacity-90 transition ${styleCfg.badgeClass}">
+                 ${escapeHtml(banterText)}
+               </button>`
+            : `<button type="button" onclick="openBanterModal('${person.id}')" title="เพิ่มคำแซวหลังชื่อ"
+                 class="no-screenshot inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-dashed border-fuchsia-300 cursor-pointer transition">
+                 + แซว
+               </button>`;
+
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="border border-slate-400 px-2.5 py-1.5 font-bold text-slate-900 bg-white">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
+                    <span class="whitespace-nowrap">${escapeHtml(person.name)}</span>
+                    ${banterInlineHtml}
+                  </div>
+                  <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${escapeHtml(person.name)}"
+                    class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1 shrink-0">
+                    <span>✏️</span>
+                    ${personEntries.length > 0 ? `<span class="text-[10px] font-bold text-blue-700">(${personEntries.length})</span>` : ''}
+                  </button>
                 </div>
-                <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${escapeHtml(person.name)}"
-                  class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1 shrink-0">
-                  <span>✏️</span>
-                  ${personEntries.length > 0 ? `<span class="text-[10px] font-bold text-blue-700">(${personEntries.length})</span>` : ''}
-                </button>
-              </div>
-            </td>
-            <td class="border border-slate-400 px-2 py-1.5 text-right font-medium text-slate-800 bg-white">
-              ${formatMoney(sumNew)}
-            </td>
-            <td class="border border-slate-400 px-2 py-1.5 text-right font-medium text-slate-800 bg-white">
-              ${formatMoney(sumRenew)}
-            </td>
-            <td class="border border-slate-400 px-2 py-1.5 text-right font-bold text-slate-900 bg-white">
-              ${formatMoney(sumTotal)}
-            </td>
-            <td class="border border-slate-400 px-2 py-1.5 text-right font-bold text-indigo-950 bg-indigo-50/40">
-              ${formatMoney(personMonthTotal)}
-            </td>
+              </td>
+              <td class="border border-slate-400 px-2 py-1.5 text-right font-medium text-slate-800 bg-white">
+                ${formatMoney(sumNew)}
+              </td>
+              <td class="border border-slate-400 px-2 py-1.5 text-right font-medium text-slate-800 bg-white">
+                ${formatMoney(sumRenew)}
+              </td>
+              <td class="border border-slate-400 px-2 py-1.5 text-right font-bold text-slate-900 bg-white">
+                ${formatMoney(sumTotal)}
+              </td>
+              <td class="border border-slate-400 px-2 py-1.5 text-right font-bold text-indigo-950 bg-indigo-50/40">
+                ${formatMoney(personMonthTotal)}
+              </td>
+            </tr>
+          `;
+        }).join('') + `
+          <tr class="bg-[#ededed] font-bold text-slate-950">
+            <td class="border border-slate-400 px-3 py-2 text-center font-extrabold">รวมยอดประจำวัน</td>
+            <td class="border border-slate-400 px-2 py-2 text-right font-extrabold">${formatMoney(grandNew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right font-extrabold">${formatMoney(grandRenew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right font-extrabold bg-[#fce4d6]">${formatMoney(grandNew + grandRenew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right font-extrabold bg-[#e9d8fd] text-indigo-950">${formatMoney(grandMonthTotal)}</td>
           </tr>
         `;
-      }).join('') + `
-        <tr class="bg-[#ededed] font-bold text-slate-950">
-          <td class="border border-slate-400 px-3 py-2 text-center font-extrabold">รวมยอดประจำวัน</td>
-          <td class="border border-slate-400 px-2 py-2 text-right font-extrabold">${formatMoney(grandNew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right font-extrabold">${formatMoney(grandRenew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right font-extrabold bg-[#fce4d6]">${formatMoney(grandNew + grandRenew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right font-extrabold bg-[#e9d8fd] text-indigo-950">${formatMoney(grandMonthTotal)}</td>
-        </tr>
-      `;
 
-      // ใช้ "วันทำงานก่อนหน้าล่าสุด" (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ) สำหรับยอดสะสมย้อนหลัง 1 วัน
-      const lagDateIso = getPrevWorkingDayIso(dateIso);
-      const lagMonthKey = getMonthKey(lagDateIso);
-      const lagCum = lagMonthKey === monthKey
-        ? getAdminMonthActuals(monthKey, lagDateIso)
-        : { new: 0, renew: 0, total: 0 };
+        const lagDateIso = getPrevWorkingDayIso(dateIso);
+        const lagMonthKey = getMonthKey(lagDateIso);
+        const lagCum = lagMonthKey === monthKey
+          ? getAdminMonthActuals(monthKey, lagDateIso)
+          : { new: 0, renew: 0, total: 0 };
 
-      document.getElementById('ctrlLagDate1').textContent = formatDateDMY(lagDateIso);
-      document.getElementById('ctrlLagDate2').textContent = formatDateDMY(lagDateIso);
-      document.getElementById('ctrlCumRenew').textContent = formatMoney(lagCum.renew);
-      document.getElementById('ctrlCumNew').textContent = formatMoney(lagCum.new);
+        document.getElementById('ctrlLagDate1').textContent = formatDateDMY(lagDateIso);
+        document.getElementById('ctrlLagDate2').textContent = formatDateDMY(lagDateIso);
+        document.getElementById('ctrlCumRenew').textContent = formatMoney(lagCum.renew);
+        document.getElementById('ctrlCumNew').textContent = formatMoney(lagCum.new);
 
-      const mCfg = ensureMonthConfig(monthKey);
-      const monthTotalTarget = (Number(mCfg.newTarget) || 0) + (Number(mCfg.renewTarget) || 0);
-      const remainingTarget = Math.max(0, monthTotalTarget - lagCum.total);
+        const mCfg = ensureMonthConfig(monthKey);
+        const monthTotalTarget = (Number(mCfg.newTarget) || 0) + (Number(mCfg.renewTarget) || 0);
+        const remainingTarget = Math.max(0, monthTotalTarget - lagCum.total);
 
-      // นับวันทำงานที่เหลือในเดือนถัดจากวันที่เลือกปัจจุบัน (ตรงตามสูตร Excel NETWORKDAYS(date+1, EOMONTH, holidays))
-      const monthWorkdays = getMonthWorkdays(year, monthIdx);
-      const remainingWorkdays = monthWorkdays.filter(d => d >= dateIso).length;
-      const avgPerDay = remainingWorkdays > 0 ? (remainingTarget / remainingWorkdays) : remainingTarget;
+        const monthWorkdays = getMonthWorkdays(year, monthIdx);
+        const remainingWorkdays = monthWorkdays.filter(d => d >= dateIso).length;
+        const avgPerDay = remainingWorkdays > 0 ? (remainingTarget / remainingWorkdays) : remainingTarget;
 
-      document.getElementById('ctrlRemainingTarget').textContent = formatMoney(remainingTarget);
-      document.getElementById('ctrlRemainingDays').textContent = remainingWorkdays;
-      document.getElementById('ctrlAvgPerDay').textContent = formatMoney(avgPerDay);
+        document.getElementById('ctrlRemainingTarget').textContent = formatMoney(remainingTarget);
+        document.getElementById('ctrlRemainingDays').textContent = remainingWorkdays;
+        document.getElementById('ctrlAvgPerDay').textContent = formatMoney(avgPerDay);
 
-      renderMonthlyAdminLog(monthKey);
+        renderMonthlyAdminLog(monthKey);
+      } catch (err) {
+        console.error('renderDailyTab error:', err);
+      }
     }
 
     function renderMonthlyAdminLog(monthKey) {
-      const dates = Object.keys(state.adminDailyActuals)
+      const dates = Object.keys(state.adminDailyActuals || {})
         .filter(d => d.startsWith(monthKey))
         .sort();
       const tbody = document.getElementById('monthlyAdminLogBody');
@@ -1925,7 +1020,7 @@
       }
 
       tbody.innerHTML = dates.map(d => {
-        const item = state.adminDailyActuals[d];
+        const item = state.adminDailyActuals[d] || { new: 0, renew: 0 };
         const daySum = (Number(item.new) || 0) + (Number(item.renew) || 0);
         runningTotal += daySum;
         return `
@@ -1965,7 +1060,7 @@
 
     function renderHistoryModalList() {
       const listEl = document.getElementById('historyModalList');
-      const entries = (state.dailyEntries[state.selectedDate] || []).filter(e => e.staffId === currentHistoryModalStaffId);
+      const entries = (state.dailyEntries?.[state.selectedDate] || []).filter(e => e && e.staffId === currentHistoryModalStaffId);
 
       if (entries.length === 0) {
         listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">ยังไม่มีรายการหยอดเบี้ยสำหรับวันนี้</div>`;
@@ -1998,24 +1093,28 @@
 
     function updateSingleEntryAmount(entryId, newVal) {
       const parsed = parseFloat(newVal);
-      if (isNaN(parsed)) return;
-      const list = state.dailyEntries[state.selectedDate] || [];
+      if (!Number.isFinite(parsed)) return;
+      const dateKey = state.selectedDate;
+      const list = state.dailyEntries?.[dateKey] || [];
       const target = list.find(e => e.id === entryId);
       if (target) {
         pushUndoSnapshot();
         target.amount = parsed;
-        saveState();
+        saveLocalOnly();
         renderDailyTab();
+        pushCloudAction({ action: 'updateEntry', date: dateKey, entryId, amount: parsed });
       }
     }
 
     function deleteSingleEntry(entryId) {
-      const list = state.dailyEntries[state.selectedDate] || [];
+      const dateKey = state.selectedDate;
+      const list = state.dailyEntries?.[dateKey] || [];
       pushUndoSnapshot();
-      state.dailyEntries[state.selectedDate] = list.filter(e => e.id !== entryId);
-      saveState();
+      state.dailyEntries[dateKey] = list.filter(e => e.id !== entryId);
+      saveLocalOnly();
       renderHistoryModalList();
       renderDailyTab();
+      pushCloudAction({ action: 'deleteEntry', date: dateKey, entryId });
     }
 
     /* ============================================================================
@@ -2045,8 +1144,9 @@
       pushUndoSnapshot();
       cfg.newTarget = parseFloat(document.getElementById('weeklyMonthlyNewTarget').value) || 0;
       cfg.renewTarget = parseFloat(document.getElementById('weeklyMonthlyRenewTarget').value) || 0;
-      saveState();
+      saveLocalOnly();
       renderWeeklyTab();
+      pushCloudAction({ action: 'saveMonthConfig', monthKey, config: cfg });
     }
 
     function getWeeksForMonth(year, monthIndex0) {
@@ -2078,102 +1178,106 @@
     }
 
     function renderWeeklyTab() {
-      populateWeeklyMonthSelect();
-      const monthKey = document.getElementById('weeklyMonthSelect').value;
-      const [yStr, mStr] = monthKey.split('-');
-      const year = Number(yStr);
-      const monthIdx = Number(mStr) - 1;
+      try {
+        populateWeeklyMonthSelect();
+        const monthKey = document.getElementById('weeklyMonthSelect').value;
+        const [yStr, mStr] = monthKey.split('-');
+        const year = Number(yStr);
+        const monthIdx = Number(mStr) - 1;
 
-      const cfg = ensureMonthConfig(monthKey);
-      document.getElementById('weeklyMonthlyNewTarget').value = cfg.newTarget;
-      document.getElementById('weeklyMonthlyRenewTarget').value = cfg.renewTarget;
+        const cfg = ensureMonthConfig(monthKey);
+        document.getElementById('weeklyMonthlyNewTarget').value = cfg.newTarget;
+        document.getElementById('weeklyMonthlyRenewTarget').value = cfg.renewTarget;
 
-      const workdays = getMonthWorkdays(year, monthIdx);
-      const totalWorkdays = workdays.length;
-      document.getElementById('weeklyWorkdaysCount').textContent = `${totalWorkdays} วัน`;
+        const workdays = getMonthWorkdays(year, monthIdx);
+        const totalWorkdays = workdays.length;
+        document.getElementById('weeklyWorkdaysCount').textContent = `${totalWorkdays} วัน`;
 
-      const weeks = getWeeksForMonth(year, monthIdx);
-      const tbody = document.getElementById('weeklyTableBody');
+        const weeks = getWeeksForMonth(year, monthIdx);
+        const tbody = document.getElementById('weeklyTableBody');
 
-      let sumTargetRenew = 0, sumActualRenew = 0;
-      let sumTargetNew = 0, sumActualNew = 0;
+        let sumTargetRenew = 0, sumActualRenew = 0;
+        let sumTargetNew = 0, sumActualNew = 0;
 
-      tbody.innerHTML = weeks.map(w => {
-        const wWorkCount = w.workDates.length;
-        const ratio = totalWorkdays > 0 ? (wWorkCount / totalWorkdays) : 0;
+        tbody.innerHTML = weeks.map(w => {
+          const wWorkCount = w.workDates.length;
+          const ratio = totalWorkdays > 0 ? (wWorkCount / totalWorkdays) : 0;
 
-        const targetRenew = cfg.renewTarget * ratio;
-        const targetNew = cfg.newTarget * ratio;
-        const targetTotal = targetRenew + targetNew;
+          const targetRenew = (Number(cfg.renewTarget) || 0) * ratio;
+          const targetNew = (Number(cfg.newTarget) || 0) * ratio;
+          const targetTotal = targetRenew + targetNew;
 
-        let actualRenew = 0;
-        let actualNew = 0;
-        w.allDates.forEach(d => {
-          if (state.adminDailyActuals[d]) {
-            actualRenew += Number(state.adminDailyActuals[d].renew) || 0;
-            actualNew += Number(state.adminDailyActuals[d].new) || 0;
-          }
-        });
-        const actualTotal = actualRenew + actualNew;
+          let actualRenew = 0;
+          let actualNew = 0;
+          w.allDates.forEach(d => {
+            if (state.adminDailyActuals?.[d]) {
+              actualRenew += Number(state.adminDailyActuals[d].renew) || 0;
+              actualNew += Number(state.adminDailyActuals[d].new) || 0;
+            }
+          });
+          const actualTotal = actualRenew + actualNew;
 
-        sumTargetRenew += targetRenew;
-        sumActualRenew += actualRenew;
-        sumTargetNew += targetNew;
-        sumActualNew += actualNew;
+          sumTargetRenew += targetRenew;
+          sumActualRenew += actualRenew;
+          sumTargetNew += targetNew;
+          sumActualNew += actualNew;
 
-        const diffRenew = targetRenew - actualRenew;
-        const diffNew = targetNew - actualNew;
-        const diffTotal = targetTotal - actualTotal;
+          const diffRenew = targetRenew - actualRenew;
+          const diffNew = targetNew - actualNew;
+          const diffTotal = targetTotal - actualTotal;
 
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="border border-slate-300 px-2.5 py-2 text-center font-bold">สัปดาห์ที่ ${w.weekNum}</td>
-            <td class="border border-slate-300 px-2.5 py-2 text-center text-xs">${formatDateDMY(w.startDate)} - ${formatDateDMY(w.endDate)}</td>
-            <td class="border border-slate-300 px-2 py-2 text-center font-bold text-blue-800">${wWorkCount}</td>
-            
-            <td class="border border-slate-300 px-2 py-2 text-right">${formatMoney(targetRenew)}</td>
-            <td class="border border-slate-300 px-2 py-2 text-right font-semibold text-sky-800">${formatMoney(actualRenew)}</td>
-            <td class="border border-slate-300 px-2 py-2 text-right font-bold ${diffRenew <= 0 ? 'text-emerald-600' : 'text-rose-600'}">
-              ${diffRenew <= 0 ? '+' + formatMoney(Math.abs(diffRenew)) : formatMoney(diffRenew)}
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="border border-slate-300 px-2.5 py-2 text-center font-bold">สัปดาห์ที่ ${w.weekNum}</td>
+              <td class="border border-slate-300 px-2.5 py-2 text-center text-xs">${formatDateDMY(w.startDate)} - ${formatDateDMY(w.endDate)}</td>
+              <td class="border border-slate-300 px-2 py-2 text-center font-bold text-blue-800">${wWorkCount}</td>
+              
+              <td class="border border-slate-300 px-2 py-2 text-right">${formatMoney(targetRenew)}</td>
+              <td class="border border-slate-300 px-2 py-2 text-right font-semibold text-sky-800">${formatMoney(actualRenew)}</td>
+              <td class="border border-slate-300 px-2 py-2 text-right font-bold ${diffRenew <= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                ${diffRenew <= 0 ? '+' + formatMoney(Math.abs(diffRenew)) : formatMoney(diffRenew)}
+              </td>
+
+              <td class="border border-slate-300 px-2 py-2 text-right">${formatMoney(targetNew)}</td>
+              <td class="border border-slate-300 px-2 py-2 text-right font-semibold text-emerald-800">${formatMoney(actualNew)}</td>
+              <td class="border border-slate-300 px-2 py-2 text-right font-bold ${diffNew <= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                ${diffNew <= 0 ? '+' + formatMoney(Math.abs(diffNew)) : formatMoney(diffNew)}
+              </td>
+
+              <td class="border border-slate-300 px-2 py-2 text-right font-bold bg-slate-50">${formatMoney(targetTotal)}</td>
+              <td class="border border-slate-300 px-2 py-2 text-right font-bold bg-slate-50 text-blue-900">${formatMoney(actualTotal)}</td>
+              <td class="border border-slate-300 px-2 py-2 text-right font-extrabold bg-slate-50 ${diffTotal <= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                ${diffTotal <= 0 ? '+' + formatMoney(Math.abs(diffTotal)) : formatMoney(diffTotal)}
+              </td>
+            </tr>
+          `;
+        }).join('') + `
+          <tr class="bg-[#d9e1f2] font-extrabold text-slate-950">
+            <td colspan="2" class="border border-slate-400 px-3 py-2 text-center">รวมทั้งสิ้น (${THAI_MONTHS[monthIdx]} ${year})</td>
+            <td class="border border-slate-400 px-2 py-2 text-center">${totalWorkdays}</td>
+
+            <td class="border border-slate-400 px-2 py-2 text-right">${formatMoney(sumTargetRenew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-sky-900">${formatMoney(sumActualRenew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right ${(sumTargetRenew - sumActualRenew) <= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+              ${formatMoney(sumTargetRenew - sumActualRenew)}
             </td>
 
-            <td class="border border-slate-300 px-2 py-2 text-right">${formatMoney(targetNew)}</td>
-            <td class="border border-slate-300 px-2 py-2 text-right font-semibold text-emerald-800">${formatMoney(actualNew)}</td>
-            <td class="border border-slate-300 px-2 py-2 text-right font-bold ${diffNew <= 0 ? 'text-emerald-600' : 'text-rose-600'}">
-              ${diffNew <= 0 ? '+' + formatMoney(Math.abs(diffNew)) : formatMoney(diffNew)}
+            <td class="border border-slate-400 px-2 py-2 text-right">${formatMoney(sumTargetNew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-emerald-900">${formatMoney(sumActualNew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right ${(sumTargetNew - sumActualNew) <= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+              ${formatMoney(sumTargetNew - sumActualNew)}
             </td>
 
-            <td class="border border-slate-300 px-2 py-2 text-right font-bold bg-slate-50">${formatMoney(targetTotal)}</td>
-            <td class="border border-slate-300 px-2 py-2 text-right font-bold bg-slate-50 text-blue-900">${formatMoney(actualTotal)}</td>
-            <td class="border border-slate-300 px-2 py-2 text-right font-extrabold bg-slate-50 ${diffTotal <= 0 ? 'text-emerald-600' : 'text-rose-600'}">
-              ${diffTotal <= 0 ? '+' + formatMoney(Math.abs(diffTotal)) : formatMoney(diffTotal)}
+            <td class="border border-slate-400 px-2 py-2 text-right">${formatMoney(sumTargetRenew + sumTargetNew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-blue-950">${formatMoney(sumActualRenew + sumActualNew)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right ${(sumTargetRenew + sumTargetNew - sumActualRenew - sumActualNew) <= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+              ${formatMoney((sumTargetRenew + sumTargetNew) - (sumActualRenew + sumActualNew))}
             </td>
           </tr>
         `;
-      }).join('') + `
-        <tr class="bg-[#d9e1f2] font-extrabold text-slate-950">
-          <td colspan="2" class="border border-slate-400 px-3 py-2 text-center">รวมทั้งสิ้น (${THAI_MONTHS[monthIdx]} ${year})</td>
-          <td class="border border-slate-400 px-2 py-2 text-center">${totalWorkdays}</td>
-
-          <td class="border border-slate-400 px-2 py-2 text-right">${formatMoney(sumTargetRenew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-sky-900">${formatMoney(sumActualRenew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right ${(sumTargetRenew - sumActualRenew) <= 0 ? 'text-emerald-700' : 'text-rose-700'}">
-            ${formatMoney(sumTargetRenew - sumActualRenew)}
-          </td>
-
-          <td class="border border-slate-400 px-2 py-2 text-right">${formatMoney(sumTargetNew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-emerald-900">${formatMoney(sumActualNew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right ${(sumTargetNew - sumActualNew) <= 0 ? 'text-emerald-700' : 'text-rose-700'}">
-            ${formatMoney(sumTargetNew - sumActualNew)}
-          </td>
-
-          <td class="border border-slate-400 px-2 py-2 text-right">${formatMoney(sumTargetRenew + sumTargetNew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-blue-950">${formatMoney(sumActualRenew + sumActualNew)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right ${(sumTargetRenew + sumTargetNew - sumActualRenew - sumActualNew) <= 0 ? 'text-emerald-700' : 'text-rose-700'}">
-            ${formatMoney((sumTargetRenew + sumTargetNew) - (sumActualRenew + sumActualNew))}
-          </td>
-        </tr>
-      `;
+      } catch (err) {
+        console.error('renderWeeklyTab error:', err);
+      }
     }
 
     /* ============================================================================
@@ -2186,8 +1290,9 @@
       pushUndoSnapshot();
       yCfg.annualCompanyTarget = val;
       state.annualCompanyTarget = val;
-      saveState();
+      saveLocalOnly();
       renderAnnualTab();
+      pushCloudAction({ action: 'saveYearTargets', year: activeY, targets: yCfg });
     }
 
     function updateAnnualTarget() {
@@ -2197,8 +1302,9 @@
       pushUndoSnapshot();
       yCfg.annualTarget = val;
       state.annualTarget = val;
-      saveState();
+      saveLocalOnly();
       renderAnnualTab();
+      pushCloudAction({ action: 'saveYearTargets', year: activeY, targets: yCfg });
     }
 
     function toggleMonthLock(monthKey) {
@@ -2207,7 +1313,7 @@
 
       if (!cfg.locked) {
         const adminActuals = getAdminMonthActuals(monthKey);
-        if (adminActuals.total > 0 || (cfg.lockedActualNew === 0 && cfg.lockedActualRenew === 0)) {
+        if (adminActuals.total > 0 || ((Number(cfg.lockedActualNew) || 0) === 0 && (Number(cfg.lockedActualRenew) || 0) === 0)) {
           cfg.lockedActualNew = adminActuals.new;
           cfg.lockedActualRenew = adminActuals.renew;
         }
@@ -2223,16 +1329,18 @@
         cfg.locked = false;
       }
 
-      saveState();
+      saveLocalOnly();
       renderAnnualTab();
+      pushCloudAction({ action: 'saveMonthConfig', monthKey, config: cfg });
     }
 
     function updateMonthlyField(monthKey, field, value) {
       const cfg = ensureMonthConfig(monthKey);
       pushUndoSnapshot();
       cfg[field] = parseFloat(value) || 0;
-      saveState();
+      saveLocalOnly();
       renderAnnualTab();
+      pushCloudAction({ action: 'saveMonthConfig', monthKey, config: cfg });
     }
 
     function distributeRemainingAnnualEvenly() {
@@ -2257,19 +1365,20 @@
       }
 
       pushUndoSnapshot();
-      const remainingAnnual = Math.max(0, yCfg.annualTarget - lockedActualTotal);
+      const remainingAnnual = Math.max(0, (Number(yCfg.annualTarget) || 0) - lockedActualTotal);
       const perMonthTarget = remainingAnnual / openKeys.length;
 
       openKeys.forEach(k => {
         const cfg = ensureMonthConfig(k);
         const prevSum = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
-        const newRatio = prevSum > 0 ? (cfg.newTarget / prevSum) : 0.25;
+        const newRatio = prevSum > 0 ? ((Number(cfg.newTarget) || 0) / prevSum) : 0.25;
         cfg.newTarget = Math.round(perMonthTarget * newRatio * 100) / 100;
         cfg.renewTarget = Math.round((perMonthTarget - cfg.newTarget) * 100) / 100;
       });
 
-      saveState();
+      saveLocalOnly();
       renderAnnualTab();
+      pushCloudAction({ action: 'saveState', state: state });
     }
 
     function openRolloverModal() {
@@ -2307,14 +1416,12 @@
         return;
       }
 
-      // 1. Export backup Excel + JSON automatically before rolling over
       try {
         exportToExcelWorkbook();
       } catch (e) { console.warn(e); }
 
       pushUndoSnapshot();
 
-      // 2. Lock all 12 months of fromY and carry over actuals to lastYearActual of toY
       let sumFromActual = 0;
       const fromActualsByMonth = [];
       for (let m = 1; m <= 12; m++) {
@@ -2332,14 +1439,13 @@
         sumFromActual += monthActualTotal;
       }
 
-      // 3. Create 12 months for toY (preserving old data if already existed, or initializing cleanly)
       for (let m = 1; m <= 12; m++) {
         const mStr = String(m).padStart(2, '0');
         const newKey = `${toY}-${mStr}`;
         const { oldCfg, actualTotal } = fromActualsByMonth[m - 1];
         const weight = sumFromActual > 0 ? (actualTotal / sumFromActual) : (1 / 12);
         const oldBranchSum = (Number(oldCfg.newTarget) || 0) + (Number(oldCfg.renewTarget) || 0);
-        const newRatio = oldBranchSum > 0 ? (oldCfg.newTarget / oldBranchSum) : 0.28;
+        const newRatio = oldBranchSum > 0 ? ((Number(oldCfg.newTarget) || 0) / oldBranchSum) : 0.28;
 
         const estBranchMonth = newAnnualBranch * weight;
         const estCompanyMonth = newAnnualCompany * weight;
@@ -2359,7 +1465,6 @@
         }
       }
 
-      // 4. Set yearlyTargets for toY and switch activeYear to toY
       if (!state.yearlyTargets) state.yearlyTargets = {};
       state.yearlyTargets[toY] = {
         annualTarget: newAnnualBranch,
@@ -2369,460 +1474,469 @@
       state.annualTarget = newAnnualBranch;
       state.annualCompanyTarget = newAnnualCompany;
 
-      // Move selectedDate to first working day of Jan toY
       let firstDate = `${toY}-01-02`;
       if (!isWorkingDay(firstDate)) firstDate = getNextWorkingDayIso(`${toY}-01-01`);
       state.selectedDate = firstDate;
 
-      saveState();
+      saveLocalOnly();
       closeRolloverModal();
       renderAll();
+      pushCloudAction({ action: 'saveState', state: state });
       alert(`ขึ้นปีใหม่ ${toY} เรียบร้อยแล้ว! ระบบยกยอดผลงานจริงปี ${fromY} ไปเป็นฐานปีก่อนให้ครบทั้ง 12 เดือน และเก็บข้อมูลปี ${fromY} ไว้ให้ดูย้อนหลังได้ตลอดครับ`);
     }
 
     function renderAnnualTab() {
-      const activeY = getActiveYear();
-      const prevY = activeY - 1;
-      const yCfg = ensureYearTargets(activeY);
+      try {
+        const activeY = getActiveYear();
+        const prevY = activeY - 1;
+        const yCfg = ensureYearTargets(activeY);
 
-      document.getElementById('annualMainTitle').textContent = `🎯 บริหารเป้ารายปี & เป้ารายเดือน (เปรียบเทียบเป้าบริษัท & ผลงานปี ${prevY})`;
-      document.getElementById('annualCompanyTargetLabel').textContent = `🏢 เป้ารวมบริษัทกำหนด ${activeY}`;
-      document.getElementById('annualBranchTargetLabel').textContent = `🎯 เป้าสาขา / รับปาก ${activeY}`;
-      document.getElementById('thAnnualCompany').textContent = `เป้าบริษัท ${activeY}`;
-      document.getElementById('thAnnualLastYear').textContent = `ผลงานปี ${prevY}`;
-      document.getElementById('thAnnualActualTotal').textContent = `รวมจริง ${activeY}`;
+        document.getElementById('annualMainTitle').textContent = `🎯 บริหารเป้ารายปี & เป้ารายเดือน (เปรียบเทียบเป้าบริษัท & ผลงานปี ${prevY})`;
+        document.getElementById('annualCompanyTargetLabel').textContent = `🏢 เป้ารวมบริษัทกำหนด ${activeY}`;
+        document.getElementById('annualBranchTargetLabel').textContent = `🎯 เป้าสาขา / รับปาก ${activeY}`;
+        document.getElementById('thAnnualCompany').textContent = `เป้าบริษัท ${activeY}`;
+        document.getElementById('thAnnualLastYear').textContent = `ผลงานปี ${prevY}`;
+        document.getElementById('thAnnualActualTotal').textContent = `รวมจริง ${activeY}`;
 
-      document.getElementById('annualCompanyTargetInput').value = yCfg.annualCompanyTarget;
-      document.getElementById('annualTargetInput').value = yCfg.annualTarget;
+        document.getElementById('annualCompanyTargetInput').value = yCfg.annualCompanyTarget;
+        document.getElementById('annualTargetInput').value = yCfg.annualTarget;
 
-      const monthKeys = Array.from({ length: 12 }, (_, idx) => `${activeY}-${String(idx + 1).padStart(2, '0')}`);
+        const monthKeys = Array.from({ length: 12 }, (_, idx) => `${activeY}-${String(idx + 1).padStart(2, '0')}`);
 
-      let lockedActualSum = 0;
-      let lockedCount = 0;
-      let openCount = 0;
-      let openAllocatedTargetSum = 0;
+        let lockedActualSum = 0;
+        let lockedCount = 0;
+        let openCount = 0;
+        let openAllocatedTargetSum = 0;
 
-      let totalCompanyTargetSum = 0;
-      let totalLastYearSum = 0;
-      let totalNewTargetSum = 0;
-      let totalRenewTargetSum = 0;
-      let totalBranchTargetSum = 0;
-      let totalActualNewSum = 0;
-      let totalActualRenewSum = 0;
-      let totalActualSum = 0;
+        let totalCompanyTargetSum = 0;
+        let totalLastYearSum = 0;
+        let totalNewTargetSum = 0;
+        let totalRenewTargetSum = 0;
+        let totalBranchTargetSum = 0;
+        let totalActualNewSum = 0;
+        let totalActualRenewSum = 0;
+        let totalActualSum = 0;
 
-      const tbody = document.getElementById('annualMonthlyTableBody');
-      tbody.innerHTML = monthKeys.map((k, idx) => {
-        const cfg = ensureMonthConfig(k);
-        const workdays = getMonthWorkdays(activeY, idx).length;
-        const effActual = getEffectiveMonthActuals(k);
+        const tbody = document.getElementById('annualMonthlyTableBody');
+        tbody.innerHTML = monthKeys.map((k, idx) => {
+          const cfg = ensureMonthConfig(k);
+          const workdays = getMonthWorkdays(activeY, idx).length;
+          const effActual = getEffectiveMonthActuals(k);
 
-        const companyTgt = Number(cfg.companyTarget) || 0;
-        const lastYearAct = Number(cfg.lastYearActual) || 0;
-        const branchTgt = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
+          const companyTgt = Number(cfg.companyTarget) || 0;
+          const lastYearAct = Number(cfg.lastYearActual) || 0;
+          const branchTgt = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
 
-        totalCompanyTargetSum += companyTgt;
-        totalLastYearSum += lastYearAct;
-        totalNewTargetSum += Number(cfg.newTarget) || 0;
-        totalRenewTargetSum += Number(cfg.renewTarget) || 0;
-        totalBranchTargetSum += branchTgt;
-        totalActualNewSum += effActual.new;
-        totalActualRenewSum += effActual.renew;
-        totalActualSum += effActual.total;
+          totalCompanyTargetSum += companyTgt;
+          totalLastYearSum += lastYearAct;
+          totalNewTargetSum += Number(cfg.newTarget) || 0;
+          totalRenewTargetSum += Number(cfg.renewTarget) || 0;
+          totalBranchTargetSum += branchTgt;
+          totalActualNewSum += effActual.new;
+          totalActualRenewSum += effActual.renew;
+          totalActualSum += effActual.total;
 
-        if (cfg.locked) {
-          lockedActualSum += effActual.total;
-          lockedCount++;
-        } else {
-          openAllocatedTargetSum += branchTgt;
-          openCount++;
-        }
+          if (cfg.locked) {
+            lockedActualSum += effActual.total;
+            lockedCount++;
+          } else {
+            openAllocatedTargetSum += branchTgt;
+            openCount++;
+          }
 
-        const diffBranch = branchTgt - effActual.total;
-        const achCompanyPct = companyTgt > 0 ? ((effActual.total / companyTgt) * 100).toFixed(1) : '0.0';
-        const achBranchPct = branchTgt > 0 ? ((effActual.total / branchTgt) * 100).toFixed(1) : '0.0';
-        const grPct = lastYearAct > 0 ? (((effActual.total - lastYearAct) / lastYearAct) * 100).toFixed(1) : '0.0';
+          const diffBranch = branchTgt - effActual.total;
+          const achCompanyPct = companyTgt > 0 ? ((effActual.total / companyTgt) * 100).toFixed(1) : '0.0';
+          const achBranchPct = branchTgt > 0 ? ((effActual.total / branchTgt) * 100).toFixed(1) : '0.0';
+          const grPct = lastYearAct > 0 ? (((effActual.total - lastYearAct) / lastYearAct) * 100).toFixed(1) : '0.0';
 
-        return `
-          <tr class="${cfg.locked ? 'bg-slate-50/90' : 'bg-amber-50/40'} hover:bg-blue-50/40 transition">
-            <td class="border border-slate-300 px-2 py-1.5 text-center no-screenshot">
-              <button onclick="toggleMonthLock('${k}')"
-                class="px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition ${cfg.locked ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-blue-600 text-white hover:bg-blue-700'}">
-                ${cfg.locked ? '🔒 ปิดยอด' : '🔓 เปิดปรับ'}
-              </button>
-            </td>
-            <td class="border border-slate-300 px-2 py-1.5 font-bold text-slate-900">${THAI_MONTHS[idx]}</td>
-            <td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold text-slate-600">${workdays}</td>
-            
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-indigo-50/40">
-              <input type="number" step="1000" value="${companyTgt}"
-                onchange="updateMonthlyField('${k}', 'companyTarget', this.value)"
-                class="screenshot-clean-input border border-indigo-200 rounded px-1.5 py-0.5 text-right font-semibold text-indigo-950 w-24 bg-white">
-            </td>
+          return `
+            <tr class="${cfg.locked ? 'bg-slate-50/90' : 'bg-amber-50/40'} hover:bg-blue-50/40 transition">
+              <td class="border border-slate-300 px-2 py-1.5 text-center no-screenshot">
+                <button onclick="toggleMonthLock('${k}')"
+                  class="px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition ${cfg.locked ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-blue-600 text-white hover:bg-blue-700'}">
+                  ${cfg.locked ? '🔒 ปิดยอด' : '🔓 เปิดปรับ'}
+                </button>
+              </td>
+              <td class="border border-slate-300 px-2 py-1.5 font-bold text-slate-900">${THAI_MONTHS[idx]}</td>
+              <td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold text-slate-600">${workdays}</td>
+              
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-indigo-50/40">
+                <input type="number" step="1000" value="${companyTgt}"
+                  onchange="updateMonthlyField('${k}', 'companyTarget', this.value)"
+                  class="screenshot-clean-input border border-indigo-200 rounded px-1.5 py-0.5 text-right font-semibold text-indigo-950 w-24 bg-white">
+              </td>
 
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-slate-100/60">
-              <input type="number" step="1000" value="${lastYearAct}"
-                onchange="updateMonthlyField('${k}', 'lastYearActual', this.value)"
-                class="screenshot-clean-input border border-slate-300 rounded px-1.5 py-0.5 text-right font-semibold text-slate-700 w-24 bg-white">
-            </td>
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-slate-100/60">
+                <input type="number" step="1000" value="${lastYearAct}"
+                  onchange="updateMonthlyField('${k}', 'lastYearActual', this.value)"
+                  class="screenshot-clean-input border border-slate-300 rounded px-1.5 py-0.5 text-right font-semibold text-slate-700 w-24 bg-white">
+              </td>
 
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right">
-              ${cfg.locked
-                ? `<span class="font-semibold text-slate-700">${formatMoney(cfg.newTarget)}</span>`
-                : `<input type="number" step="1000" value="${cfg.newTarget}" onchange="updateMonthlyField('${k}', 'newTarget', this.value)" class="screenshot-clean-input border border-emerald-400 rounded px-1.5 py-0.5 text-right font-bold text-emerald-900 w-24 bg-white">`
-              }
-            </td>
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right">
+                ${cfg.locked
+                  ? `<span class="font-semibold text-slate-700">${formatMoney(cfg.newTarget)}</span>`
+                  : `<input type="number" step="1000" value="${cfg.newTarget}" onchange="updateMonthlyField('${k}', 'newTarget', this.value)" class="screenshot-clean-input border border-emerald-400 rounded px-1.5 py-0.5 text-right font-bold text-emerald-900 w-24 bg-white">`
+                }
+              </td>
 
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right">
-              ${cfg.locked
-                ? `<span class="font-semibold text-slate-700">${formatMoney(cfg.renewTarget)}</span>`
-                : `<input type="number" step="1000" value="${cfg.renewTarget}" onchange="updateMonthlyField('${k}', 'renewTarget', this.value)" class="screenshot-clean-input border border-sky-400 rounded px-1.5 py-0.5 text-right font-bold text-sky-900 w-24 bg-white">`
-              }
-            </td>
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right">
+                ${cfg.locked
+                  ? `<span class="font-semibold text-slate-700">${formatMoney(cfg.renewTarget)}</span>`
+                  : `<input type="number" step="1000" value="${cfg.renewTarget}" onchange="updateMonthlyField('${k}', 'renewTarget', this.value)" class="screenshot-clean-input border border-sky-400 rounded px-1.5 py-0.5 text-right font-bold text-sky-900 w-24 bg-white">`
+                }
+              </td>
 
-            <td class="border border-slate-300 px-2 py-1.5 text-right font-bold text-slate-900 bg-blue-50/40">
-              ${formatMoney(branchTgt)}
-            </td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold text-slate-900 bg-blue-50/40">
+                ${formatMoney(branchTgt)}
+              </td>
 
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-emerald-50/40">
-              ${cfg.locked
-                ? `<input type="number" step="0.01" value="${effActual.new}" onchange="updateMonthlyField('${k}', 'lockedActualNew', this.value)" title="แก้ไขยอดปิดจริง New ของเดือนนี้" class="screenshot-clean-input border border-emerald-300 rounded px-1.5 py-0.5 text-right font-semibold text-emerald-800 w-24 bg-white">`
-                : `<span class="font-semibold text-emerald-800">${formatMoney(effActual.new)}</span>`
-              }
-            </td>
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-emerald-50/40">
+                ${cfg.locked
+                  ? `<input type="number" step="0.01" value="${effActual.new}" onchange="updateMonthlyField('${k}', 'lockedActualNew', this.value)" title="แก้ไขยอดปิดจริง New ของเดือนนี้" class="screenshot-clean-input border border-emerald-300 rounded px-1.5 py-0.5 text-right font-semibold text-emerald-800 w-24 bg-white">`
+                  : `<span class="font-semibold text-emerald-800">${formatMoney(effActual.new)}</span>`
+                }
+              </td>
 
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-sky-50/40">
-              ${cfg.locked
-                ? `<input type="number" step="0.01" value="${effActual.renew}" onchange="updateMonthlyField('${k}', 'lockedActualRenew', this.value)" title="แก้ไขยอดปิดจริง Renew ของเดือนนี้" class="screenshot-clean-input border border-sky-300 rounded px-1.5 py-0.5 text-right font-semibold text-sky-800 w-24 bg-white">`
-                : `<span class="font-semibold text-sky-800">${formatMoney(effActual.renew)}</span>`
-              }
-            </td>
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-sky-50/40">
+                ${cfg.locked
+                  ? `<input type="number" step="0.01" value="${effActual.renew}" onchange="updateMonthlyField('${k}', 'lockedActualRenew', this.value)" title="แก้ไขยอดปิดจริง Renew ของเดือนนี้" class="screenshot-clean-input border border-sky-300 rounded px-1.5 py-0.5 text-right font-semibold text-sky-800 w-24 bg-white">`
+                  : `<span class="font-semibold text-sky-800">${formatMoney(effActual.renew)}</span>`
+                }
+              </td>
 
-            <td class="border border-slate-300 px-2 py-1.5 text-right font-bold text-blue-900">
-              ${formatMoney(effActual.total)}
-            </td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold text-blue-900">
+                ${formatMoney(effActual.total)}
+              </td>
 
-            <td class="border border-slate-300 px-2 py-1.5 text-right font-bold ${diffBranch <= 0 ? 'text-emerald-600' : 'text-rose-600'}">
-              ${formatMoney(diffBranch)}
-            </td>
+              <td class="border border-slate-300 px-2 py-1.5 text-right font-bold ${diffBranch <= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                ${formatMoney(diffBranch)}
+              </td>
 
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right font-bold text-indigo-800">
-              ${achCompanyPct}%
-            </td>
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right font-bold text-indigo-800">
+                ${achCompanyPct}%
+              </td>
 
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right font-bold ${Number(achBranchPct) >= 100 ? 'text-emerald-700' : 'text-slate-700'}">
-              ${achBranchPct}%
-            </td>
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right font-bold ${Number(achBranchPct) >= 100 ? 'text-emerald-700' : 'text-slate-700'}">
+                ${achBranchPct}%
+              </td>
 
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right font-bold ${Number(grPct) >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-              ${Number(grPct) > 0 ? '+' + grPct : grPct}%
+              <td class="border border-slate-300 px-1.5 py-1.5 text-right font-bold ${Number(grPct) >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                ${Number(grPct) > 0 ? '+' + grPct : grPct}%
+              </td>
+            </tr>
+          `;
+        }).join('') + `
+          <tr class="bg-[#d9e1f2] font-extrabold text-slate-950">
+            <td class="border border-slate-400 px-2 py-2 text-center no-screenshot">รวม</td>
+            <td class="border border-slate-400 px-2 py-2 text-center">รวมทั้งปี ${activeY}</td>
+            <td class="border border-slate-400 px-1.5 py-2 text-center">${monthKeys.reduce((s, _, i) => s + getMonthWorkdays(activeY, i).length, 0)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-indigo-950">${formatMoney(totalCompanyTargetSum)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-slate-800">${formatMoney(totalLastYearSum)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-emerald-900">${formatMoney(totalNewTargetSum)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-sky-900">${formatMoney(totalRenewTargetSum)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right">${formatMoney(totalBranchTargetSum)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-emerald-900">${formatMoney(totalActualNewSum)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-sky-900">${formatMoney(totalActualRenewSum)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-blue-950">${formatMoney(totalActualSum)}</td>
+            <td class="border border-slate-400 px-2 py-2 text-right text-rose-700">${formatMoney(totalBranchTargetSum - totalActualSum)}</td>
+            <td class="border border-slate-400 px-1.5 py-2 text-right text-indigo-950">${totalCompanyTargetSum > 0 ? ((totalActualSum / totalCompanyTargetSum) * 100).toFixed(1) : '0.0'}%</td>
+            <td class="border border-slate-400 px-1.5 py-2 text-right">${totalBranchTargetSum > 0 ? ((totalActualSum / totalBranchTargetSum) * 100).toFixed(1) : '0.0'}%</td>
+            <td class="border border-slate-400 px-1.5 py-2 text-right ${totalActualSum >= totalLastYearSum ? 'text-emerald-800' : 'text-rose-800'}">
+              ${totalLastYearSum > 0 ? (((totalActualSum - totalLastYearSum) / totalLastYearSum) * 100).toFixed(1) : '0.0'}%
             </td>
           </tr>
         `;
-      }).join('') + `
-        <tr class="bg-[#d9e1f2] font-extrabold text-slate-950">
-          <td class="border border-slate-400 px-2 py-2 text-center no-screenshot">รวม</td>
-          <td class="border border-slate-400 px-2 py-2 text-center">รวมทั้งปี ${activeY}</td>
-          <td class="border border-slate-400 px-1.5 py-2 text-center">${monthKeys.reduce((s, _, i) => s + getMonthWorkdays(activeY, i).length, 0)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-indigo-950">${formatMoney(totalCompanyTargetSum)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-slate-800">${formatMoney(totalLastYearSum)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-emerald-900">${formatMoney(totalNewTargetSum)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-sky-900">${formatMoney(totalRenewTargetSum)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right">${formatMoney(totalBranchTargetSum)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-emerald-900">${formatMoney(totalActualNewSum)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-sky-900">${formatMoney(totalActualRenewSum)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-blue-950">${formatMoney(totalActualSum)}</td>
-          <td class="border border-slate-400 px-2 py-2 text-right text-rose-700">${formatMoney(totalBranchTargetSum - totalActualSum)}</td>
-          <td class="border border-slate-400 px-1.5 py-2 text-right text-indigo-950">${totalCompanyTargetSum > 0 ? ((totalActualSum / totalCompanyTargetSum) * 100).toFixed(1) : '0.0'}%</td>
-          <td class="border border-slate-400 px-1.5 py-2 text-right">${totalBranchTargetSum > 0 ? ((totalActualSum / totalBranchTargetSum) * 100).toFixed(1) : '0.0'}%</td>
-          <td class="border border-slate-400 px-1.5 py-2 text-right ${totalActualSum >= totalLastYearSum ? 'text-emerald-800' : 'text-rose-800'}">
-            ${totalLastYearSum > 0 ? (((totalActualSum - totalLastYearSum) / totalLastYearSum) * 100).toFixed(1) : '0.0'}%
-          </td>
-        </tr>
-      `;
 
-      document.getElementById('annualCompanyDiffText').textContent = `ผลรวมรายเดือน: ${formatCompactMoney(totalCompanyTargetSum)}`;
-      document.getElementById('annualLastYearTotalText').textContent = `ผลงานปี ${prevY}: ${formatCompactMoney(totalLastYearSum)}`;
-      document.getElementById('annualLockedActualSum').textContent = formatMoney(lockedActualSum);
-      document.getElementById('annualLockedCountText').textContent = `ปิดยอดแล้ว ${lockedCount} เดือน`;
+        document.getElementById('annualCompanyDiffText').textContent = `ผลรวมรายเดือน: ${formatCompactMoney(totalCompanyTargetSum)}`;
+        document.getElementById('annualLastYearTotalText').textContent = `ผลงานปี ${prevY}: ${formatCompactMoney(totalLastYearSum)}`;
+        document.getElementById('annualLockedActualSum').textContent = formatMoney(lockedActualSum);
+        document.getElementById('annualLockedCountText').textContent = `ปิดยอดแล้ว ${lockedCount} เดือน`;
 
-      const remainingNeeded = yCfg.annualTarget - lockedActualSum;
-      document.getElementById('annualRemainingNeeded').textContent = formatMoney(remainingNeeded);
-      document.getElementById('annualOpenCountText').textContent = `เหลือเดือนปรับเป้า ${openCount} เดือน`;
+        const remainingNeeded = (Number(yCfg.annualTarget) || 0) - lockedActualSum;
+        document.getElementById('annualRemainingNeeded').textContent = formatMoney(remainingNeeded);
+        document.getElementById('annualOpenCountText').textContent = `เหลือเดือนปรับเป้า ${openCount} เดือน`;
 
-      const balanceDiff = remainingNeeded - openAllocatedTargetSum;
-      const balanceCard = document.getElementById('annualBalanceCard');
-      const balanceStatus = document.getElementById('annualBalanceStatus');
-      const balanceHint = document.getElementById('annualBalanceHint');
+        const balanceDiff = remainingNeeded - openAllocatedTargetSum;
+        const balanceCard = document.getElementById('annualBalanceCard');
+        const balanceStatus = document.getElementById('annualBalanceStatus');
+        const balanceHint = document.getElementById('annualBalanceHint');
 
-      if (Math.abs(balanceDiff) < 1) {
-        balanceCard.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-3 col-span-2 lg:col-span-1';
-        balanceStatus.className = 'text-base sm:text-lg font-extrabold text-emerald-700';
-        balanceStatus.textContent = 'ลงตัวพอดี 0.00';
-        balanceHint.textContent = 'จัดสรรเป้าครบตามเป้าปีแล้ว';
-      } else if (balanceDiff > 0) {
-        balanceCard.className = 'bg-rose-50 border border-rose-300 rounded-xl p-3 col-span-2 lg:col-span-1';
-        balanceStatus.className = 'text-base sm:text-lg font-extrabold text-rose-700';
-        balanceStatus.textContent = `ยังขาดอีก ${formatMoney(balanceDiff)}`;
-        balanceHint.textContent = 'ต้องเพิ่มเป้าในเดือนที่เหลือ';
-      } else {
-        balanceCard.className = 'bg-sky-50 border border-sky-300 rounded-xl p-3 col-span-2 lg:col-span-1';
-        balanceStatus.className = 'text-base sm:text-lg font-extrabold text-sky-700';
-        balanceStatus.textContent = `เกินเป้าปี +${formatMoney(Math.abs(balanceDiff))}`;
-        balanceHint.textContent = 'ยอดจัดสรรสูงกว่าเป้าปีที่ตั้งไว้';
+        if (Math.abs(balanceDiff) < 1) {
+          balanceCard.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-3 col-span-2 lg:col-span-1';
+          balanceStatus.className = 'text-base sm:text-lg font-extrabold text-emerald-700';
+          balanceStatus.textContent = 'ลงตัวพอดี 0.00';
+          balanceHint.textContent = 'จัดสรรเป้าครบตามเป้าปีแล้ว';
+        } else if (balanceDiff > 0) {
+          balanceCard.className = 'bg-rose-50 border border-rose-300 rounded-xl p-3 col-span-2 lg:col-span-1';
+          balanceStatus.className = 'text-base sm:text-lg font-extrabold text-rose-700';
+          balanceStatus.textContent = `ยังขาดอีก ${formatMoney(balanceDiff)}`;
+          balanceHint.textContent = 'ต้องเพิ่มเป้าในเดือนที่เหลือ';
+        } else {
+          balanceCard.className = 'bg-sky-50 border border-sky-300 rounded-xl p-3 col-span-2 lg:col-span-1';
+          balanceStatus.className = 'text-base sm:text-lg font-extrabold text-sky-700';
+          balanceStatus.textContent = `เกินเป้าปี +${formatMoney(Math.abs(balanceDiff))}`;
+          balanceHint.textContent = 'ยอดจัดสรรสูงกว่าเป้าปีที่ตั้งไว้';
+        }
+      } catch (err) {
+        console.error('renderAnnualTab error:', err);
       }
     }
 
     /* ============================================================================
-       TAB 4: ANALYTICS & COMPARISON CHARTS (แท็บกราฟเปรียบเทียบผลงาน)
+       TAB 4: ANALYTICS & COMPARISON CHARTS
        ============================================================================ */
     function renderChartsTab() {
-      const activeY = getActiveYear();
-      const prevY = activeY - 1;
-      document.getElementById('chartsMainHeader').textContent = `📈 แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย & ผลงานปีที่ผ่านมา (${prevY} vs ${activeY})`;
-      document.getElementById('chartMonthlyTitle').textContent = `📊 เปรียบเทียบผลงานรายเดือน: ปี ${activeY} vs ปี ${prevY} vs เป้าบริษัท & เป้าสาขา`;
-      document.getElementById('chartCumTitle').textContent = `🚀 กราฟเส้นยอดสะสมทั้งปี (Cumulative YTD ${activeY} vs เป้าหมาย)`;
-      document.getElementById('chartStackTitle').textContent = `🧩 สัดส่วนผลงานจริงรายเดือน แยกงาน New vs Renew (ปี ${activeY})`;
+      try {
+        if (typeof Chart === 'undefined') return;
+        const activeY = getActiveYear();
+        const prevY = activeY - 1;
+        document.getElementById('chartsMainHeader').textContent = `📈 แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย & ผลงานปีที่ผ่านมา (${prevY} vs ${activeY})`;
+        document.getElementById('chartMonthlyTitle').textContent = `📊 เปรียบเทียบผลงานรายเดือน: ปี ${activeY} vs ปี ${prevY} vs เป้าบริษัท & เป้าสาขา`;
+        document.getElementById('chartCumTitle').textContent = `🚀 กราฟเส้นยอดสะสมทั้งปี (Cumulative YTD ${activeY} vs เป้าหมาย)`;
+        document.getElementById('chartStackTitle').textContent = `🧩 สัดส่วนผลงานจริงรายเดือน แยกงาน New vs Renew (ปี ${activeY})`;
 
-      const monthKeys = Array.from({ length: 12 }, (_, idx) => `${activeY}-${String(idx + 1).padStart(2, '0')}`);
+        const monthKeys = Array.from({ length: 12 }, (_, idx) => `${activeY}-${String(idx + 1).padStart(2, '0')}`);
 
-      const companyData = [];
-      const branchData = [];
-      const lastYearData = [];
-      const actualYearData = [];
-      const actualNewData = [];
-      const actualRenewData = [];
+        const companyData = [];
+        const branchData = [];
+        const lastYearData = [];
+        const actualYearData = [];
+        const actualNewData = [];
+        const actualRenewData = [];
 
-      const cumCompany = [];
-      const cumBranch = [];
-      const cumActual = [];
+        const cumCompany = [];
+        const cumBranch = [];
+        const cumActual = [];
 
-      let runComp = 0, runBranch = 0, runAct = 0, runLastYear = 0;
+        let runComp = 0, runBranch = 0, runAct = 0, runLastYear = 0;
 
-      monthKeys.forEach(k => {
-        const cfg = ensureMonthConfig(k);
-        const eff = getEffectiveMonthActuals(k);
+        monthKeys.forEach(k => {
+          const cfg = ensureMonthConfig(k);
+          const eff = getEffectiveMonthActuals(k);
 
-        const comp = Number(cfg.companyTarget) || 0;
-        const br = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
-        const ly = Number(cfg.lastYearActual) || 0;
+          const comp = Number(cfg.companyTarget) || 0;
+          const br = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
+          const ly = Number(cfg.lastYearActual) || 0;
 
-        companyData.push(comp);
-        branchData.push(br);
-        lastYearData.push(ly);
-        actualYearData.push(eff.total);
-        actualNewData.push(eff.new);
-        actualRenewData.push(eff.renew);
+          companyData.push(comp);
+          branchData.push(br);
+          lastYearData.push(ly);
+          actualYearData.push(eff.total);
+          actualNewData.push(eff.new);
+          actualRenewData.push(eff.renew);
 
-        runComp += comp;
-        runBranch += br;
-        runAct += eff.total;
-        runLastYear += ly;
+          runComp += comp;
+          runBranch += br;
+          runAct += eff.total;
+          runLastYear += ly;
 
-        cumCompany.push(runComp);
-        cumBranch.push(runBranch);
-        cumActual.push(runAct);
-      });
+          cumCompany.push(runComp);
+          cumBranch.push(runBranch);
+          cumActual.push(runAct);
+        });
 
-      const achCompany = runComp > 0 ? ((runAct / runComp) * 100).toFixed(2) : '0.00';
-      const achBranch = runBranch > 0 ? ((runAct / runBranch) * 100).toFixed(2) : '0.00';
-      const grRate = runLastYear > 0 ? (((runAct - runLastYear) / runLastYear) * 100).toFixed(2) : '0.00';
+        const achCompany = runComp > 0 ? ((runAct / runComp) * 100).toFixed(2) : '0.00';
+        const achBranch = runBranch > 0 ? ((runAct / runBranch) * 100).toFixed(2) : '0.00';
+        const grRate = runLastYear > 0 ? (((runAct - runLastYear) / runLastYear) * 100).toFixed(2) : '0.00';
 
-      document.getElementById('chartsSummaryCards').innerHTML = `
-        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-          <span class="text-xs font-bold text-slate-500 block">ผลงานจริงสะสมปี ${activeY}</span>
-          <span class="text-lg sm:text-xl font-extrabold text-[#1e4378] mt-1 block">${formatMoney(runAct)}</span>
-          <span class="text-[11px] text-slate-500">เทียบปี ${prevY}: ${formatMoney(runLastYear)}</span>
-        </div>
-        <div class="bg-white border border-indigo-200 rounded-xl p-4 shadow-xs">
-          <span class="text-xs font-bold text-indigo-800 block">🏢 % เทียบเป้าบริษัทกำหนด</span>
-          <span class="text-lg sm:text-xl font-extrabold text-indigo-700 mt-1 block">${achCompany}%</span>
-          <span class="text-[11px] text-slate-500">เป้าบริษัทรวม: ${formatCompactMoney(runComp)}</span>
-        </div>
-        <div class="bg-white border border-amber-200 rounded-xl p-4 shadow-xs">
-          <span class="text-xs font-bold text-amber-800 block">🎯 % เทียบเป้าสาขา / รับปาก</span>
-          <span class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1 block">${achBranch}%</span>
-          <span class="text-[11px] text-slate-500">เป้าสาขารวม: ${formatCompactMoney(runBranch)}</span>
-        </div>
-        <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-xs">
-          <span class="text-xs font-bold text-emerald-800 block">📈 อัตราเติบโต (% GR เทียบปี ${prevY})</span>
-          <span class="text-lg sm:text-xl font-extrabold ${Number(grRate) >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1 block">
-            ${Number(grRate) > 0 ? '+' + grRate : grRate}%
-          </span>
-          <span class="text-[11px] text-slate-500">ส่วนต่าง: ${formatCompactMoney(runAct - runLastYear)}</span>
-        </div>
-      `;
+        document.getElementById('chartsSummaryCards').innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+            <span class="text-xs font-bold text-slate-500 block">ผลงานจริงสะสมปี ${activeY}</span>
+            <span class="text-lg sm:text-xl font-extrabold text-[#1e4378] mt-1 block">${formatMoney(runAct)}</span>
+            <span class="text-[11px] text-slate-500">เทียบปี ${prevY}: ${formatMoney(runLastYear)}</span>
+          </div>
+          <div class="bg-white border border-indigo-200 rounded-xl p-4 shadow-xs">
+            <span class="text-xs font-bold text-indigo-800 block">🏢 % เทียบเป้าบริษัทกำหนด</span>
+            <span class="text-lg sm:text-xl font-extrabold text-indigo-700 mt-1 block">${achCompany}%</span>
+            <span class="text-[11px] text-slate-500">เป้าบริษัทรวม: ${formatCompactMoney(runComp)}</span>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-xl p-4 shadow-xs">
+            <span class="text-xs font-bold text-amber-800 block">🎯 % เทียบเป้าสาขา / รับปาก</span>
+            <span class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1 block">${achBranch}%</span>
+            <span class="text-[11px] text-slate-500">เป้าสาขารวม: ${formatCompactMoney(runBranch)}</span>
+          </div>
+          <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-xs">
+            <span class="text-xs font-bold text-emerald-800 block">📈 อัตราเติบโต (% GR เทียบปี ${prevY})</span>
+            <span class="text-lg sm:text-xl font-extrabold ${Number(grRate) >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1 block">
+              ${Number(grRate) > 0 ? '+' + grRate : grRate}%
+            </span>
+            <span class="text-[11px] text-slate-500">ส่วนต่าง: ${formatCompactMoney(runAct - runLastYear)}</span>
+          </div>
+        `;
 
-      if (chartInstances.monthly) chartInstances.monthly.destroy();
-      if (chartInstances.cumulative) chartInstances.cumulative.destroy();
-      if (chartInstances.stack) chartInstances.stack.destroy();
+        if (chartInstances.monthly) chartInstances.monthly.destroy();
+        if (chartInstances.cumulative) chartInstances.cumulative.destroy();
+        if (chartInstances.stack) chartInstances.stack.destroy();
 
-      const ctxMonthly = document.getElementById('monthlyComparisonChart').getContext('2d');
-      chartInstances.monthly = new Chart(ctxMonthly, {
-        type: 'bar',
-        data: {
-          labels: THAI_SHORT_MONTHS,
-          datasets: [
-            {
-              type: 'line',
-              label: `เป้าบริษัทกำหนด ${activeY}`,
-              data: companyData,
-              borderColor: '#6366f1',
-              backgroundColor: '#6366f1',
-              borderWidth: 2.5,
-              pointRadius: 3,
-              tension: 0.25,
-              order: 1
+        const ctxMonthly = document.getElementById('monthlyComparisonChart').getContext('2d');
+        chartInstances.monthly = new Chart(ctxMonthly, {
+          type: 'bar',
+          data: {
+            labels: THAI_SHORT_MONTHS,
+            datasets: [
+              {
+                type: 'line',
+                label: `เป้าบริษัทกำหนด ${activeY}`,
+                data: companyData,
+                borderColor: '#6366f1',
+                backgroundColor: '#6366f1',
+                borderWidth: 2.5,
+                pointRadius: 3,
+                tension: 0.25,
+                order: 1
+              },
+              {
+                type: 'line',
+                label: `เป้าสาขา / รับปาก ${activeY}`,
+                data: branchData,
+                borderColor: '#f59e0b',
+                backgroundColor: '#f59e0b',
+                borderWidth: 2.5,
+                borderDash: [5, 4],
+                pointRadius: 3,
+                tension: 0.25,
+                order: 2
+              },
+              {
+                type: 'bar',
+                label: `ผลงานจริงปี ${activeY}`,
+                data: actualYearData,
+                backgroundColor: '#1e4378',
+                borderRadius: 4,
+                order: 3
+              },
+              {
+                type: 'bar',
+                label: `ผลงานปีที่ผ่านมา (${prevY})`,
+                data: lastYearData,
+                backgroundColor: '#cbd5e1',
+                borderRadius: 4,
+                order: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold' } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท`
+                }
+              }
             },
-            {
-              type: 'line',
-              label: `เป้าสาขา / รับปาก ${activeY}`,
-              data: branchData,
-              borderColor: '#f59e0b',
-              backgroundColor: '#f59e0b',
-              borderWidth: 2.5,
-              borderDash: [5, 4],
-              pointRadius: 3,
-              tension: 0.25,
-              order: 2
-            },
-            {
-              type: 'bar',
-              label: `ผลงานจริงปี ${activeY}`,
-              data: actualYearData,
-              backgroundColor: '#1e4378',
-              borderRadius: 4,
-              order: 3
-            },
-            {
-              type: 'bar',
-              label: `ผลงานปีที่ผ่านมา (${prevY})`,
-              data: lastYearData,
-              backgroundColor: '#cbd5e1',
-              borderRadius: 4,
-              order: 4
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold' } } },
-            tooltip: {
-              callbacks: {
-                label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท`
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: v => formatCompactMoney(v) }
               }
             }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { callback: v => formatCompactMoney(v) }
-            }
           }
-        }
-      });
+        });
 
-      const ctxCum = document.getElementById('cumulativeYtdChart').getContext('2d');
-      chartInstances.cumulative = new Chart(ctxCum, {
-        type: 'line',
-        data: {
-          labels: THAI_SHORT_MONTHS,
-          datasets: [
-            {
-              label: 'เป้าบริษัทสะสม',
-              data: cumCompany,
-              borderColor: '#6366f1',
-              backgroundColor: 'rgba(99,102,241,0.08)',
-              borderWidth: 2,
-              fill: false,
-              tension: 0.2
+        const ctxCum = document.getElementById('cumulativeYtdChart').getContext('2d');
+        chartInstances.cumulative = new Chart(ctxCum, {
+          type: 'line',
+          data: {
+            labels: THAI_SHORT_MONTHS,
+            datasets: [
+              {
+                label: 'เป้าบริษัทสะสม',
+                data: cumCompany,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99,102,241,0.08)',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.2
+              },
+              {
+                label: 'เป้าสาขาสะสม',
+                data: cumBranch,
+                borderColor: '#f59e0b',
+                borderDash: [5, 4],
+                borderWidth: 2,
+                fill: false,
+                tension: 0.2
+              },
+              {
+                label: `ผลงานจริงสะสม ${activeY}`,
+                data: cumActual,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(5,150,105,0.14)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold', size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท`
+                }
+              }
             },
-            {
-              label: 'เป้าสาขาสะสม',
-              data: cumBranch,
-              borderColor: '#f59e0b',
-              borderDash: [5, 4],
-              borderWidth: 2,
-              fill: false,
-              tension: 0.2
-            },
-            {
-              label: `ผลงานจริงสะสม ${activeY}`,
-              data: cumActual,
-              borderColor: '#059669',
-              backgroundColor: 'rgba(5,150,105,0.14)',
-              borderWidth: 3,
-              fill: true,
-              tension: 0.2
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold', size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท`
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: v => formatCompactMoney(v) }
               }
             }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { callback: v => formatCompactMoney(v) }
-            }
           }
-        }
-      });
+        });
 
-      const ctxStack = document.getElementById('newRenewStackChart').getContext('2d');
-      chartInstances.stack = new Chart(ctxStack, {
-        type: 'bar',
-        data: {
-          labels: THAI_SHORT_MONTHS,
-          datasets: [
-            {
-              label: 'ผลงาน Renew (ต่ออายุ)',
-              data: actualRenewData,
-              backgroundColor: '#0284c7',
-              borderRadius: 3
+        const ctxStack = document.getElementById('newRenewStackChart').getContext('2d');
+        chartInstances.stack = new Chart(ctxStack, {
+          type: 'bar',
+          data: {
+            labels: THAI_SHORT_MONTHS,
+            datasets: [
+              {
+                label: 'ผลงาน Renew (ต่ออายุ)',
+                data: actualRenewData,
+                backgroundColor: '#0284c7',
+                borderRadius: 3
+              },
+              {
+                label: 'ผลงาน New (งานใหม่)',
+                data: actualNewData,
+                backgroundColor: '#10b981',
+                borderRadius: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold', size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท`
+                }
+              }
             },
-            {
-              label: 'ผลงาน New (งานใหม่)',
-              data: actualNewData,
-              backgroundColor: '#10b981',
-              borderRadius: 3
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold', size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท`
+            scales: {
+              x: { stacked: true },
+              y: {
+                stacked: true,
+                beginAtZero: true,
+                ticks: { callback: v => formatCompactMoney(v) }
               }
             }
-          },
-          scales: {
-            x: { stacked: true },
-            y: {
-              stacked: true,
-              beginAtZero: true,
-              ticks: { callback: v => formatCompactMoney(v) }
-            }
           }
-        }
-      });
+        });
+      } catch (err) {
+        console.error('renderChartsTab error:', err);
+      }
     }
 
     /* ============================================================================
@@ -2834,7 +1948,7 @@
       const name = document.getElementById('holidayNameInput').value.trim();
       if (!date || !name) return;
 
-      if (state.holidays.some(h => h.date === date)) {
+      if ((state.holidays || []).some(h => h.date === date)) {
         alert('วันที่นี้ถูกบันทึกเป็นวันหยุดไว้แล้วครับ');
         return;
       }
@@ -2843,21 +1957,23 @@
       state.holidays.push({ date, name });
       state.holidays.sort((a, b) => a.date.localeCompare(b.date));
       document.getElementById('holidayNameInput').value = '';
-      saveState();
+      saveLocalOnly();
       renderHolidaysTab();
       renderDailyTab();
+      pushCloudAction({ action: 'saveHolidays', holidays: state.holidays });
     }
 
     function removeHoliday(dateStr) {
       pushUndoSnapshot();
-      state.holidays = state.holidays.filter(h => h.date !== dateStr);
-      saveState();
+      state.holidays = (state.holidays || []).filter(h => h.date !== dateStr);
+      saveLocalOnly();
       renderHolidaysTab();
       renderDailyTab();
+      pushCloudAction({ action: 'saveHolidays', holidays: state.holidays });
     }
 
     function renderHolidaysTab() {
-      const sorted = [...state.holidays].sort((a, b) => a.date.localeCompare(b.date));
+      const sorted = [...(state.holidays || [])].sort((a, b) => a.date.localeCompare(b.date));
       document.getElementById('holidayTotalBadge').textContent = `${sorted.length} วัน`;
 
       const tbody = document.getElementById('holidayTableBody');
@@ -2910,8 +2026,9 @@
       if (person && newName.trim()) {
         pushUndoSnapshot();
         person.name = newName.trim();
-        saveState();
+        saveLocalOnly();
         renderDailyTab();
+        pushCloudAction({ action: 'saveState', state: state });
       }
     }
 
@@ -2933,9 +2050,10 @@
           if (person) {
             pushUndoSnapshot();
             person.avatar = resizedDataUrl;
-            saveState();
+            saveLocalOnly();
             renderStaffTab();
             renderDailyTab();
+            pushCloudAction({ action: 'saveState', state: state });
           }
         };
         img.src = e.target.result;
@@ -2954,9 +2072,10 @@
         name: name.trim(),
         avatar: createDefaultAvatar(shortLabel || 'พนง', '#0f766e')
       });
-      saveState();
+      saveLocalOnly();
       renderStaffTab();
       renderDailyTab();
+      pushCloudAction({ action: 'saveState', state: state });
     }
 
     function deleteStaffMember(staffId) {
@@ -2967,9 +2086,10 @@
       if (!confirm('ยืนยันการลบรายชื่อนี้?')) return;
       pushUndoSnapshot();
       state.staff = state.staff.filter(s => s.id !== staffId);
-      saveState();
+      saveLocalOnly();
       renderStaffTab();
       renderDailyTab();
+      pushCloudAction({ action: 'saveState', state: state });
     }
 
     /* ============================================================================
@@ -3006,10 +2126,11 @@
           const imported = JSON.parse(e.target.result);
           if (imported && imported.staff && imported.monthlyConfigs) {
             pushUndoSnapshot();
-            state = imported;
-            saveState();
+            state = sanitizeState(imported);
+            saveLocalOnly();
             renderAll();
             closeDataModal();
+            pushCloudAction({ action: 'saveState', state: state });
             alert('นำเข้าข้อมูลเรียบร้อยแล้วครับ!');
           } else {
             alert('รูปแบบไฟล์ไม่ถูกต้อง');
@@ -3024,14 +2145,15 @@
     function resetToDefaultSeedData() {
       if (!confirm('ยืนยันการรีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น?')) return;
       pushUndoSnapshot();
-      state = JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
-      saveState();
+      state = sanitizeState(DEFAULT_SEED_STATE);
+      saveLocalOnly();
       renderAll();
       closeDataModal();
+      pushCloudAction({ action: 'saveState', state: state });
     }
 
     /* ============================================================================
-       EXCEL (.XLSX) MULTI-SHEET EXPORT (ส่งออกไฟล์ Excel หลายชีตพร้อมใช้งาน)
+       EXCEL (.XLSX) MULTI-SHEET EXPORT
        ============================================================================ */
     function exportToExcelWorkbook() {
       if (typeof XLSX === 'undefined') {
@@ -3048,14 +2170,13 @@
       const year = dt.getFullYear();
       const monthIdx = dt.getMonth();
 
-      // --- SHEET 1: สรุปรายวัน (Daily Report + Control Table) ---
-      const entries = state.dailyEntries[dateIso] || [];
+      const entries = Array.isArray(state.dailyEntries?.[dateIso]) ? state.dailyEntries[dateIso] : [];
       const staffMonthTotals = {};
       state.staff.forEach(s => { staffMonthTotals[s.id] = 0; });
       Object.entries(state.dailyEntries || {}).forEach(([dKey, list]) => {
         if (dKey.startsWith(monthKey) && Array.isArray(list)) {
           list.forEach(item => {
-            if (staffMonthTotals[item.staffId] !== undefined) {
+            if (item && staffMonthTotals[item.staffId] !== undefined) {
               staffMonthTotals[item.staffId] += Number(item.amount) || 0;
             }
           });
@@ -3070,9 +2191,9 @@
 
       let gNew = 0, gRenew = 0, gMonth = 0;
       state.staff.forEach(p => {
-        const pList = entries.filter(e => e.staffId === p.id);
-        const sN = pList.filter(e => e.type === 'new').reduce((a, c) => a + Number(c.amount), 0);
-        const sR = pList.filter(e => e.type === 'renew').reduce((a, c) => a + Number(c.amount), 0);
+        const pList = entries.filter(e => e && e.staffId === p.id);
+        const sN = pList.filter(e => e.type === 'new').reduce((a, c) => a + (Number(c.amount) || 0), 0);
+        const sR = pList.filter(e => e.type === 'renew').reduce((a, c) => a + (Number(c.amount) || 0), 0);
         const sM = staffMonthTotals[p.id] || 0;
         gNew += sN; gRenew += sR; gMonth += sM;
         sheet1Rows.push([p.name, sN, sR, sN + sR, sM]);
@@ -3099,7 +2220,6 @@
       ws1['!cols'] = [{ wch: 42 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, ws1, '1_สรุปรายวัน');
 
-      // --- SHEET 2: เป้ารายสัปดาห์ (Weekly Targets) ---
       const wMonthKey = document.getElementById('weeklyMonthSelect')?.value || monthKey;
       const [wyStr, wmStr] = wMonthKey.split('-');
       const wYear = Number(wyStr);
@@ -3117,11 +2237,11 @@
       let wSumTR = 0, wSumAR = 0, wSumTN = 0, wSumAN = 0;
       weeks.forEach(w => {
         const ratio = wTotalWorkdays > 0 ? (w.workDates.length / wTotalWorkdays) : 0;
-        const tR = wCfg.renewTarget * ratio;
-        const tN = wCfg.newTarget * ratio;
+        const tR = (Number(wCfg.renewTarget) || 0) * ratio;
+        const tN = (Number(wCfg.newTarget) || 0) * ratio;
         let aR = 0, aN = 0;
         w.allDates.forEach(d => {
-          if (state.adminDailyActuals[d]) {
+          if (state.adminDailyActuals?.[d]) {
             aR += Number(state.adminDailyActuals[d].renew) || 0;
             aN += Number(state.adminDailyActuals[d].new) || 0;
           }
@@ -3146,7 +2266,6 @@
       ws2['!cols'] = [{ wch: 14 }, { wch: 24 }, { wch: 10 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
       XLSX.utils.book_append_sheet(wb, ws2, '2_เป้ารายสัปดาห์');
 
-      // --- SHEET 3: เป้ารายปี & รายเดือน (Annual & Monthly) ---
       const sheet3Rows = [
         [`ตารางบริหารเป้ารายปี & รายเดือน ปี ${activeY} (เทียบปี ${prevY})`],
         [],
@@ -3183,7 +2302,6 @@
       ws3['!cols'] = [{ wch: 13 }, { wch: 14 }, { wch: 9 }, { wch: 16 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 11 }];
       XLSX.utils.book_append_sheet(wb, ws3, `3_เป้ารายปี_${activeY}`);
 
-      // --- SHEET 4: ประวัติแอดมิน & ประวัติทีมงาน ---
       const staffMap = {};
       state.staff.forEach(s => { staffMap[s.id] = s.name; });
       const sheet4Rows = [
@@ -3201,6 +2319,7 @@
       sheet4Rows.push(['วันที่', 'ผู้รับผิดชอบ', 'ประเภทงาน', 'จำนวนเบี้ย (บาท)', 'หมายเหตุ', 'เวลาที่บันทึก']);
       Object.keys(state.dailyEntries || {}).sort().forEach(d => {
         (state.dailyEntries[d] || []).forEach(item => {
+          if (!item) return;
           sheet4Rows.push([
             formatDateDMY(d),
             staffMap[item.staffId] || item.staffId,
@@ -3219,14 +2338,18 @@
     }
 
     function renderAll() {
-      renderYearSelector();
-      renderDailyTab();
-      renderWeeklyTab();
-      renderAnnualTab();
-      if (activeTab === 'charts') renderChartsTab();
-      renderHolidaysTab();
-      renderStaffTab();
-      updateUndoButtonUI();
+      try {
+        renderYearSelector();
+        renderDailyTab();
+        renderWeeklyTab();
+        renderAnnualTab();
+        if (activeTab === 'charts') renderChartsTab();
+        renderHolidaysTab();
+        renderStaffTab();
+        updateUndoButtonUI();
+      } catch (err) {
+        console.error('renderAll error:', err);
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -3235,11 +2358,9 @@
 
       setInterval(() => {
         const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA') {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && pendingCloudQueue.length === 0) {
           fetchFromGoogleAppsScript(false);
         }
       }, 20000);
     });
   </script>
-</body>
-</html>
