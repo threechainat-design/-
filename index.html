@@ -1149,13 +1149,66 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    // ผสานรายการหยอดเบี้ยรายวันตาม entry.id เพื่อไม่ให้รายการของคนอื่นหาย
+    function mergeDailyEntries(localEntries = {}, remoteEntries = {}) {
+      const merged = {};
+      const allDates = new Set([
+        ...Object.keys(localEntries || {}),
+        ...Object.keys(remoteEntries || {})
+      ]);
+
+      allDates.forEach(dateKey => {
+        const locList = Array.isArray(localEntries[dateKey]) ? localEntries[dateKey] : [];
+        const remList = Array.isArray(remoteEntries[dateKey]) ? remoteEntries[dateKey] : [];
+        const byId = new Map();
+
+        // ยึดข้อมูลจากชีต (remote) เป็นฐาน แล้วรวมรายการใหม่จากเครื่องที่ยังไม่ซิงค์
+        remList.forEach(item => {
+          if (item && item.id) byId.set(item.id, item);
+        });
+        locList.forEach(item => {
+          if (item && item.id && !byId.has(item.id)) {
+            byId.set(item.id, item);
+          }
+        });
+
+        merged[dateKey] = Array.from(byId.values());
+      });
+
+      return merged;
+    }
+
+    // ผสานข้อความคำแซวรายวัน/รายคน
+    function mergeDailyBanters(localBanters = {}, remoteBanters = {}) {
+      const merged = {};
+      const allDates = new Set([
+        ...Object.keys(localBanters || {}),
+        ...Object.keys(remoteBanters || {})
+      ]);
+
+      allDates.forEach(dateKey => {
+        const locDay = localBanters[dateKey] || {};
+        const remDay = remoteBanters[dateKey] || {};
+        merged[dateKey] = { ...locDay, ...remDay };
+        if (Object.keys(merged[dateKey]).length === 0) {
+          delete merged[dateKey];
+        }
+      });
+
+      return merged;
+    }
+
     function applyRemoteStateFromSheet(remoteState) {
       if (!remoteState || typeof remoteState !== 'object') return false;
       const keepSelectedDate = state.selectedDate;
       const keepActiveYear = state.activeYear;
+
       state = {
         ...DEFAULT_SEED_STATE,
         ...remoteState,
+        dailyEntries: mergeDailyEntries(state.dailyEntries, remoteState.dailyEntries),
+        dailyBanters: mergeDailyBanters(state.dailyBanters, remoteState.dailyBanters),
+        adminDailyActuals: { ...(state.adminDailyActuals || {}), ...(remoteState.adminDailyActuals || {}) },
         activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
         selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
         yearlyTargets: remoteState.yearlyTargets || state.yearlyTargets || {
@@ -1164,7 +1217,6 @@
             annualCompanyTarget: Number(remoteState.annualCompanyTarget) || 206460405
           }
         },
-        dailyBanters: remoteState.dailyBanters || {},
         monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(remoteState.monthlyConfigs || {}) }
       };
       cacheLocalState();
@@ -1480,7 +1532,14 @@
       updateScreenshotBannerTitle();
       if (tabName === 'weekly') renderWeeklyTab();
       if (tabName === 'annual') renderAnnualTab();
-      if (tabName === 'charts') renderChartsTab();
+      if (tabName === 'charts') {
+        renderChartsTab();
+        setTimeout(() => {
+          if (chartInstances.monthly) chartInstances.monthly.resize();
+          if (chartInstances.cumulative) chartInstances.cumulative.resize();
+          if (chartInstances.stack) chartInstances.stack.resize();
+        }, 60);
+      }
       if (tabName === 'holidays') renderHolidaysTab();
       if (tabName === 'staff') renderStaffTab();
     }
@@ -2086,18 +2145,25 @@
     /* ============================================================================
        TAB 2: WEEKLY TARGETS & PERFORMANCE
        ============================================================================ */
-    function populateWeeklyMonthSelect() {
+    function populateWeeklyMonthSelect(forceReset = false) {
       const sel = document.getElementById('weeklyMonthSelect');
+      if (!sel) return;
       const activeY = getActiveYear();
       const prevVal = sel.value;
       const defaultKey = getMonthKey(state.selectedDate).startsWith(String(activeY))
         ? getMonthKey(state.selectedDate)
         : `${activeY}-01`;
-      sel.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+
+      const desiredOptions = Array.from({ length: 12 }, (_, idx) => {
         const key = `${activeY}-${String(idx + 1).padStart(2, '0')}`;
         return `<option value="${key}">${THAI_MONTHS[idx]} ${activeY}</option>`;
       }).join('');
-      if (prevVal && prevVal.startsWith(String(activeY))) {
+
+      if (sel.innerHTML !== desiredOptions) {
+        sel.innerHTML = desiredOptions;
+      }
+
+      if (!forceReset && prevVal && prevVal.startsWith(String(activeY))) {
         sel.value = prevVal;
       } else {
         sel.value = defaultKey;
@@ -3267,7 +3333,7 @@
       renderDailyTab();
       renderWeeklyTab();
       renderAnnualTab();
-      if (activeTab === 'charts') renderChartsTab();
+      renderChartsTab();
       renderHolidaysTab();
       renderStaffTab();
       updateUndoButtonUI();
