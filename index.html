@@ -122,7 +122,7 @@
           <div class="flex flex-wrap items-center gap-2 text-xs text-blue-200">
             <span>สาขานครสวรรค์ (NSW) • กรุงเทพประกันภัย</span>
             <span id="cloudSyncStatus" class="bg-white/10 text-emerald-300 px-2 py-0.5 rounded-full text-[11px] font-semibold">
-              ⏳ กำลังเชื่อมต่อฐานข้อมูล...
+              ⏳ กำลังเชื่อมต่อชีต...
             </span>
           </div>
         </div>
@@ -137,9 +137,9 @@
           </select>
         </div>
 
-        <button onclick="fetchFromGoogleAppsScript(true)" title="ดึงข้อมูลล่าสุดจาก Google Sheets / Apps Script"
+        <button onclick="fetchFromGoogleAppsScript(true)" title="ดึงข้อมูลและผลรวมล่าสุดจากชีต"
           class="flex items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-semibold text-xs px-3 py-1.5 rounded-lg border border-emerald-400/30 transition cursor-pointer">
-          <span>🔄 โหลดข้อมูลล่าสุด</span>
+          <span>🔄 โหลดข้อมูลจากชีต</span>
         </button>
 
         <button id="btnUndo" onclick="undoLastAction()" disabled
@@ -265,13 +265,13 @@
 
       <!-- TOP SECTION: STAFF ENTRY (LEFT) + REPORT TABLE (RIGHT) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start screenshot-grid-single">
-        <!-- LEFT COLUMN: Staff Self-Entry Form Only (ไม่ขวางสายตา) -->
+        <!-- LEFT COLUMN: Staff Self-Entry Form Only -->
         <div class="lg:col-span-5 no-screenshot">
           <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="bg-[#2c5282] text-white px-4 py-3 flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="text-lg">✍️</span>
-                <h2 class="font-bold text-sm">หยอดเบี้ยรายวัน (บวกสะสมอัตโนมัติ)</h2>
+                <h2 class="font-bold text-sm">หยอดเบี้ยรายวัน (ลงชีตก่อนแล้วรวมยอด)</h2>
               </div>
               <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded">สำหรับทีมงาน</span>
             </div>
@@ -313,15 +313,15 @@
                   class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none">
               </div>
 
-              <button type="submit"
+              <button type="submit" id="btnAddStaffEntry"
                 class="w-full bg-[#1e4378] hover:bg-[#16335c] text-white font-bold py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>➕ บันทึกและบวกยอดสะสม</span>
+                <span>➕ ลงชีตและคำนวณยอดรวม</span>
               </button>
             </form>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: REPORT TABLE FOR SCREENSHOT (พร้อมแก้ไขคำแซวหลังชื่อโดยตรง) -->
+        <!-- RIGHT COLUMN: REPORT TABLE FOR SCREENSHOT -->
         <div class="lg:col-span-7">
           <div id="reportTableCard" class="screenshot-card bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden">
             <div class="table-scroll-wrapper overflow-x-auto">
@@ -364,7 +364,7 @@
 
                 <tbody id="dailyReportStaffBody"></tbody>
 
-                <!-- Section 2: Control Table (ข้ามวันหยุดให้อัตโนมัติ) -->
+                <!-- Section 2: Control Table -->
                 <tbody>
                   <tr>
                     <td colspan="5" class="bg-[#d9e1f2] text-slate-900 border border-slate-400 px-3 py-1.5 font-bold text-xs sm:text-sm">
@@ -418,7 +418,7 @@
         </div>
       </div>
 
-      <!-- BOTTOM SECTION: ADMIN ACTUALS ENTRY & MONTHLY ADMIN LOG (ย้ายมาไว้ด้านล่างไม่ให้ขวางการหยอดยอดรายคน) -->
+      <!-- BOTTOM SECTION: ADMIN ACTUALS ENTRY & MONTHLY ADMIN LOG -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start no-screenshot pt-2 border-t border-slate-200">
         <!-- Admin 1-Day Lag Official Actuals Card -->
         <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-amber-300 overflow-hidden">
@@ -427,7 +427,7 @@
               <span class="text-lg">🛡️</span>
               <div>
                 <h2 class="font-bold text-sm">แอดมินหยอดยอดจริง (ย้อนหลัง 1 วัน)</h2>
-                <p class="text-[11px] text-amber-100">รองรับกรอกยอดสะสมเดือน (ลบวันก่อนหน้าให้อัตโนมัติ)</p>
+                <p class="text-[11px] text-amber-100">ลงชีตก่อนแล้วรวมยอดสะสมเดือนให้อัตโนมัติ</p>
               </div>
             </div>
             <div class="flex bg-amber-800/60 p-0.5 rounded-lg text-[11px] font-bold">
@@ -473,7 +473,7 @@
               </button>
               <button type="button" onclick="saveAdminActuals()"
                 class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
-                💾 บันทึกยอดจริงแอดมิน
+                💾 ลงชีตยอดจริงแอดมิน
               </button>
             </div>
           </div>
@@ -482,7 +482,7 @@
         <!-- Monthly Admin Actuals Overview -->
         <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-4">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-sm text-slate-800">📑 สรุปยอดจริงรายวันของแอดมินในเดือนนี้ (ใช้ตัดยอดเดือน)</h3>
+            <h3 class="font-bold text-sm text-slate-800">📑 สรุปยอดจริงรายวันของแอดมินในเดือนนี้ (รวมจากชีต)</h3>
             <span id="monthlyAdminTotalBadge" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-1 rounded-lg">
               รวมสะสมทั้งเดือน: 0.00 บาท
             </span>
@@ -537,7 +537,7 @@
             </div>
             <button onclick="saveMonthlyTargetFromWeekly()"
               class="bg-[#1e4378] hover:bg-[#16335c] text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition cursor-pointer">
-              คำนวณ &amp; บันทึกเป้าเดือน
+              ลงชีต &amp; คำนวณเป้าเดือน
             </button>
           </div>
         </div>
@@ -548,7 +548,7 @@
         <div class="bg-[#1e4378] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-sm sm:text-base">📊 ตารางสรุปเป้าหมายและผลงานรายสัปดาห์ (แยก New &amp; Renew) - สาขานครสวรรค์</h2>
-            <p class="text-xs text-blue-200" id="weeklySubtitle">หารเป้ารายสัปดาห์ตามวันทำงานจริง (ไม่นับเสาร์-อาทิตย์ และวันหยุดที่แอดมินบันทึก) • ผลจริงดึงจากยอดแอดมินย้อนหลัง 1 วัน</p>
+            <p class="text-xs text-blue-200" id="weeklySubtitle">หารเป้ารายสัปดาห์ตามวันทำงานจริง • รวมผลจริงจากข้อมูลชีตแอดมิน</p>
           </div>
           <button onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
             📸 แคปเต็มตาราง
@@ -679,7 +679,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-screenshot">
         <div>
           <h2 id="chartsMainHeader" class="font-bold text-base sm:text-lg text-[#1e4378]">📈 แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย &amp; ผลงานปีที่ผ่านมา (2025 vs 2026)</h2>
-          <p class="text-xs text-slate-500">อัปเดตอัตโนมัติจากตารางเป้ารายปีและผลงานจริงที่แอดมินบันทึกสะสม</p>
+          <p class="text-xs text-slate-500">รวมยอดจากข้อมูลชีตและตารางเป้ารายปีโดยอัตโนมัติ</p>
         </div>
         <button onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-lg shadow cursor-pointer">
           📸 แคปหน้ากราฟทั้งหมด
@@ -740,7 +740,7 @@
             </div>
             <button type="submit"
               class="w-full bg-[#1e4378] hover:bg-[#16335c] text-white font-bold py-2.5 rounded-lg text-sm shadow transition cursor-pointer">
-              ➕ เพิ่มวันหยุดเข้าระบบ
+              ➕ เพิ่มวันหยุดลงชีต
             </button>
           </form>
         </div>
@@ -806,7 +806,7 @@
       </div>
       <div class="p-4 max-h-96 overflow-y-auto space-y-2.5" id="historyModalList"></div>
       <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center">
-        <span class="text-xs text-slate-500">แก้ไขตัวเลขหรือลบรายการได้ทันที (รองรับปุ่มย้อนกลับ)</span>
+        <span class="text-xs text-slate-500">แก้ไขลงชีตแล้วรวมยอดใหม่ทันที (รองรับปุ่มย้อนกลับ)</span>
         <button onclick="closeHistoryModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
           ปิดหน้าต่าง
         </button>
@@ -814,7 +814,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: INLINE BANTER POPOVER MODAL (หน้าต่างเล็กแก้ไขคำแซวหลังชื่อ) -->
+  <!-- MODAL 2: INLINE BANTER POPOVER MODAL -->
   <div id="banterModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-slate-200">
       <div class="bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white px-4 py-3 flex items-center justify-between">
@@ -899,7 +899,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: YEAR ROLLOVER MODAL (หน้าต่างปิดปี & เริ่มต้นปีใหม่) -->
+  <!-- MODAL 4: YEAR ROLLOVER MODAL -->
   <div id="rolloverModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="bg-gradient-to-r from-[#1e4378] to-indigo-700 text-white px-5 py-3.5 flex items-center justify-between">
@@ -950,10 +950,9 @@
   </div>
 
   <!-- =========================================================================
-       EMBEDDED JAVASCRIPT + GOOGLE APPS SCRIPT CLOUD SYNC
+       EMBEDDED JAVASCRIPT: WRITE TO SHEET FIRST -> THEN SUM FROM SHEET DATA
        ========================================================================= -->
   <script>
-    // URL Google Apps Script Web App ของสาขานครสวรรค์
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwcBDySn2iO3lH6aQ8v5s9sVedtPGGRLAUL-8MuxxN4LFLaY_ijwYbGHzrcUXMiHcBiyw/exec';
     const STORAGE_KEY = 'nsw_premium_tracker_v3';
 
@@ -970,7 +969,6 @@
     const SHORT_DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const SHORT_DAYS_TH = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
-    // ชุดสีเด่นสำหรับป้ายคำแซวรายวัน
     const BANTER_STYLES = {
       amber:   { label: 'เหลืองทอง', badgeClass: 'bg-amber-400 text-slate-950 border-amber-600 shadow-xs' },
       rose:    { label: 'แดงชมพู',   badgeClass: 'bg-rose-600 text-white border-rose-800 shadow-xs' },
@@ -1071,7 +1069,7 @@
     let currentBanterModalStaffId = null;
     let selectedBanterModalColor = 'amber';
     let chartInstances = { monthly: null, cumulative: null, stack: null };
-    let syncTimeout = null;
+    let isWritingSheet = false;
 
     function getActiveYear() {
       if (state.activeYear) return Number(state.activeYear);
@@ -1084,8 +1082,8 @@
       if (!state.yearlyTargets) state.yearlyTargets = {};
       if (!state.yearlyTargets[y]) {
         state.yearlyTargets[y] = {
-          annualTarget: y === 2026 ? (Number(state.annualTarget) || 205000000) : (Number(state.annualTarget) || 205000000),
-          annualCompanyTarget: y === 2026 ? (Number(state.annualCompanyTarget) || 206460405) : (Number(state.annualCompanyTarget) || 206460405)
+          annualTarget: Number(state.annualTarget) || 205000000,
+          annualCompanyTarget: Number(state.annualCompanyTarget) || 206460405
         };
       }
       if (y === getActiveYear()) {
@@ -1123,21 +1121,22 @@
       const newYear = Number(sel.value);
       state.activeYear = newYear;
       ensureYearTargets(newYear);
-      // Adjust selectedDate to keep same month/day in newYear if current selectedDate is in another year
       if (state.selectedDate && Number(state.selectedDate.slice(0, 4)) !== newYear) {
-        const rest = state.selectedDate.slice(4); // -MM-DD
+        const rest = state.selectedDate.slice(4);
         let candidate = `${newYear}${rest}`;
         if (!isWorkingDay(candidate)) {
           candidate = getPrevWorkingDayIso(candidate);
         }
         state.selectedDate = candidate;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      cacheLocalState();
       renderAll();
     }
 
     /* ============================================================================
-       GOOGLE APPS SCRIPT CLOUD SYNC (เชื่อมต่อฐานข้อมูลออนไลน์)
+       SHEET-FIRST WRITE & READ-SUM LAYER
+       1. ส่งรายการ/ตัวเลขไปลงชีตก่อน (writeActionToSheet)
+       2. รับข้อมูลจากชีตแล้วนำมาคำนวณผลรวม (sum...FromSheetData)
        ============================================================================ */
     function setSyncStatus(text, colorClass = 'text-emerald-300') {
       const el = document.getElementById('cloudSyncStatus');
@@ -1146,9 +1145,36 @@
       el.className = `bg-white/10 ${colorClass} px-2 py-0.5 rounded-full text-[11px] font-semibold`;
     }
 
+    function cacheLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyRemoteStateFromSheet(remoteState) {
+      if (!remoteState || typeof remoteState !== 'object') return false;
+      const keepSelectedDate = state.selectedDate;
+      const keepActiveYear = state.activeYear;
+      state = {
+        ...DEFAULT_SEED_STATE,
+        ...remoteState,
+        activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
+        selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
+        yearlyTargets: remoteState.yearlyTargets || state.yearlyTargets || {
+          2026: {
+            annualTarget: Number(remoteState.annualTarget) || 205000000,
+            annualCompanyTarget: Number(remoteState.annualCompanyTarget) || 206460405
+          }
+        },
+        dailyBanters: remoteState.dailyBanters || {},
+        monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(remoteState.monthlyConfigs || {}) }
+      };
+      cacheLocalState();
+      return true;
+    }
+
+    // ดึงข้อมูลล่าสุดจากชีต
     async function fetchFromGoogleAppsScript(showAlert = false) {
-      if (!GAS_WEB_APP_URL) return;
-      if (showAlert) setSyncStatus('⏳ กำลังซิงค์ข้อมูลจากคลาวด์...', 'text-amber-300');
+      if (!GAS_WEB_APP_URL || isWritingSheet) return;
+      if (showAlert) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, {
           method: 'GET',
@@ -1158,60 +1184,116 @@
         const data = await res.json();
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
-        if (remoteState && remoteState.staff && remoteState.monthlyConfigs) {
-          const keepSelectedDate = state.selectedDate;
-          const keepActiveYear = state.activeYear;
-          state = {
-            ...DEFAULT_SEED_STATE,
-            ...remoteState,
-            activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
-            selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
-            yearlyTargets: remoteState.yearlyTargets || state.yearlyTargets || {
-              2026: {
-                annualTarget: Number(remoteState.annualTarget) || 205000000,
-                annualCompanyTarget: Number(remoteState.annualCompanyTarget) || 206460405
-              }
-            },
-            dailyBanters: remoteState.dailyBanters || {},
-            monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(remoteState.monthlyConfigs || {}) }
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (remoteState && applyRemoteStateFromSheet(remoteState)) {
           renderAll();
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-          setSyncStatus(`🟢 ซิงค์ออนไลน์แล้ว (${nowTime})`, 'text-emerald-300');
-          if (showAlert) alert('ดึงข้อมูลล่าสุดจาก Google Apps Script เรียบร้อยแล้วครับ!');
+          setSyncStatus(`🟢 ซิงค์จากชีตแล้ว (${nowTime})`, 'text-emerald-300');
+          if (showAlert) alert('ดึงข้อมูลล่าสุดจากชีตและรวมยอดเรียบร้อยแล้วครับ!');
         } else if (showAlert) {
-          await pushToGoogleAppsScript();
-          setSyncStatus('🟢 เชื่อมต่อออนไลน์แล้ว', 'text-emerald-300');
+          await writeActionToSheet('saveState', { state: state });
+          setSyncStatus('🟢 เชื่อมต่อชีตแล้ว', 'text-emerald-300');
         }
       } catch (err) {
-        console.warn('Cloud fetch fallback to local:', err);
-        setSyncStatus('⚠️ ออฟไลน์ (ใช้ข้อมูลในเครื่อง)', 'text-amber-300');
-        if (showAlert) alert('ไม่สามารถเชื่อมต่อ Google Apps Script ได้ชั่วคราว ระบบกำลังใช้ข้อมูลในเครื่องครับ');
+        console.warn('Sheet fetch fallback to local cache:', err);
+        setSyncStatus('⚠️ ออฟไลน์ (ใช้แคชในเครื่อง)', 'text-amber-300');
+        if (showAlert) alert('ไม่สามารถเชื่อมต่อชีตได้ชั่วคราว กำลังใช้ข้อมูลแคชในเครื่องครับ');
       }
     }
 
-    async function pushToGoogleAppsScript() {
-      if (!GAS_WEB_APP_URL) return;
-      setSyncStatus('⏳ กำลังบันทึกขึ้นคลาวด์...', 'text-amber-300');
+    // ส่งตัวเลข/รายการไปลงชีตก่อน แล้วอัปเดต state จากผลลัพธ์ของชีต
+    async function writeActionToSheet(action, payload = {}) {
+      cacheLocalState();
+      if (!GAS_WEB_APP_URL) return { ok: true, state: state };
+
+      isWritingSheet = true;
+      setSyncStatus('⏳ กำลังลงตัวเลขในชีต...', 'text-amber-300');
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveState', state: state })
+          body: JSON.stringify({ action: action, ...payload })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.status === 'error') {
+          throw new Error(data.message || 'Sheet write error');
+        }
+        if (data && data.state) {
+          applyRemoteStateFromSheet(data.state);
+        }
         const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-        setSyncStatus(`🟢 บันทึกออนไลน์แล้ว (${nowTime})`, 'text-emerald-300');
+        setSyncStatus(`🟢 ลงชีตแล้ว (${nowTime})`, 'text-emerald-300');
+        return { ok: true, state: state };
       } catch (err) {
-        console.warn('Cloud save failed:', err);
-        setSyncStatus('⚠️ บันทึกในเครื่องแล้ว (รอซิงค์)', 'text-amber-300');
+        console.warn('Sheet write failed, kept in local cache:', err);
+        setSyncStatus('⚠️ ลงแคชแล้ว (รอซิงค์ชีต)', 'text-amber-300');
+        return { ok: false, error: err };
+      } finally {
+        isWritingSheet = false;
       }
     }
 
     /* ============================================================================
-       UNDO STACK MANAGEMENT (ปุ่มย้อนกลับทุกแท็บ)
+       AGGREGATION / SUMMING FUNCTIONS FROM SHEET DATA (รวมยอดจากข้อมูลในชีต)
+       ============================================================================ */
+    function getSheetDailyEntries(dateIso) {
+      const list = (state.dailyEntries && state.dailyEntries[dateIso]) || [];
+      return Array.isArray(list) ? list : [];
+    }
+
+    // รวมยอดรายบุคคลประจำวันจากรายการในชีต
+    function sumStaffDailyFromSheet(dateIso, staffId) {
+      const entries = getSheetDailyEntries(dateIso).filter(e => e && e.staffId === staffId);
+      const newSum = entries.filter(e => e.type === 'new').reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
+      const renewSum = entries.filter(e => e.type === 'renew').reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
+      return { new: newSum, renew: renewSum, total: newSum + renewSum, count: entries.length };
+    }
+
+    // รวมยอดสะสมทั้งเดือนของแต่ละคนจากรายการในชีต
+    function sumStaffMonthTotalsFromSheet(monthKey) {
+      const totals = {};
+      (state.staff || []).forEach(s => { totals[s.id] = 0; });
+      Object.entries(state.dailyEntries || {}).forEach(([dKey, list]) => {
+        if (dKey.startsWith(monthKey) && Array.isArray(list)) {
+          list.forEach(item => {
+            if (item && totals[item.staffId] !== undefined) {
+              totals[item.staffId] += Number(item.amount) || 0;
+            }
+          });
+        }
+      });
+      return totals;
+    }
+
+    // รวมยอดจริงแอดมินรายเดือนจากชีต (รองรับจำกัดถึงวันที่กำหนด)
+    function sumAdminActualsFromSheet(monthKey, upToIsoDate = null) {
+      let newSum = 0;
+      let renewSum = 0;
+      Object.entries(state.adminDailyActuals || {}).forEach(([dateStr, val]) => {
+        if (dateStr.startsWith(monthKey)) {
+          if (!upToIsoDate || dateStr <= upToIsoDate) {
+            newSum += Number(val && val.new) || 0;
+            renewSum += Number(val && val.renew) || 0;
+          }
+        }
+      });
+      return { new: newSum, renew: renewSum, total: newSum + renewSum };
+    }
+
+    function getEffectiveMonthActualsFromSheet(monthKey) {
+      const cfg = ensureMonthConfig(monthKey);
+      const adminSum = sumAdminActualsFromSheet(monthKey);
+      if (cfg.locked) {
+        const lNew = Number(cfg.lockedActualNew) || 0;
+        const lRenew = Number(cfg.lockedActualRenew) || 0;
+        return { new: lNew, renew: lRenew, total: lNew + lRenew };
+      }
+      return adminSum;
+    }
+
+    /* ============================================================================
+       UNDO STACK MANAGEMENT
        ============================================================================ */
     function pushUndoSnapshot() {
       undoStack.push(JSON.stringify(state));
@@ -1219,12 +1301,12 @@
       updateUndoButtonUI();
     }
 
-    function undoLastAction() {
+    async function undoLastAction() {
       if (undoStack.length === 0) return;
       const previousJson = undoStack.pop();
       state = JSON.parse(previousJson);
-      saveState();
       updateUndoButtonUI();
+      await writeActionToSheet('saveState', { state: state });
       renderAll();
       if (currentHistoryModalStaffId) {
         renderHistoryModalList();
@@ -1246,14 +1328,14 @@
     }
 
     /* ============================================================================
-       PERSISTENCE & WORKDAY HELPER FUNCTIONS (ข้ามวันหยุดธรรมดาและวันหยุดพิเศษ)
+       PERSISTENCE & WORKDAY HELPER FUNCTIONS
        ============================================================================ */
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const merged = {
+          return {
             ...DEFAULT_SEED_STATE,
             ...parsed,
             activeYear: parsed.activeYear || Number((parsed.selectedDate || '2026-12-09').slice(0, 4)),
@@ -1266,7 +1348,6 @@
             dailyBanters: parsed.dailyBanters || {},
             monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(parsed.monthlyConfigs || {}) }
           };
-          return merged;
         }
       } catch (e) {
         console.error('Failed to load state:', e);
@@ -1277,14 +1358,6 @@
         2026: { annualTarget: seed.annualTarget, annualCompanyTarget: seed.annualCompanyTarget }
       };
       return seed;
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      clearTimeout(syncTimeout);
-      syncTimeout = setTimeout(() => {
-        pushToGoogleAppsScript();
-      }, 400);
     }
 
     function escapeHtml(str) {
@@ -1329,7 +1402,6 @@
       return state.holidays.some(h => h.date === isoStr);
     }
 
-    // ตรวจสอบว่าเป็นวันทำงานหรือไม่ (ข้ามเสาร์-อาทิตย์ และวันหยุดพิเศษ)
     function isWorkingDay(isoStr) {
       const dt = parseIsoDate(isoStr);
       const dow = dt.getDay();
@@ -1338,7 +1410,6 @@
       return true;
     }
 
-    // หาวันทำงานก่อนหน้าล่าสุด (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ)
     function getPrevWorkingDayIso(isoStr) {
       const dt = parseIsoDate(isoStr);
       for (let i = 0; i < 60; i++) {
@@ -1349,7 +1420,6 @@
       return toIsoDate(dt);
     }
 
-    // หาวันทำงานถัดไปล่าสุด (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ)
     function getNextWorkingDayIso(isoStr) {
       const dt = parseIsoDate(isoStr);
       for (let i = 0; i < 60; i++) {
@@ -1389,35 +1459,8 @@
       return state.monthlyConfigs[monthKey];
     }
 
-    function getAdminMonthActuals(monthKey, upToIsoDate = null) {
-      let newSum = 0;
-      let renewSum = 0;
-      Object.entries(state.adminDailyActuals).forEach(([dateStr, val]) => {
-        if (dateStr.startsWith(monthKey)) {
-          if (!upToIsoDate || dateStr <= upToIsoDate) {
-            newSum += Number(val.new) || 0;
-            renewSum += Number(val.renew) || 0;
-          }
-        }
-      });
-      return { new: newSum, renew: renewSum, total: newSum + renewSum };
-    }
-
-    function getEffectiveMonthActuals(monthKey) {
-      const cfg = ensureMonthConfig(monthKey);
-      const adminSum = getAdminMonthActuals(monthKey);
-      if (cfg.locked) {
-        return {
-          new: Number(cfg.lockedActualNew) || 0,
-          renew: Number(cfg.lockedActualRenew) || 0,
-          total: (Number(cfg.lockedActualNew) || 0) + (Number(cfg.lockedActualRenew) || 0)
-        };
-      }
-      return adminSum;
-    }
-
     /* ============================================================================
-       TAB NAVIGATION & UNIVERSAL FULL-TABLE SCREENSHOT MODE
+       TAB NAVIGATION & SCREENSHOT MODE
        ============================================================================ */
     function switchTab(tabName) {
       activeTab = tabName;
@@ -1446,9 +1489,9 @@
       const titles = {
         daily: `รายงานผลรายวัน สาขานครสวรรค์ (${formatDateDMY(state.selectedDate)})`,
         weekly: 'ตารางสรุปเป้าหมายและผลงานรายสัปดาห์ สาขานครสวรรค์',
-        annual: 'ตารางบริหารเป้ารายปี & เป้ารายเดือน ปี 2026 สาขานครสวรรค์',
-        charts: 'แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย & ผลงานปี 2025 vs 2026',
-        holidays: 'ปฏิทินวันหยุดสาขานครสวรรค์ ประจำปี 2026',
+        annual: `ตารางบริหารเป้ารายปี & เป้ารายเดือน ปี ${getActiveYear()} สาขานครสวรรค์`,
+        charts: `แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย & ผลงานปี ${getActiveYear() - 1} vs ${getActiveYear()}`,
+        holidays: `ปฏิทินวันหยุดสาขานครสวรรค์ ประจำปี ${getActiveYear()}`,
         staff: 'รายชื่อผู้รับผิดชอบ สาขานครสวรรค์'
       };
       const el = document.getElementById('screenshotBannerTitle');
@@ -1494,7 +1537,7 @@
     }
 
     /* ============================================================================
-       TAB 1: DAILY TRACKER, INLINE BANTER & REPORT LOGIC
+       TAB 1: WRITE TO SHEET FIRST -> THEN SUM FROM SHEET DATA
        ============================================================================ */
     function onDailyDateChange() {
       const val = document.getElementById('dailyDateInput').value;
@@ -1506,11 +1549,10 @@
         ensureYearTargets(y);
         renderYearSelector();
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      cacheLocalState();
       renderDailyTab();
     }
 
-    // เลื่อนวันทำงานก่อนหน้า / ถัดไป (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)
     function shiftDailyWorkDate(direction) {
       if (direction < 0) {
         state.selectedDate = getPrevWorkingDayIso(state.selectedDate);
@@ -1518,7 +1560,7 @@
         state.selectedDate = getNextWorkingDayIso(state.selectedDate);
       }
       document.getElementById('dailyDateInput').value = state.selectedDate;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      cacheLocalState();
       renderDailyTab();
     }
 
@@ -1529,11 +1571,11 @@
       }
       state.selectedDate = targetIso;
       document.getElementById('dailyDateInput').value = state.selectedDate;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      cacheLocalState();
       renderDailyTab();
     }
 
-    function handleAddStaffEntry(e) {
+    async function handleAddStaffEntry(e) {
       e.preventDefault();
       const staffId = document.getElementById('entryStaffSelect').value;
       const type = document.querySelector('input[name="entryType"]:checked').value;
@@ -1545,22 +1587,34 @@
         return;
       }
 
-      pushUndoSnapshot();
+      const btn = document.getElementById('btnAddStaffEntry');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ กำลังบันทึกลงชีต...</span>';
 
+      pushUndoSnapshot();
       const dateKey = state.selectedDate;
-      if (!state.dailyEntries[dateKey]) state.dailyEntries[dateKey] = [];
-      state.dailyEntries[dateKey].push({
+      const newEntry = {
         id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         staffId,
         type,
         amount,
         note,
         timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-      });
+      };
+
+      // 1. เตรียมโครงสร้างใน state แล้วส่งลงชีตก่อน
+      if (!state.dailyEntries[dateKey]) state.dailyEntries[dateKey] = [];
+      state.dailyEntries[dateKey].push(newEntry);
+
+      await writeActionToSheet('addEntry', { date: dateKey, entry: newEntry });
 
       document.getElementById('entryAmountInput').value = '';
       document.getElementById('entryNoteInput').value = '';
-      saveState();
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+
+      // 2. รวมยอดจากข้อมูลในชีตแล้วเรนเดอร์
       renderDailyTab();
     }
 
@@ -1569,10 +1623,10 @@
       let newSum = 0;
       let renewSum = 0;
       let lastDate = null;
-      Object.entries(state.adminDailyActuals).forEach(([d, val]) => {
+      Object.entries(state.adminDailyActuals || {}).forEach(([d, val]) => {
         if (d.startsWith(monthKey) && d < dateIso) {
-          newSum += Number(val.new) || 0;
-          renewSum += Number(val.renew) || 0;
+          newSum += Number(val && val.new) || 0;
+          renewSum += Number(val && val.renew) || 0;
           if (!lastDate || d > lastDate) lastDate = d;
         }
       });
@@ -1594,7 +1648,7 @@
     }
 
     function populateAdminInputsForDate(dateIso) {
-      const adminDay = state.adminDailyActuals[dateIso];
+      const adminDay = state.adminDailyActuals && state.adminDailyActuals[dateIso];
       const prevCum = getPrevAdminMonthCum(dateIso);
       const newEl = document.getElementById('adminNewInput');
       const renewEl = document.getElementById('adminRenewInput');
@@ -1621,7 +1675,7 @@
       } else {
         newLabel.textContent = 'ผลจริง New สุทธิวันนี้ (บาท)';
         renewLabel.textContent = 'ผลจริง Renew สุทธิวันนี้ (บาท)';
-        prevInfo.textContent = '* กรอกยอดเฉพาะของวันนี้ ระบบจะบวกเข้ายอดสะสมเดือนให้อัตโนมัติ';
+        prevInfo.textContent = '* กรอกยอดเฉพาะของวันนี้ ระบบจะบันทึกลงชีตและรวมเข้ายอดสะสมเดือนให้อัตโนมัติ';
         previewBox.classList.add('hidden');
 
         newEl.value = (adminDay && adminDay.new !== '') ? adminDay.new : '';
@@ -1647,7 +1701,7 @@
     }
 
     function copyStaffSumToAdmin() {
-      const entries = state.dailyEntries[state.selectedDate] || [];
+      const entries = getSheetDailyEntries(state.selectedDate);
       let sumNew = 0;
       let sumRenew = 0;
       entries.forEach(item => {
@@ -1665,7 +1719,7 @@
       updateAdminCalcPreview();
     }
 
-    function saveAdminActuals() {
+    async function saveAdminActuals() {
       const inputNew = parseFloat(document.getElementById('adminNewInput').value) || 0;
       const inputRenew = parseFloat(document.getElementById('adminRenewInput').value) || 0;
 
@@ -1680,12 +1734,19 @@
 
       pushUndoSnapshot();
       state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
-      saveState();
+
+      // ลงชีตก่อน แล้วค่อยรวมยอดใหม่
+      await writeActionToSheet('saveAdminActual', {
+        date: state.selectedDate,
+        new: netNew,
+        renew: netRenew
+      });
+
       renderDailyTab();
     }
 
     /* ============================================================================
-       INLINE BANTER MODAL (คลิกแก้ไขและแสดงคำแซวหลังชื่อโดยตรง)
+       INLINE BANTER MODAL (บันทึกลงชีตก่อนแล้วเรนเดอร์)
        ============================================================================ */
     function openBanterModal(staffId) {
       currentBanterModalStaffId = staffId;
@@ -1732,7 +1793,7 @@
       }).join('');
     }
 
-    function saveBanterFromModal(e) {
+    async function saveBanterFromModal(e) {
       e.preventDefault();
       if (!currentBanterModalStaffId) return;
 
@@ -1742,32 +1803,41 @@
 
       pushUndoSnapshot();
       const trimmed = document.getElementById('banterModalTextInput').value.trim();
-      if (!trimmed) {
+      const banterPayload = trimmed ? { text: trimmed, color: selectedBanterModalColor } : null;
+
+      if (!banterPayload) {
         delete state.dailyBanters[dateKey][currentBanterModalStaffId];
       } else {
-        state.dailyBanters[dateKey][currentBanterModalStaffId] = {
-          text: trimmed,
-          color: selectedBanterModalColor
-        };
+        state.dailyBanters[dateKey][currentBanterModalStaffId] = banterPayload;
       }
 
-      saveState();
+      await writeActionToSheet('saveBanter', {
+        date: dateKey,
+        staffId: currentBanterModalStaffId,
+        banter: banterPayload
+      });
+
       closeBanterModal();
       renderDailyTab();
     }
 
-    function clearSingleBanterFromModal() {
+    async function clearSingleBanterFromModal() {
       if (!currentBanterModalStaffId) return;
       const dateKey = state.selectedDate;
       if (state.dailyBanters && state.dailyBanters[dateKey] && state.dailyBanters[dateKey][currentBanterModalStaffId]) {
         pushUndoSnapshot();
         delete state.dailyBanters[dateKey][currentBanterModalStaffId];
-        saveState();
+        await writeActionToSheet('saveBanter', {
+          date: dateKey,
+          staffId: currentBanterModalStaffId,
+          banter: null
+        });
       }
       closeBanterModal();
       renderDailyTab();
     }
 
+    // เรนเดอร์ตารางรายวันโดยคำนวณยอดรวมจากข้อมูลในชีตเป็นหลัก
     function renderDailyTab() {
       const dateIso = state.selectedDate;
       document.getElementById('dailyDateInput').value = dateIso;
@@ -1796,21 +1866,10 @@
 
       populateAdminInputsForDate(dateIso);
 
-      const entries = state.dailyEntries[dateIso] || [];
       const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
 
-      // คำนวณยอดสะสมทั้งเดือนรายบุคคล (รวมทุกวันในเดือนนั้นๆ)
-      const staffMonthTotals = {};
-      state.staff.forEach(s => { staffMonthTotals[s.id] = 0; });
-      Object.entries(state.dailyEntries || {}).forEach(([dKey, list]) => {
-        if (dKey.startsWith(monthKey) && Array.isArray(list)) {
-          list.forEach(item => {
-            if (staffMonthTotals[item.staffId] !== undefined) {
-              staffMonthTotals[item.staffId] += Number(item.amount) || 0;
-            }
-          });
-        }
-      });
+      // รวมยอดสะสมทั้งเดือนรายบุคคลจากข้อมูลชีตก่อน
+      const staffMonthTotals = sumStaffMonthTotalsFromSheet(monthKey);
 
       let grandNew = 0;
       let grandRenew = 0;
@@ -1818,10 +1877,11 @@
 
       const tbody = document.getElementById('dailyReportStaffBody');
       tbody.innerHTML = state.staff.map(person => {
-        const personEntries = entries.filter(e => e.staffId === person.id);
-        const sumNew = personEntries.filter(e => e.type === 'new').reduce((acc, cur) => acc + Number(cur.amount), 0);
-        const sumRenew = personEntries.filter(e => e.type === 'renew').reduce((acc, cur) => acc + Number(cur.amount), 0);
-        const sumTotal = sumNew + sumRenew;
+        // รวมยอดรายวันของแต่ละคนจากรายการในชีต
+        const daySumObj = sumStaffDailyFromSheet(dateIso, person.id);
+        const sumNew = daySumObj.new;
+        const sumRenew = daySumObj.renew;
+        const sumTotal = daySumObj.total;
         const personMonthTotal = staffMonthTotals[person.id] || 0;
 
         grandNew += sumNew;
@@ -1832,7 +1892,6 @@
         const banterText = bObj && bObj.text ? bObj.text.trim() : '';
         const styleCfg = (bObj && BANTER_STYLES[bObj.color]) ? BANTER_STYLES[bObj.color] : BANTER_STYLES.amber;
 
-        // ถ้ามีคำแซว: แสดงป้ายสีสดหลังชื่อ (คลิกแก้ได้โดยตรง) | ถ้ายังไม่มี: แสดงปุ่มเล็ก "+ แซว" เฉพาะตอนไม่ได้แคปจอ
         const banterInlineHtml = banterText
           ? `<button type="button" onclick="openBanterModal('${person.id}')" title="คลิกเพื่อแก้ไขหรือลบคำแซว"
                class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight cursor-pointer hover:opacity-90 transition ${styleCfg.badgeClass}">
@@ -1855,7 +1914,7 @@
                 <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${escapeHtml(person.name)}"
                   class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1 shrink-0">
                   <span>✏️</span>
-                  ${personEntries.length > 0 ? `<span class="text-[10px] font-bold text-blue-700">(${personEntries.length})</span>` : ''}
+                  ${daySumObj.count > 0 ? `<span class="text-[10px] font-bold text-blue-700">(${daySumObj.count})</span>` : ''}
                 </button>
               </div>
             </td>
@@ -1883,11 +1942,11 @@
         </tr>
       `;
 
-      // ใช้ "วันทำงานก่อนหน้าล่าสุด" (ข้ามวันเสาร์-อาทิตย์และวันหยุดพิเศษ) สำหรับยอดสะสมย้อนหลัง 1 วัน
+      // รวมยอดสะสมแอดมินย้อนหลัง 1 วันทำงานจากข้อมูลในชีต
       const lagDateIso = getPrevWorkingDayIso(dateIso);
       const lagMonthKey = getMonthKey(lagDateIso);
       const lagCum = lagMonthKey === monthKey
-        ? getAdminMonthActuals(monthKey, lagDateIso)
+        ? sumAdminActualsFromSheet(monthKey, lagDateIso)
         : { new: 0, renew: 0, total: 0 };
 
       document.getElementById('ctrlLagDate1').textContent = formatDateDMY(lagDateIso);
@@ -1899,7 +1958,6 @@
       const monthTotalTarget = (Number(mCfg.newTarget) || 0) + (Number(mCfg.renewTarget) || 0);
       const remainingTarget = Math.max(0, monthTotalTarget - lagCum.total);
 
-      // นับวันทำงานที่เหลือในเดือนถัดจากวันที่เลือกปัจจุบัน (ตรงตามสูตร Excel NETWORKDAYS(date+1, EOMONTH, holidays))
       const monthWorkdays = getMonthWorkdays(year, monthIdx);
       const remainingWorkdays = monthWorkdays.filter(d => d >= dateIso).length;
       const avgPerDay = remainingWorkdays > 0 ? (remainingTarget / remainingWorkdays) : remainingTarget;
@@ -1912,20 +1970,20 @@
     }
 
     function renderMonthlyAdminLog(monthKey) {
-      const dates = Object.keys(state.adminDailyActuals)
+      const dates = Object.keys(state.adminDailyActuals || {})
         .filter(d => d.startsWith(monthKey))
         .sort();
       const tbody = document.getElementById('monthlyAdminLogBody');
       let runningTotal = 0;
 
       if (dates.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-slate-400">ยังไม่มีข้อมูลยอดจริงที่แอดมินบันทึกในเดือนนี้</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-slate-400">ยังไม่มีข้อมูลยอดจริงที่แอดมินบันทึกในชีตเดือนนี้</td></tr>`;
         document.getElementById('monthlyAdminTotalBadge').textContent = 'รวมสะสมทั้งเดือน: 0.00 บาท';
         return;
       }
 
       tbody.innerHTML = dates.map(d => {
-        const item = state.adminDailyActuals[d];
+        const item = state.adminDailyActuals[d] || {};
         const daySum = (Number(item.new) || 0) + (Number(item.renew) || 0);
         runningTotal += daySum;
         return `
@@ -1943,7 +2001,7 @@
     }
 
     /* ============================================================================
-       HISTORY EDIT MODAL (PENCIL ICON)
+       HISTORY EDIT MODAL (บันทึกลงชีตก่อนแล้วคำนวณผลรวมใหม่)
        ============================================================================ */
     function openHistoryModal(staffId) {
       currentHistoryModalStaffId = staffId;
@@ -1965,7 +2023,7 @@
 
     function renderHistoryModalList() {
       const listEl = document.getElementById('historyModalList');
-      const entries = (state.dailyEntries[state.selectedDate] || []).filter(e => e.staffId === currentHistoryModalStaffId);
+      const entries = getSheetDailyEntries(state.selectedDate).filter(e => e.staffId === currentHistoryModalStaffId);
 
       if (entries.length === 0) {
         listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">ยังไม่มีรายการหยอดเบี้ยสำหรับวันนี้</div>`;
@@ -1996,7 +2054,7 @@
       `).join('');
     }
 
-    function updateSingleEntryAmount(entryId, newVal) {
+    async function updateSingleEntryAmount(entryId, newVal) {
       const parsed = parseFloat(newVal);
       if (isNaN(parsed)) return;
       const list = state.dailyEntries[state.selectedDate] || [];
@@ -2004,16 +2062,23 @@
       if (target) {
         pushUndoSnapshot();
         target.amount = parsed;
-        saveState();
+        await writeActionToSheet('updateEntry', {
+          date: state.selectedDate,
+          entryId: entryId,
+          amount: parsed
+        });
         renderDailyTab();
       }
     }
 
-    function deleteSingleEntry(entryId) {
+    async function deleteSingleEntry(entryId) {
       const list = state.dailyEntries[state.selectedDate] || [];
       pushUndoSnapshot();
       state.dailyEntries[state.selectedDate] = list.filter(e => e.id !== entryId);
-      saveState();
+      await writeActionToSheet('deleteEntry', {
+        date: state.selectedDate,
+        entryId: entryId
+      });
       renderHistoryModalList();
       renderDailyTab();
     }
@@ -2039,13 +2104,13 @@
       }
     }
 
-    function saveMonthlyTargetFromWeekly() {
+    async function saveMonthlyTargetFromWeekly() {
       const monthKey = document.getElementById('weeklyMonthSelect').value;
       const cfg = ensureMonthConfig(monthKey);
       pushUndoSnapshot();
       cfg.newTarget = parseFloat(document.getElementById('weeklyMonthlyNewTarget').value) || 0;
       cfg.renewTarget = parseFloat(document.getElementById('weeklyMonthlyRenewTarget').value) || 0;
-      saveState();
+      await writeActionToSheet('saveMonthConfig', { monthKey: monthKey, config: cfg });
       renderWeeklyTab();
     }
 
@@ -2109,7 +2174,7 @@
         let actualRenew = 0;
         let actualNew = 0;
         w.allDates.forEach(d => {
-          if (state.adminDailyActuals[d]) {
+          if (state.adminDailyActuals && state.adminDailyActuals[d]) {
             actualRenew += Number(state.adminDailyActuals[d].renew) || 0;
             actualNew += Number(state.adminDailyActuals[d].new) || 0;
           }
@@ -2179,41 +2244,41 @@
     /* ============================================================================
        TAB 3: ANNUAL & MONTHLY TARGET RE-BALANCING + ROLLOVER YEAR
        ============================================================================ */
-    function updateAnnualCompanyTarget() {
+    async function updateAnnualCompanyTarget() {
       const val = parseFloat(document.getElementById('annualCompanyTargetInput').value) || 0;
       const activeY = getActiveYear();
       const yCfg = ensureYearTargets(activeY);
       pushUndoSnapshot();
       yCfg.annualCompanyTarget = val;
       state.annualCompanyTarget = val;
-      saveState();
+      await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg });
       renderAnnualTab();
     }
 
-    function updateAnnualTarget() {
+    async function updateAnnualTarget() {
       const val = parseFloat(document.getElementById('annualTargetInput').value) || 0;
       const activeY = getActiveYear();
       const yCfg = ensureYearTargets(activeY);
       pushUndoSnapshot();
       yCfg.annualTarget = val;
       state.annualTarget = val;
-      saveState();
+      await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg });
       renderAnnualTab();
     }
 
-    function toggleMonthLock(monthKey) {
+    async function toggleMonthLock(monthKey) {
       const cfg = ensureMonthConfig(monthKey);
       pushUndoSnapshot();
 
       if (!cfg.locked) {
-        const adminActuals = getAdminMonthActuals(monthKey);
+        const adminActuals = sumAdminActualsFromSheet(monthKey);
         if (adminActuals.total > 0 || (cfg.lockedActualNew === 0 && cfg.lockedActualRenew === 0)) {
           cfg.lockedActualNew = adminActuals.new;
           cfg.lockedActualRenew = adminActuals.renew;
         }
         cfg.locked = true;
       } else {
-        const adminActuals = getAdminMonthActuals(monthKey);
+        const adminActuals = sumAdminActualsFromSheet(monthKey);
         if (adminActuals.total === 0 && ((Number(cfg.lockedActualNew) || 0) > 0 || (Number(cfg.lockedActualRenew) || 0) > 0)) {
           state.adminDailyActuals[`${monthKey}-01`] = {
             new: Number(cfg.lockedActualNew) || 0,
@@ -2223,19 +2288,19 @@
         cfg.locked = false;
       }
 
-      saveState();
+      await writeActionToSheet('saveMonthConfig', { monthKey: monthKey, config: cfg });
       renderAnnualTab();
     }
 
-    function updateMonthlyField(monthKey, field, value) {
+    async function updateMonthlyField(monthKey, field, value) {
       const cfg = ensureMonthConfig(monthKey);
       pushUndoSnapshot();
       cfg[field] = parseFloat(value) || 0;
-      saveState();
+      await writeActionToSheet('saveMonthConfig', { monthKey: monthKey, config: cfg });
       renderAnnualTab();
     }
 
-    function distributeRemainingAnnualEvenly() {
+    async function distributeRemainingAnnualEvenly() {
       const activeY = getActiveYear();
       const yCfg = ensureYearTargets(activeY);
       const monthKeys = Array.from({ length: 12 }, (_, idx) => `${activeY}-${String(idx + 1).padStart(2, '0')}`);
@@ -2268,7 +2333,7 @@
         cfg.renewTarget = Math.round((perMonthTarget - cfg.newTarget) * 100) / 100;
       });
 
-      saveState();
+      await writeActionToSheet('saveState', { state: state });
       renderAnnualTab();
     }
 
@@ -2296,7 +2361,7 @@
       modal.classList.remove('flex');
     }
 
-    function executeYearRollover() {
+    async function executeYearRollover() {
       const fromY = getActiveYear();
       const toY = Number(document.getElementById('rolloverTargetYearInput').value);
       const newAnnualBranch = parseFloat(document.getElementById('rolloverNewAnnualBranchInput').value) || 0;
@@ -2307,21 +2372,19 @@
         return;
       }
 
-      // 1. Export backup Excel + JSON automatically before rolling over
       try {
         exportToExcelWorkbook();
       } catch (e) { console.warn(e); }
 
       pushUndoSnapshot();
 
-      // 2. Lock all 12 months of fromY and carry over actuals to lastYearActual of toY
       let sumFromActual = 0;
       const fromActualsByMonth = [];
       for (let m = 1; m <= 12; m++) {
         const mStr = String(m).padStart(2, '0');
         const oldKey = `${fromY}-${mStr}`;
         const oldCfg = ensureMonthConfig(oldKey);
-        const eff = getEffectiveMonthActuals(oldKey);
+        const eff = getEffectiveMonthActualsFromSheet(oldKey);
         if (!oldCfg.locked) {
           oldCfg.lockedActualNew = eff.new;
           oldCfg.lockedActualRenew = eff.renew;
@@ -2332,7 +2395,6 @@
         sumFromActual += monthActualTotal;
       }
 
-      // 3. Create 12 months for toY (preserving old data if already existed, or initializing cleanly)
       for (let m = 1; m <= 12; m++) {
         const mStr = String(m).padStart(2, '0');
         const newKey = `${toY}-${mStr}`;
@@ -2359,7 +2421,6 @@
         }
       }
 
-      // 4. Set yearlyTargets for toY and switch activeYear to toY
       if (!state.yearlyTargets) state.yearlyTargets = {};
       state.yearlyTargets[toY] = {
         annualTarget: newAnnualBranch,
@@ -2369,15 +2430,14 @@
       state.annualTarget = newAnnualBranch;
       state.annualCompanyTarget = newAnnualCompany;
 
-      // Move selectedDate to first working day of Jan toY
       let firstDate = `${toY}-01-02`;
       if (!isWorkingDay(firstDate)) firstDate = getNextWorkingDayIso(`${toY}-01-01`);
       state.selectedDate = firstDate;
 
-      saveState();
+      await writeActionToSheet('saveState', { state: state });
       closeRolloverModal();
       renderAll();
-      alert(`ขึ้นปีใหม่ ${toY} เรียบร้อยแล้ว! ระบบยกยอดผลงานจริงปี ${fromY} ไปเป็นฐานปีก่อนให้ครบทั้ง 12 เดือน และเก็บข้อมูลปี ${fromY} ไว้ให้ดูย้อนหลังได้ตลอดครับ`);
+      alert(`ขึ้นปีใหม่ ${toY} เรียบร้อยแล้วครับ!`);
     }
 
     function renderAnnualTab() {
@@ -2415,7 +2475,7 @@
       tbody.innerHTML = monthKeys.map((k, idx) => {
         const cfg = ensureMonthConfig(k);
         const workdays = getMonthWorkdays(activeY, idx).length;
-        const effActual = getEffectiveMonthActuals(k);
+        const effActual = getEffectiveMonthActualsFromSheet(k);
 
         const companyTgt = Number(cfg.companyTarget) || 0;
         const lastYearAct = Number(cfg.lastYearActual) || 0;
@@ -2574,7 +2634,7 @@
     }
 
     /* ============================================================================
-       TAB 4: ANALYTICS & COMPARISON CHARTS (แท็บกราฟเปรียบเทียบผลงาน)
+       TAB 4: ANALYTICS & COMPARISON CHARTS
        ============================================================================ */
     function renderChartsTab() {
       const activeY = getActiveYear();
@@ -2601,7 +2661,7 @@
 
       monthKeys.forEach(k => {
         const cfg = ensureMonthConfig(k);
-        const eff = getEffectiveMonthActuals(k);
+        const eff = getEffectiveMonthActualsFromSheet(k);
 
         const comp = Number(cfg.companyTarget) || 0;
         const br = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
@@ -2826,9 +2886,9 @@
     }
 
     /* ============================================================================
-       TAB 5: HOLIDAY MANAGEMENT
+       TAB 5: HOLIDAY MANAGEMENT (บันทึกลงชีตก่อนแล้วคำนวณใหม่)
        ============================================================================ */
-    function handleAddHoliday(e) {
+    async function handleAddHoliday(e) {
       e.preventDefault();
       const date = document.getElementById('holidayDateInput').value;
       const name = document.getElementById('holidayNameInput').value.trim();
@@ -2843,15 +2903,16 @@
       state.holidays.push({ date, name });
       state.holidays.sort((a, b) => a.date.localeCompare(b.date));
       document.getElementById('holidayNameInput').value = '';
-      saveState();
+
+      await writeActionToSheet('saveHolidays', { holidays: state.holidays });
       renderHolidaysTab();
       renderDailyTab();
     }
 
-    function removeHoliday(dateStr) {
+    async function removeHoliday(dateStr) {
       pushUndoSnapshot();
       state.holidays = state.holidays.filter(h => h.date !== dateStr);
-      saveState();
+      await writeActionToSheet('saveHolidays', { holidays: state.holidays });
       renderHolidaysTab();
       renderDailyTab();
     }
@@ -2905,12 +2966,12 @@
       `).join('');
     }
 
-    function updateStaffName(staffId, newName) {
+    async function updateStaffName(staffId, newName) {
       const person = state.staff.find(s => s.id === staffId);
       if (person && newName.trim()) {
         pushUndoSnapshot();
         person.name = newName.trim();
-        saveState();
+        await writeActionToSheet('saveState', { state: state });
         renderDailyTab();
       }
     }
@@ -2921,7 +2982,7 @@
       const reader = new FileReader();
       reader.onload = function (e) {
         const img = new Image();
-        img.onload = function () {
+        img.onload = async function () {
           const canvas = document.createElement('canvas');
           canvas.width = 96;
           canvas.height = 96;
@@ -2933,7 +2994,7 @@
           if (person) {
             pushUndoSnapshot();
             person.avatar = resizedDataUrl;
-            saveState();
+            await writeActionToSheet('saveState', { state: state });
             renderStaffTab();
             renderDailyTab();
           }
@@ -2943,7 +3004,7 @@
       reader.readAsDataURL(file);
     }
 
-    function addNewStaffMember() {
+    async function addNewStaffMember() {
       const name = prompt('กรอกชื่อผู้รับผิดชอบใหม่ (เช่น 7. บอล):');
       if (!name || !name.trim()) return;
       const id = 's_' + Date.now();
@@ -2954,12 +3015,12 @@
         name: name.trim(),
         avatar: createDefaultAvatar(shortLabel || 'พนง', '#0f766e')
       });
-      saveState();
+      await writeActionToSheet('saveState', { state: state });
       renderStaffTab();
       renderDailyTab();
     }
 
-    function deleteStaffMember(staffId) {
+    async function deleteStaffMember(staffId) {
       if (state.staff.length <= 1) {
         alert('ต้องมีผู้รับผิดชอบอย่างน้อย 1 คนในระบบ');
         return;
@@ -2967,7 +3028,7 @@
       if (!confirm('ยืนยันการลบรายชื่อนี้?')) return;
       pushUndoSnapshot();
       state.staff = state.staff.filter(s => s.id !== staffId);
-      saveState();
+      await writeActionToSheet('saveState', { state: state });
       renderStaffTab();
       renderDailyTab();
     }
@@ -3001,16 +3062,16 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = async function (e) {
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && imported.staff && imported.monthlyConfigs) {
             pushUndoSnapshot();
             state = imported;
-            saveState();
+            await writeActionToSheet('saveState', { state: state });
             renderAll();
             closeDataModal();
-            alert('นำเข้าข้อมูลเรียบร้อยแล้วครับ!');
+            alert('นำเข้าข้อมูลและบันทึกลงชีตเรียบร้อยแล้วครับ!');
           } else {
             alert('รูปแบบไฟล์ไม่ถูกต้อง');
           }
@@ -3021,17 +3082,17 @@
       reader.readAsText(file);
     }
 
-    function resetToDefaultSeedData() {
+    async function resetToDefaultSeedData() {
       if (!confirm('ยืนยันการรีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น?')) return;
       pushUndoSnapshot();
       state = JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
-      saveState();
+      await writeActionToSheet('saveState', { state: state });
       renderAll();
       closeDataModal();
     }
 
     /* ============================================================================
-       EXCEL (.XLSX) MULTI-SHEET EXPORT (ส่งออกไฟล์ Excel หลายชีตพร้อมใช้งาน)
+       EXCEL (.XLSX) MULTI-SHEET EXPORT
        ============================================================================ */
     function exportToExcelWorkbook() {
       if (typeof XLSX === 'undefined') {
@@ -3048,19 +3109,7 @@
       const year = dt.getFullYear();
       const monthIdx = dt.getMonth();
 
-      // --- SHEET 1: สรุปรายวัน (Daily Report + Control Table) ---
-      const entries = state.dailyEntries[dateIso] || [];
-      const staffMonthTotals = {};
-      state.staff.forEach(s => { staffMonthTotals[s.id] = 0; });
-      Object.entries(state.dailyEntries || {}).forEach(([dKey, list]) => {
-        if (dKey.startsWith(monthKey) && Array.isArray(list)) {
-          list.forEach(item => {
-            if (staffMonthTotals[item.staffId] !== undefined) {
-              staffMonthTotals[item.staffId] += Number(item.amount) || 0;
-            }
-          });
-        }
-      });
+      const staffMonthTotals = sumStaffMonthTotalsFromSheet(monthKey);
 
       const sheet1Rows = [
         [`ตารางบันทึกผลรายวัน สาขานครสวรรค์ (NSW) - วันที่ ${formatDateDMY(dateIso)}`],
@@ -3070,18 +3119,16 @@
 
       let gNew = 0, gRenew = 0, gMonth = 0;
       state.staff.forEach(p => {
-        const pList = entries.filter(e => e.staffId === p.id);
-        const sN = pList.filter(e => e.type === 'new').reduce((a, c) => a + Number(c.amount), 0);
-        const sR = pList.filter(e => e.type === 'renew').reduce((a, c) => a + Number(c.amount), 0);
+        const dSum = sumStaffDailyFromSheet(dateIso, p.id);
         const sM = staffMonthTotals[p.id] || 0;
-        gNew += sN; gRenew += sR; gMonth += sM;
-        sheet1Rows.push([p.name, sN, sR, sN + sR, sM]);
+        gNew += dSum.new; gRenew += dSum.renew; gMonth += sM;
+        sheet1Rows.push([p.name, dSum.new, dSum.renew, dSum.total, sM]);
       });
       sheet1Rows.push(['รวมยอดประจำวัน', gNew, gRenew, gNew + gRenew, gMonth]);
       sheet1Rows.push([]);
 
       const lagDateIso = getPrevWorkingDayIso(dateIso);
-      const lagCum = getMonthKey(lagDateIso) === monthKey ? getAdminMonthActuals(monthKey, lagDateIso) : { new: 0, renew: 0, total: 0 };
+      const lagCum = getMonthKey(lagDateIso) === monthKey ? sumAdminActualsFromSheet(monthKey, lagDateIso) : { new: 0, renew: 0, total: 0 };
       const mCfg = ensureMonthConfig(monthKey);
       const monthTarget = (Number(mCfg.newTarget) || 0) + (Number(mCfg.renewTarget) || 0);
       const remTarget = Math.max(0, monthTarget - lagCum.total);
@@ -3099,7 +3146,6 @@
       ws1['!cols'] = [{ wch: 42 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, ws1, '1_สรุปรายวัน');
 
-      // --- SHEET 2: เป้ารายสัปดาห์ (Weekly Targets) ---
       const wMonthKey = document.getElementById('weeklyMonthSelect')?.value || monthKey;
       const [wyStr, wmStr] = wMonthKey.split('-');
       const wYear = Number(wyStr);
@@ -3121,7 +3167,7 @@
         const tN = wCfg.newTarget * ratio;
         let aR = 0, aN = 0;
         w.allDates.forEach(d => {
-          if (state.adminDailyActuals[d]) {
+          if (state.adminDailyActuals && state.adminDailyActuals[d]) {
             aR += Number(state.adminDailyActuals[d].renew) || 0;
             aN += Number(state.adminDailyActuals[d].new) || 0;
           }
@@ -3146,7 +3192,6 @@
       ws2['!cols'] = [{ wch: 14 }, { wch: 24 }, { wch: 10 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
       XLSX.utils.book_append_sheet(wb, ws2, '2_เป้ารายสัปดาห์');
 
-      // --- SHEET 3: เป้ารายปี & รายเดือน (Annual & Monthly) ---
       const sheet3Rows = [
         [`ตารางบริหารเป้ารายปี & รายเดือน ปี ${activeY} (เทียบปี ${prevY})`],
         [],
@@ -3157,7 +3202,7 @@
         const k = `${activeY}-${String(idx + 1).padStart(2, '0')}`;
         const cfg = ensureMonthConfig(k);
         const wd = getMonthWorkdays(activeY, idx).length;
-        const eff = getEffectiveMonthActuals(k);
+        const eff = getEffectiveMonthActualsFromSheet(k);
         const comp = Number(cfg.companyTarget) || 0;
         const ly = Number(cfg.lastYearActual) || 0;
         const br = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
@@ -3183,7 +3228,6 @@
       ws3['!cols'] = [{ wch: 13 }, { wch: 14 }, { wch: 9 }, { wch: 16 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 11 }];
       XLSX.utils.book_append_sheet(wb, ws3, `3_เป้ารายปี_${activeY}`);
 
-      // --- SHEET 4: ประวัติแอดมิน & ประวัติทีมงาน ---
       const staffMap = {};
       state.staff.forEach(s => { staffMap[s.id] = s.name; });
       const sheet4Rows = [
@@ -3235,7 +3279,7 @@
 
       setInterval(() => {
         const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA') {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet) {
           fetchFromGoogleAppsScript(false);
         }
       }, 20000);
