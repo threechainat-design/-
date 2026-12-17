@@ -1070,6 +1070,7 @@
     let selectedBanterModalColor = 'amber';
     let chartInstances = { monthly: null, cumulative: null, stack: null };
     let isWritingSheet = false;
+    let lastLocalEditTimestamp = 0;
 
     function getActiveYear() {
       if (state.activeYear) return Number(state.activeYear);
@@ -1134,9 +1135,9 @@
     }
 
     /* ============================================================================
-       SHEET-FIRST WRITE & READ-SUM LAYER
-       1. ส่งรายการ/ตัวเลขไปลงชีตก่อน (writeActionToSheet)
-       2. รับข้อมูลจากชีตแล้วนำมาคำนวณผลรวม (sum...FromSheetData)
+       SHEET-FIRST WRITE & READ-SUM LAYER (FIXED SYNC)
+       1. ส่ง full state แนบไปทุกครั้งใน writeActionToSheet เพื่อป้องกันข้อมูลหาย/เด้งกลับ
+       2. กันการดึง GET มาทับค่าที่เพิ่งแก้ไขในเครื่องภายใน 5 วินาที
        ============================================================================ */
     function setSyncStatus(text, colorClass = 'text-emerald-300') {
       const el = document.getElementById('cloudSyncStatus');
@@ -1149,7 +1150,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // ผสานรายการหยอดเบี้ยรายวันตาม entry.id เพื่อไม่ให้รายการของคนอื่นหาย
     function mergeDailyEntries(localEntries = {}, remoteEntries = {}) {
       const merged = {};
       const allDates = new Set([
@@ -1162,7 +1162,6 @@
         const remList = Array.isArray(remoteEntries[dateKey]) ? remoteEntries[dateKey] : [];
         const byId = new Map();
 
-        // ยึดข้อมูลจากชีต (remote) เป็นฐาน แล้วรวมรายการใหม่จากเครื่องที่ยังไม่ซิงค์
         remList.forEach(item => {
           if (item && item.id) byId.set(item.id, item);
         });
@@ -1178,7 +1177,6 @@
       return merged;
     }
 
-    // ผสานข้อความคำแซวรายวัน/รายคน
     function mergeDailyBanters(localBanters = {}, remoteBanters = {}) {
       const merged = {};
       const allDates = new Set([
@@ -1187,8 +1185,8 @@
       ]);
 
       allDates.forEach(dateKey => {
-        const locDay = localBanters[dateKey] || {};
-        const remDay = remoteBanters[dateKey] || {};
+        const locDay = localBanters[dateKey] && typeof localBanters[dateKey] === 'object' ? localBanters[dateKey] : {};
+        const remDay = remoteBanters[dateKey] && typeof remoteBanters[dateKey] === 'object' ? remoteBanters[dateKey] : {};
         merged[dateKey] = { ...locDay, ...remDay };
         if (Object.keys(merged[dateKey]).length === 0) {
           delete merged[dateKey];
@@ -1198,7 +1196,7 @@
       return merged;
     }
 
-    function applyRemoteStateFromSheet(remoteState) {
+    function applyRemoteStateFromSheet(remoteState, exactOverwrite = false) {
       if (!remoteState || typeof remoteState !== 'object') return false;
       const keepSelectedDate = state.selectedDate;
       const keepActiveYear = state.activeYear;
@@ -1206,16 +1204,21 @@
       state = {
         ...DEFAULT_SEED_STATE,
         ...remoteState,
-        dailyEntries: mergeDailyEntries(state.dailyEntries, remoteState.dailyEntries),
-        dailyBanters: mergeDailyBanters(state.dailyBanters, remoteState.dailyBanters),
-        adminDailyActuals: { ...(state.adminDailyActuals || {}), ...(remoteState.adminDailyActuals || {}) },
+        dailyEntries: exactOverwrite
+          ? (remoteState.dailyEntries || {})
+          : mergeDailyEntries(state.dailyEntries, remoteState.dailyEntries),
+        dailyBanters: exactOverwrite
+          ? (remoteState.dailyBanters || {})
+          : mergeDailyBanters(state.dailyBanters, remoteState.dailyBanters),
+        adminDailyActuals: exactOverwrite
+          ? (remoteState.adminDailyActuals || {})
+          : { ...(state.adminDailyActuals || {}), ...(remoteState.adminDailyActuals || {}) },
         activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
         selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
-        yearlyTargets: remoteState.yearlyTargets || state.yearlyTargets || {
-          2026: {
-            annualTarget: Number(remoteState.annualTarget) || 205000000,
-            annualCompanyTarget: Number(remoteState.annualCompanyTarget) || 206460405
-          }
+        yearlyTargets: {
+          ...(DEFAULT_SEED_STATE.yearlyTargets || {}),
+          ...(state.yearlyTargets || {}),
+          ...(remoteState.yearlyTargets || {})
         },
         monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(remoteState.monthlyConfigs || {}) }
       };
@@ -1229,7 +1232,6 @@
       try {
         return JSON.parse(trimmed);
       } catch (_) {
-        // รองรับกรณี Apps Script ห่อ JSON ใน HTML หรือข้อความอื่น
         const match = trimmed.match(/\{[\s\S]*\}/);
         if (match) {
           return JSON.parse(match[0]);
@@ -1238,9 +1240,11 @@
       }
     }
 
-    // ดึงข้อมูลล่าสุดจากชีต
+    // ดึงข้อมูลล่าสุดจากชีต (ไม่ทับค่าที่เพิ่งแก้ในเครื่องภายใน 5 วินาที)
     async function fetchFromGoogleAppsScript(showAlert = false) {
       if (!GAS_WEB_APP_URL || isWritingSheet) return;
+      if (!showAlert && (Date.now() - lastLocalEditTimestamp < 5000)) return;
+
       if (showAlert) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, {
@@ -1251,9 +1255,13 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rawText = await res.text();
         const data = parseGasPayload(rawText);
+
+        // หากเพิ่งมีการแก้ไขระหว่างรอ fetch ให้ยกเลิกการทับข้อมูล
+        if (!showAlert && (Date.now() - lastLocalEditTimestamp < 5000)) return;
+
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
-        if (remoteState && applyRemoteStateFromSheet(remoteState)) {
+        if (remoteState && applyRemoteStateFromSheet(remoteState, false)) {
           renderAll();
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ซิงค์จากชีตแล้ว (${nowTime})`, 'text-emerald-300');
@@ -1269,29 +1277,42 @@
       }
     }
 
-    // ส่งตัวเลข/รายการไปลงชีตก่อน แล้วอัปเดต state จากผลลัพธ์ของชีต
+    // ส่ง full state แนบไปพร้อม action ทุกครั้ง เพื่อไม่ให้ข้อมูลในชีตเพี้ยนหรือเด้งกลับ
     async function writeActionToSheet(action, payload = {}) {
+      lastLocalEditTimestamp = Date.now();
       cacheLocalState();
       if (!GAS_WEB_APP_URL) return { ok: true, state: state };
 
       isWritingSheet = true;
       setSyncStatus('⏳ กำลังลงตัวเลขในชีต...', 'text-amber-300');
       try {
+        const snapshot = {
+          ...state,
+          updatedAt: new Date().toISOString()
+        };
+
+        const bodyObj = {
+          action: action,
+          ...payload,
+          state: snapshot
+        };
+
         const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: action, ...payload })
+          body: JSON.stringify(bodyObj)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rawText = await res.text();
         const data = parseGasPayload(rawText);
-        if (!data || data.status === 'error') {
-          throw new Error((data && data.message) || 'Sheet write error');
+        if (!data || data.status === 'error' || data.ok === false) {
+          throw new Error((data && (data.message || data.error)) || 'Sheet write error');
         }
-        if (data && data.state) {
-          applyRemoteStateFromSheet(data.state);
+        if (data && data.state && typeof data.state === 'object' && data.state.staff) {
+          applyRemoteStateFromSheet(data.state, true);
         }
+        lastLocalEditTimestamp = Date.now();
         const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
         setSyncStatus(`🟢 ลงชีตแล้ว (${nowTime})`, 'text-emerald-300');
         return { ok: true, state: state };
@@ -1312,7 +1333,6 @@
       return Array.isArray(list) ? list : [];
     }
 
-    // รวมยอดรายบุคคลประจำวันจากรายการในชีต
     function sumStaffDailyFromSheet(dateIso, staffId) {
       const entries = getSheetDailyEntries(dateIso).filter(e => e && e.staffId === staffId);
       const newSum = entries.filter(e => e.type === 'new').reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
@@ -1320,7 +1340,6 @@
       return { new: newSum, renew: renewSum, total: newSum + renewSum, count: entries.length };
     }
 
-    // รวมยอดสะสมทั้งเดือนของแต่ละคนจากรายการในชีต
     function sumStaffMonthTotalsFromSheet(monthKey) {
       const totals = {};
       (state.staff || []).forEach(s => { totals[s.id] = 0; });
@@ -1336,7 +1355,6 @@
       return totals;
     }
 
-    // รวมยอดจริงแอดมินรายเดือนจากชีต (รองรับจำกัดถึงวันที่กำหนด)
     function sumAdminActualsFromSheet(monthKey, upToIsoDate = null) {
       let newSum = 0;
       let renewSum = 0;
@@ -1680,7 +1698,6 @@
         timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
       };
 
-      // 1. เตรียมโครงสร้างใน state แล้วส่งลงชีตก่อน
       if (!state.dailyEntries[dateKey]) state.dailyEntries[dateKey] = [];
       state.dailyEntries[dateKey].push(newEntry);
 
@@ -1691,7 +1708,6 @@
       btn.disabled = false;
       btn.innerHTML = origHtml;
 
-      // 2. รวมยอดจากข้อมูลในชีตแล้วเรนเดอร์
       renderDailyTab();
     }
 
@@ -1812,7 +1828,6 @@
       pushUndoSnapshot();
       state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
 
-      // ลงชีตก่อน แล้วค่อยรวมยอดใหม่
       await writeActionToSheet('saveAdminActual', {
         date: state.selectedDate,
         new: netNew,
@@ -1914,7 +1929,6 @@
       renderDailyTab();
     }
 
-    // เรนเดอร์ตารางรายวันโดยคำนวณยอดรวมจากข้อมูลในชีตเป็นหลัก
     function renderDailyTab() {
       const dateIso = state.selectedDate;
       document.getElementById('dailyDateInput').value = dateIso;
@@ -1944,8 +1958,6 @@
       populateAdminInputsForDate(dateIso);
 
       const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
-
-      // รวมยอดสะสมทั้งเดือนรายบุคคลจากข้อมูลชีตก่อน
       const staffMonthTotals = sumStaffMonthTotalsFromSheet(monthKey);
 
       let grandNew = 0;
@@ -1954,7 +1966,6 @@
 
       const tbody = document.getElementById('dailyReportStaffBody');
       tbody.innerHTML = state.staff.map(person => {
-        // รวมยอดรายวันของแต่ละคนจากรายการในชีต
         const daySumObj = sumStaffDailyFromSheet(dateIso, person.id);
         const sumNew = daySumObj.new;
         const sumRenew = daySumObj.renew;
@@ -2019,7 +2030,6 @@
         </tr>
       `;
 
-      // รวมยอดสะสมแอดมินย้อนหลัง 1 วันทำงานจากข้อมูลในชีต
       const lagDateIso = getPrevWorkingDayIso(dateIso);
       const lagMonthKey = getMonthKey(lagDateIso);
       const lagCum = lagMonthKey === monthKey
@@ -2078,7 +2088,7 @@
     }
 
     /* ============================================================================
-       HISTORY EDIT MODAL (บันทึกลงชีตก่อนแล้วคำนวณผลรวมใหม่)
+       HISTORY EDIT MODAL
        ============================================================================ */
     function openHistoryModal(staffId) {
       currentHistoryModalStaffId = staffId;
@@ -2970,7 +2980,7 @@
     }
 
     /* ============================================================================
-       TAB 5: HOLIDAY MANAGEMENT (บันทึกลงชีตก่อนแล้วคำนวณใหม่)
+       TAB 5: HOLIDAY MANAGEMENT
        ============================================================================ */
     async function handleAddHoliday(e) {
       e.preventDefault();
