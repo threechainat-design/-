@@ -1223,6 +1223,21 @@
       return true;
     }
 
+    function parseGasPayload(rawText) {
+      if (!rawText) return null;
+      const trimmed = String(rawText).trim();
+      try {
+        return JSON.parse(trimmed);
+      } catch (_) {
+        // รองรับกรณี Apps Script ห่อ JSON ใน HTML หรือข้อความอื่น
+        const match = trimmed.match(/\{[\s\S]*\}/);
+        if (match) {
+          return JSON.parse(match[0]);
+        }
+        throw new Error('Response is not valid JSON');
+      }
+    }
+
     // ดึงข้อมูลล่าสุดจากชีต
     async function fetchFromGoogleAppsScript(showAlert = false) {
       if (!GAS_WEB_APP_URL || isWritingSheet) return;
@@ -1233,7 +1248,9 @@
           redirect: 'follow',
           cache: 'no-store'
         });
-        const data = await res.json();
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rawText = await res.text();
+        const data = parseGasPayload(rawText);
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
         if (remoteState && applyRemoteStateFromSheet(remoteState)) {
@@ -1267,9 +1284,10 @@
           body: JSON.stringify({ action: action, ...payload })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (data && data.status === 'error') {
-          throw new Error(data.message || 'Sheet write error');
+        const rawText = await res.text();
+        const data = parseGasPayload(rawText);
+        if (!data || data.status === 'error') {
+          throw new Error((data && data.message) || 'Sheet write error');
         }
         if (data && data.state) {
           applyRemoteStateFromSheet(data.state);
