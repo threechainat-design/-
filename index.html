@@ -142,16 +142,6 @@
           <span>🔄 โหลดข้อมูลจากชีต</span>
         </button>
 
-        <button id="btnUndo" onclick="undoLastAction()" disabled
-          title="ย้อนกลับการแก้ไขล่าสุด (Undo)"
-          class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs md:text-sm px-3 py-1.5 rounded-lg border border-white/25 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
-          </svg>
-          <span>ย้อนกลับ</span>
-          <span id="undoBadge" class="hidden bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
-        </button>
-
         <button onclick="exportToExcelWorkbook()" title="ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์ Excel (.xlsx)"
           class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded-lg shadow transition cursor-pointer">
           <span>📥 โหลด Excel (.xlsx)</span>
@@ -806,7 +796,7 @@
       </div>
       <div class="p-4 max-h-96 overflow-y-auto space-y-2.5" id="historyModalList"></div>
       <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center">
-        <span class="text-xs text-slate-500">แก้ไขลงชีตแล้วรวมยอดใหม่ทันที (รองรับปุ่มย้อนกลับ)</span>
+        <span class="text-xs text-slate-500">แก้ไขลงชีตแล้วรวมยอดใหม่ทันที</span>
         <button onclick="closeHistoryModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
           ปิดหน้าต่าง
         </button>
@@ -1062,7 +1052,6 @@
     };
 
     let state = loadState();
-    let undoStack = [];
     let activeTab = 'daily';
     let adminInputMode = 'mtd';
     let currentHistoryModalStaffId = null;
@@ -1458,42 +1447,6 @@
       }
       return adminSum;
     }
-
-    /* ============================================================================
-       UNDO STACK MANAGEMENT
-       ============================================================================ */
-    function pushUndoSnapshot() {
-      undoStack.push(JSON.stringify(state));
-      if (undoStack.length > 40) undoStack.shift();
-      updateUndoButtonUI();
-    }
-
-    async function undoLastAction() {
-      if (undoStack.length === 0) return;
-      const previousJson = undoStack.pop();
-      state = JSON.parse(previousJson);
-      updateUndoButtonUI();
-      await writeActionToSheet('saveState', { state: state });
-      renderAll();
-      if (currentHistoryModalStaffId) {
-        renderHistoryModalList();
-      }
-    }
-
-    function updateUndoButtonUI() {
-      const btn = document.getElementById('btnUndo');
-      const badge = document.getElementById('undoBadge');
-      if (!btn || !badge) return;
-      if (undoStack.length > 0) {
-        btn.disabled = false;
-        badge.textContent = undoStack.length;
-        badge.classList.remove('hidden');
-      } else {
-        btn.disabled = true;
-        badge.classList.add('hidden');
-      }
-    }
-
     /* ============================================================================
        PERSISTENCE & WORKDAY HELPER FUNCTIONS
        ============================================================================ */
@@ -1765,8 +1718,6 @@
       const origHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<span>⏳ กำลังบันทึกลงชีต...</span>';
-
-      pushUndoSnapshot();
       const dateKey = state.selectedDate;
       const newEntry = {
         id: 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -1904,8 +1855,6 @@
         netNew = Math.round((inputNew - prevCum.new) * 100) / 100;
         netRenew = Math.round((inputRenew - prevCum.renew) * 100) / 100;
       }
-
-      pushUndoSnapshot();
       state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
 
       renderDailyTab();
@@ -1971,8 +1920,6 @@
       if (!state.dailyBanters) state.dailyBanters = {};
       const dateKey = state.selectedDate;
       if (!state.dailyBanters[dateKey]) state.dailyBanters[dateKey] = {};
-
-      pushUndoSnapshot();
       const trimmed = document.getElementById('banterModalTextInput').value.trim();
       const banterPayload = trimmed ? { text: trimmed, color: selectedBanterModalColor } : null;
 
@@ -1997,7 +1944,6 @@
       const dateKey = state.selectedDate;
       const targetStaffId = currentBanterModalStaffId;
       if (state.dailyBanters && state.dailyBanters[dateKey] && state.dailyBanters[dateKey][targetStaffId]) {
-        pushUndoSnapshot();
         delete state.dailyBanters[dateKey][targetStaffId];
         closeBanterModal();
         renderDailyTab();
@@ -2230,7 +2176,6 @@
       const list = state.dailyEntries[state.selectedDate] || [];
       const target = list.find(e => e.id === entryId);
       if (target) {
-        pushUndoSnapshot();
         target.amount = parsed;
         renderDailyTab();
         enqueueSheetDelta('updateEntry', {
@@ -2243,7 +2188,6 @@
 
     async function deleteSingleEntry(entryId) {
       const list = state.dailyEntries[state.selectedDate] || [];
-      pushUndoSnapshot();
       state.dailyEntries[state.selectedDate] = list.filter(e => e.id !== entryId);
       renderHistoryModalList();
       renderDailyTab();
@@ -2284,7 +2228,6 @@
     async function saveMonthlyTargetFromWeekly() {
       const monthKey = document.getElementById('weeklyMonthSelect').value;
       const cfg = ensureMonthConfig(monthKey);
-      pushUndoSnapshot();
       cfg.newTarget = parseFloat(document.getElementById('weeklyMonthlyNewTarget').value) || 0;
       cfg.renewTarget = parseFloat(document.getElementById('weeklyMonthlyRenewTarget').value) || 0;
       await writeActionToSheet('saveMonthConfig', { monthKey: monthKey, config: cfg });
@@ -2425,7 +2368,6 @@
       const val = parseFloat(document.getElementById('annualCompanyTargetInput').value) || 0;
       const activeY = getActiveYear();
       const yCfg = ensureYearTargets(activeY);
-      pushUndoSnapshot();
       yCfg.annualCompanyTarget = val;
       state.annualCompanyTarget = val;
       await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg });
@@ -2436,7 +2378,6 @@
       const val = parseFloat(document.getElementById('annualTargetInput').value) || 0;
       const activeY = getActiveYear();
       const yCfg = ensureYearTargets(activeY);
-      pushUndoSnapshot();
       yCfg.annualTarget = val;
       state.annualTarget = val;
       await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg });
@@ -2445,8 +2386,6 @@
 
     async function toggleMonthLock(monthKey) {
       const cfg = ensureMonthConfig(monthKey);
-      pushUndoSnapshot();
-
       if (!cfg.locked) {
         const adminActuals = sumAdminActualsFromSheet(monthKey);
         if (adminActuals.total > 0 || (cfg.lockedActualNew === 0 && cfg.lockedActualRenew === 0)) {
@@ -2471,7 +2410,6 @@
 
     async function updateMonthlyField(monthKey, field, value) {
       const cfg = ensureMonthConfig(monthKey);
-      pushUndoSnapshot();
       cfg[field] = parseFloat(value) || 0;
       await writeActionToSheet('saveMonthConfig', { monthKey: monthKey, config: cfg });
       renderAnnualTab();
@@ -2497,8 +2435,6 @@
         alert('ทุกเดือนถูกล็อกปิดยอดหมดแล้ว กรุณาปลดล็อกเดือนที่ต้องการปรับเป้าก่อนครับ');
         return;
       }
-
-      pushUndoSnapshot();
       const remainingAnnual = Math.max(0, yCfg.annualTarget - lockedActualTotal);
       const perMonthTarget = remainingAnnual / openKeys.length;
 
@@ -2552,9 +2488,6 @@
       try {
         exportToExcelWorkbook();
       } catch (e) { console.warn(e); }
-
-      pushUndoSnapshot();
-
       let sumFromActual = 0;
       const fromActualsByMonth = [];
       for (let m = 1; m <= 12; m++) {
@@ -3075,8 +3008,6 @@
         alert('วันที่นี้ถูกบันทึกเป็นวันหยุดไว้แล้วครับ');
         return;
       }
-
-      pushUndoSnapshot();
       state.holidays.push({ date, name });
       state.holidays.sort((a, b) => a.date.localeCompare(b.date));
       document.getElementById('holidayNameInput').value = '';
@@ -3087,7 +3018,6 @@
     }
 
     async function removeHoliday(dateStr) {
-      pushUndoSnapshot();
       state.holidays = state.holidays.filter(h => h.date !== dateStr);
       await writeActionToSheet('saveHolidays', { holidays: state.holidays });
       renderHolidaysTab();
@@ -3146,7 +3076,6 @@
     async function updateStaffName(staffId, newName) {
       const person = state.staff.find(s => s.id === staffId);
       if (person && newName.trim()) {
-        pushUndoSnapshot();
         person.name = newName.trim();
         await writeActionToSheet('saveState', { state: state });
         renderDailyTab();
@@ -3169,7 +3098,6 @@
 
           const person = state.staff.find(s => s.id === staffId);
           if (person) {
-            pushUndoSnapshot();
             person.avatar = resizedDataUrl;
             await writeActionToSheet('saveState', { state: state });
             renderStaffTab();
@@ -3186,7 +3114,6 @@
       if (!name || !name.trim()) return;
       const id = 's_' + Date.now();
       const shortLabel = name.trim().replace(/^\d+\.\s*/, '').slice(0, 3);
-      pushUndoSnapshot();
       state.staff.push({
         id,
         name: name.trim(),
@@ -3203,7 +3130,6 @@
         return;
       }
       if (!confirm('ยืนยันการลบรายชื่อนี้?')) return;
-      pushUndoSnapshot();
       state.staff = state.staff.filter(s => s.id !== staffId);
       await writeActionToSheet('saveState', { state: state });
       renderStaffTab();
@@ -3243,7 +3169,6 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && imported.staff && imported.monthlyConfigs) {
-            pushUndoSnapshot();
             state = imported;
             await writeActionToSheet('saveState', { state: state });
             renderAll();
@@ -3261,7 +3186,6 @@
 
     async function resetToDefaultSeedData() {
       if (!confirm('ยืนยันการรีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น?')) return;
-      pushUndoSnapshot();
       state = JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
       await writeActionToSheet('saveState', { state: state });
       renderAll();
@@ -3447,7 +3371,6 @@
       renderChartsTab();
       renderHolidaysTab();
       renderStaffTab();
-      updateUndoButtonUI();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
