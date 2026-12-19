@@ -1156,7 +1156,7 @@
       const merged = {};
       const allDates = new Set([
         ...Object.keys(remoteEntries || {}),
-        ...(pendingDeltaCount > 0 ? Object.keys(localEntries || {}) : [])
+        ...Object.keys(localEntries || {})
       ]);
 
       allDates.forEach(dateKey => {
@@ -1167,13 +1167,11 @@
         remList.forEach(item => {
           if (item && item.id) byId.set(item.id, item);
         });
-        if (pendingDeltaCount > 0) {
-          locList.forEach(item => {
-            if (item && item.id && !byId.has(item.id)) {
-              byId.set(item.id, item);
-            }
-          });
-        }
+        locList.forEach(item => {
+          if (item && item.id && !byId.has(item.id)) {
+            byId.set(item.id, item);
+          }
+        });
 
         merged[dateKey] = Array.from(byId.values());
       });
@@ -1218,7 +1216,7 @@
         ...remoteState,
         staff: sheetStaff,
         holidays: sheetHolidays,
-        dailyEntries: (exactOverwrite || pendingDeltaCount === 0)
+        dailyEntries: exactOverwrite
           ? (remoteState.dailyEntries || {})
           : mergeDailyEntries(state.dailyEntries, remoteState.dailyEntries),
         dailyBanters: (exactOverwrite || pendingDeltaCount === 0)
@@ -1257,7 +1255,7 @@
     // ดึงข้อมูลล่าสุดจากชีต (ไม่ทับค่าที่เพิ่งแก้ในเครื่องภายใน 5 วินาที)
     async function fetchFromGoogleAppsScript(showAlert = false) {
       if (!GAS_WEB_APP_URL || isWritingSheet || pendingDeltaCount > 0) return;
-      if (!showAlert && (Date.now() - lastLocalEditTimestamp < 5000)) return;
+      if (!showAlert && (Date.now() - lastLocalEditTimestamp < 20000)) return;
 
       if (showAlert) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
       try {
@@ -3427,10 +3425,10 @@
 
       setInterval(() => {
         const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && pendingDeltaCount === 0) {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && pendingDeltaCount === 0 && (Date.now() - lastLocalEditTimestamp > 20000)) {
           fetchFromGoogleAppsScript(false);
         }
-      }, 8000);
+      }, 15000);
     });
   </script>
 </body>
