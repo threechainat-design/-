@@ -953,7 +953,7 @@
        EMBEDDED JAVASCRIPT: WRITE TO SHEET FIRST -> THEN SUM FROM SHEET DATA
        ========================================================================= -->
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwcBDySn2iO3lH6aQ8v5s9sVedtPGGRLAUL-8MuxxN4LFLaY_ijwYbGHzrcUXMiHcBiyw/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbybxvEU77KmZXInBEbc072E633NwRm95-c0pW5FZPbxKM7JaQHA_zIZHAWO72jaCpkH/exec';
     const STORAGE_KEY = 'nsw_premium_tracker_v3';
 
     const THAI_MONTHS = [
@@ -1209,10 +1209,15 @@
         ? remoteState.staff
         : ((Array.isArray(state.staff) && state.staff.length > 0) ? state.staff : DEFAULT_SEED_STATE.staff);
 
+      const sheetHolidays = (Array.isArray(remoteState.holidays) && remoteState.holidays.length > 0)
+        ? remoteState.holidays
+        : ((Array.isArray(state.holidays) && state.holidays.length > 0) ? state.holidays : DEFAULT_SEED_STATE.holidays);
+
       state = {
         ...DEFAULT_SEED_STATE,
         ...remoteState,
         staff: sheetStaff,
+        holidays: sheetHolidays,
         dailyEntries: (exactOverwrite || pendingDeltaCount === 0)
           ? (remoteState.dailyEntries || {})
           : mergeDailyEntries(state.dailyEntries, remoteState.dailyEntries),
