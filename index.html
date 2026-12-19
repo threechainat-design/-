@@ -1215,6 +1215,9 @@
         adminDailyActuals: exactOverwrite
           ? (remoteState.adminDailyActuals || {})
           : { ...(state.adminDailyActuals || {}), ...(remoteState.adminDailyActuals || {}) },
+                staff: (Array.isArray(remoteState.staff) && remoteState.staff.length > 0)
+          ? remoteState.staff
+          : ((Array.isArray(state.staff) && state.staff.length > 0) ? state.staff : DEFAULT_SEED_STATE.staff),
         activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
         selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
         yearlyTargets: {
