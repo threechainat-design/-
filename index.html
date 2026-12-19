@@ -1152,11 +1152,37 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function normalizeDateKey_(val) {
+      if (!val) return '';
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return trimmed.slice(0, 10);
+      }
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return String(val).trim();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function normalizeDailyEntriesMap_(entriesObj = {}) {
+      const out = {};
+      if (!entriesObj || typeof entriesObj !== 'object') return out;
+      Object.keys(entriesObj).forEach(rawDate => {
+        const key = normalizeDateKey_(rawDate);
+        if (!key) return;
+        const list = Array.isArray(entriesObj[rawDate]) ? entriesObj[rawDate] : [];
+        out[key] = list;
+      });
+      return out;
+    }
+
     function mergeDailyEntries(localEntries = {}, remoteEntries = {}) {
       const merged = {};
       const allDates = new Set([
         ...Object.keys(remoteEntries || {}),
-        ...Object.keys(localEntries || {})
+        ...(pendingDeltaCount > 0 ? Object.keys(localEntries || {}) : [])
       ]);
 
       allDates.forEach(dateKey => {
@@ -1167,11 +1193,13 @@
         remList.forEach(item => {
           if (item && item.id) byId.set(item.id, item);
         });
-        locList.forEach(item => {
-          if (item && item.id && !byId.has(item.id)) {
-            byId.set(item.id, item);
-          }
-        });
+        if (pendingDeltaCount > 0) {
+          locList.forEach(item => {
+            if (item && item.id && !byId.has(item.id)) {
+              byId.set(item.id, item);
+            }
+          });
+        }
 
         merged[dateKey] = Array.from(byId.values());
       });
@@ -1217,8 +1245,8 @@
         staff: sheetStaff,
         holidays: sheetHolidays,
         dailyEntries: exactOverwrite
-          ? (remoteState.dailyEntries || {})
-          : mergeDailyEntries(state.dailyEntries, remoteState.dailyEntries),
+          ? normalizeDailyEntriesMap_(remoteState.dailyEntries || {})
+          : mergeDailyEntries(normalizeDailyEntriesMap_(state.dailyEntries), normalizeDailyEntriesMap_(remoteState.dailyEntries)),
         dailyBanters: (exactOverwrite || pendingDeltaCount === 0)
           ? (remoteState.dailyBanters || {})
           : mergeDailyBanters(state.dailyBanters, remoteState.dailyBanters),
@@ -1255,11 +1283,11 @@
     // ดึงข้อมูลล่าสุดจากชีต (ไม่ทับค่าที่เพิ่งแก้ในเครื่องภายใน 5 วินาที)
     async function fetchFromGoogleAppsScript(showAlert = false) {
       if (!GAS_WEB_APP_URL || isWritingSheet || pendingDeltaCount > 0) return;
-      if (!showAlert && (Date.now() - lastLocalEditTimestamp < 20000)) return;
+      if (!showAlert && (Date.now() - lastLocalEditTimestamp < 5000)) return;
 
       if (showAlert) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
       try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=getState&t=${Date.now()}&_ts=${Date.now()}`, {
           method: 'GET',
           redirect: 'follow',
           cache: 'no-store'
@@ -1273,7 +1301,7 @@
 
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
-        if (remoteState && applyRemoteStateFromSheet(remoteState, false)) {
+        if (remoteState && applyRemoteStateFromSheet(remoteState, showAlert === true)) {
           renderAll();
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ซิงค์จากชีตแล้ว (${nowTime})`, 'text-emerald-300');
@@ -1309,6 +1337,9 @@
           const data = parseGasPayload(await res.text());
           if (!data || data.ok === false || data.status === 'error') {
             throw new Error((data && (data.error || data.message)) || 'Sheet write failed');
+          }
+          if (data && data.state && typeof data.state === 'object' && data.state.staff && pendingDeltaCount === 1) {
+            applyRemoteStateFromSheet(data.state, true);
           }
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ลงชีตแล้ว (${nowTime})`, 'text-emerald-300');
@@ -3425,10 +3456,10 @@
 
       setInterval(() => {
         const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && pendingDeltaCount === 0 && (Date.now() - lastLocalEditTimestamp > 20000)) {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && pendingDeltaCount === 0) {
           fetchFromGoogleAppsScript(false);
         }
-      }, 15000);
+      }, 8000);
     });
   </script>
 </body>
