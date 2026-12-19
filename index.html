@@ -1065,7 +1065,39 @@
     let isWritingSheet = false;
     let lastLocalEditTimestamp = 0;
     let syncQueue = Promise.resolve();
-    let pendingDeltaCount = 0;
+    let pendingCounts = { entries: 0, admin: 0, banters: 0 };
+    let deletedEntryIds = new Set();
+    const FAILED_QUEUE_KEY = 'nsw_failed_delta_queue_v1';
+    let failedDeltaQueue = loadFailedQueue();
+    let isRetryingQueue = false;
+    let deletingEntryIds = new Set();
+
+    function getTotalPendingCount() {
+      return pendingCounts.entries + pendingCounts.admin + pendingCounts.banters + failedDeltaQueue.length;
+    }
+
+    function getDeltaBucket(action) {
+      if (action === 'addEntry' || action === 'updateEntry' || action === 'deleteEntry') return 'entries';
+      if (action === 'saveAdminActual') return 'admin';
+      if (action === 'saveBanter') return 'banters';
+      return 'entries';
+    }
+
+    function loadFailedQueue() {
+      try {
+        const raw = localStorage.getItem(FAILED_QUEUE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveFailedQueue() {
+      try {
+        localStorage.setItem(FAILED_QUEUE_KEY, JSON.stringify(failedDeltaQueue));
+      } catch (_) {}
+    }
 
     function getActiveYear() {
       if (state.activeYear) return Number(state.activeYear);
@@ -1176,9 +1208,10 @@
 
     function mergeDailyEntries(localEntries = {}, remoteEntries = {}) {
       const merged = {};
+      const keepLocal = pendingCounts.entries > 0 || failedDeltaQueue.some(q => getDeltaBucket(q.action) === 'entries');
       const allDates = new Set([
         ...Object.keys(remoteEntries || {}),
-        ...(pendingDeltaCount > 0 ? Object.keys(localEntries || {}) : [])
+        ...(keepLocal ? Object.keys(localEntries || {}) : [])
       ]);
 
       allDates.forEach(dateKey => {
@@ -1187,11 +1220,11 @@
         const byId = new Map();
 
         remList.forEach(item => {
-          if (item && item.id) byId.set(item.id, item);
+          if (item && item.id && !deletedEntryIds.has(item.id)) byId.set(item.id, item);
         });
-        if (pendingDeltaCount > 0) {
+        if (keepLocal) {
           locList.forEach(item => {
-            if (item && item.id && !byId.has(item.id)) {
+            if (item && item.id && !deletedEntryIds.has(item.id) && !byId.has(item.id)) {
               byId.set(item.id, item);
             }
           });
@@ -1227,6 +1260,10 @@
       const keepSelectedDate = state.selectedDate;
       const keepActiveYear = state.activeYear;
 
+      const hasPendingEntries = pendingCounts.entries > 0 || failedDeltaQueue.some(q => getDeltaBucket(q.action) === 'entries');
+      const hasPendingAdmin = pendingCounts.admin > 0 || failedDeltaQueue.some(q => getDeltaBucket(q.action) === 'admin');
+      const hasPendingBanters = pendingCounts.banters > 0 || failedDeltaQueue.some(q => getDeltaBucket(q.action) === 'banters');
+
       const sheetStaff = (Array.isArray(remoteState.staff) && remoteState.staff.length > 0)
         ? remoteState.staff
         : ((Array.isArray(state.staff) && state.staff.length > 0) ? state.staff : DEFAULT_SEED_STATE.staff);
@@ -1240,15 +1277,15 @@
         ...remoteState,
         staff: sheetStaff,
         holidays: sheetHolidays,
-        dailyEntries: exactOverwrite
+        dailyEntries: (exactOverwrite && !hasPendingEntries)
           ? normalizeDailyEntriesMap_(remoteState.dailyEntries || {})
           : mergeDailyEntries(normalizeDailyEntriesMap_(state.dailyEntries), normalizeDailyEntriesMap_(remoteState.dailyEntries)),
-        dailyBanters: (exactOverwrite || pendingDeltaCount === 0)
+        dailyBanters: (exactOverwrite || !hasPendingBanters)
           ? (remoteState.dailyBanters || {})
           : mergeDailyBanters(state.dailyBanters, remoteState.dailyBanters),
-        adminDailyActuals: (exactOverwrite || pendingDeltaCount === 0)
+        adminDailyActuals: (exactOverwrite || !hasPendingAdmin)
           ? (remoteState.adminDailyActuals || {})
-          : { ...(state.adminDailyActuals || {}), ...(remoteState.adminDailyActuals || {}) },
+          : { ...(remoteState.adminDailyActuals || {}), ...(state.adminDailyActuals || {}) },
         activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
         selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
         yearlyTargets: {
@@ -1276,9 +1313,15 @@
       }
     }
 
-    // ดึงข้อมูลล่าสุดจากชีต (ไม่ทับค่าที่เพิ่งแก้ในเครื่องภายใน 5 วินาที)
+    // ดึงข้อมูลล่าสุดจากชีต (ไม่ทับค่าที่เพิ่งแก้ในเครื่องภายใน 5 วินาที หรือเมื่อมีคิวค้าง)
     async function fetchFromGoogleAppsScript(showAlert = false) {
-      if (!GAS_WEB_APP_URL || isWritingSheet || pendingDeltaCount > 0) return;
+      if (!GAS_WEB_APP_URL || isWritingSheet || getTotalPendingCount() > 0) {
+        if (showAlert && getTotalPendingCount() > 0) {
+          alert(`มีรายการค้างรอลงชีต ${getTotalPendingCount()} รายการ ระบบกำลังพยายามส่งให้ก่อนดึงข้อมูลครับ`);
+          retryFailedQueue();
+        }
+        return;
+      }
       if (!showAlert && (Date.now() - lastLocalEditTimestamp < 5000)) return;
 
       if (showAlert) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
@@ -1292,11 +1335,9 @@
         const rawText = await res.text();
         const data = parseGasPayload(rawText);
 
-        // หากเพิ่งมีการแก้ไขระหว่างรอ fetch ให้ยกเลิกการทับข้อมูล
-        if (!showAlert && (pendingDeltaCount > 0 || (Date.now() - lastLocalEditTimestamp < 5000))) return;
+        if (!showAlert && (getTotalPendingCount() > 0 || (Date.now() - lastLocalEditTimestamp < 5000))) return;
 
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
-
         const remoteUpdatedAt = (data && data.updatedAt) || (remoteState && remoteState.updatedAt) || '';
         const localUpdatedAt = state.updatedAt || '';
 
@@ -1326,48 +1367,85 @@
       }
     }
 
+    async function sendSingleDelta_(action, delta) {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...delta })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = parseGasPayload(await res.text());
+      if (!data || data.ok === false || data.status === 'error') {
+        throw new Error((data && (data.error || data.message)) || 'Sheet write failed');
+      }
+      const serverUpdatedAt = (data && (data.savedAt || data.updatedAt || (data.state && data.state.updatedAt))) || '';
+      if (serverUpdatedAt && (!state.updatedAt || serverUpdatedAt > state.updatedAt)) {
+        state.updatedAt = serverUpdatedAt;
+        cacheLocalState();
+      }
+      if (action === 'deleteEntry' && delta.entryId) {
+        deletedEntryIds.delete(delta.entryId);
+      }
+      return data;
+    }
+
     function enqueueSheetDelta(action, delta = {}) {
-      pendingDeltaCount += 1;
+      const bucket = getDeltaBucket(action);
+      if (action === 'deleteEntry' && delta.entryId) {
+        deletedEntryIds.add(delta.entryId);
+      }
+      pendingCounts[bucket] += 1;
       cacheLocalState();
       lastLocalEditTimestamp = Date.now();
-      setSyncStatus(`⏳ รอลงชีต (${pendingDeltaCount})...`, 'text-amber-300');
+      setSyncStatus(`⏳ รอลงชีต (${getTotalPendingCount()})...`, 'text-amber-300');
 
       syncQueue = syncQueue.then(async () => {
         if (!GAS_WEB_APP_URL) return;
         isWritingSheet = true;
         try {
-          const res = await fetch(GAS_WEB_APP_URL, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action, ...delta })
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = parseGasPayload(await res.text());
-          if (!data || data.ok === false || data.status === 'error') {
-            throw new Error((data && (data.error || data.message)) || 'Sheet write failed');
-          }
-          const serverUpdatedAt = (data && (data.savedAt || data.updatedAt || (data.state && data.state.updatedAt))) || '';
-          if (serverUpdatedAt && (!state.updatedAt || serverUpdatedAt > state.updatedAt)) {
-            state.updatedAt = serverUpdatedAt;
-            cacheLocalState();
-          }
-          if (data && data.state && typeof data.state === 'object' && data.state.staff && pendingDeltaCount === 1) {
-            applyRemoteStateFromSheet(data.state, true);
-          }
+          await sendSingleDelta_(action, delta);
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ลงชีตแล้ว (${nowTime})`, 'text-emerald-300');
         } catch (err) {
-          console.warn('Queued sheet sync failed:', err);
-          setSyncStatus('⚠️ ยังไม่ลงชีต! อย่าเพิ่งปิดหน้านี้', 'text-rose-300');
+          console.warn('Queued sheet sync failed, saved for retry:', err);
+          failedDeltaQueue.push({ action, delta, failedAt: Date.now() });
+          saveFailedQueue();
+          setSyncStatus(`⚠️ ค้างส่ง ${failedDeltaQueue.length} รายการ (รอเน็ต/กดรีเฟรช)`, 'text-rose-300');
         } finally {
-          pendingDeltaCount = Math.max(0, pendingDeltaCount - 1);
-          isWritingSheet = pendingDeltaCount > 0;
+          pendingCounts[bucket] = Math.max(0, pendingCounts[bucket] - 1);
+          isWritingSheet = (pendingCounts.entries + pendingCounts.admin + pendingCounts.banters) > 0;
           lastLocalEditTimestamp = Date.now();
         }
       });
 
       return syncQueue;
+    }
+
+    async function retryFailedQueue() {
+      if (isRetryingQueue || failedDeltaQueue.length === 0 || !GAS_WEB_APP_URL) return;
+      isRetryingQueue = true;
+      setSyncStatus(`⏳ กำลังส่งคิวค้าง (${failedDeltaQueue.length})...`, 'text-amber-300');
+
+      const remaining = [];
+      for (const item of failedDeltaQueue) {
+        try {
+          await sendSingleDelta_(item.action, item.delta);
+        } catch (_) {
+          remaining.push(item);
+        }
+      }
+      failedDeltaQueue = remaining;
+      saveFailedQueue();
+      isRetryingQueue = false;
+
+      if (failedDeltaQueue.length === 0) {
+        const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus(`🟢 ส่งคิวค้างครบแล้ว (${nowTime})`, 'text-emerald-300');
+        fetchFromGoogleAppsScript(false);
+      } else {
+        setSyncStatus(`⚠️ ยังค้างส่ง ${failedDeltaQueue.length} รายการ`, 'text-rose-300');
+      }
     }
 
     // ส่ง full state แนบไปพร้อม action ทุกครั้ง เพื่อไม่ให้ข้อมูลในชีตเพี้ยนหรือเด้งกลับ
@@ -1878,6 +1956,7 @@
       let netRenew = inputRenew;
 
       if (adminInputMode === 'mtd') {
+        await fetchFromGoogleAppsScript(false);
         const prevCum = getPrevAdminMonthCum(state.selectedDate);
         netNew = Math.round((inputNew - prevCum.new) * 100) / 100;
         netRenew = Math.round((inputRenew - prevCum.renew) * 100) / 100;
@@ -2214,14 +2293,21 @@
     }
 
     async function deleteSingleEntry(entryId) {
-      const list = state.dailyEntries[state.selectedDate] || [];
-      state.dailyEntries[state.selectedDate] = list.filter(e => e.id !== entryId);
-      renderHistoryModalList();
-      renderDailyTab();
-      enqueueSheetDelta('deleteEntry', {
-        date: state.selectedDate,
-        entryId: entryId
-      });
+      if (deletingEntryIds.has(entryId)) return;
+      deletingEntryIds.add(entryId);
+      deletedEntryIds.add(entryId);
+      try {
+        const list = state.dailyEntries[state.selectedDate] || [];
+        state.dailyEntries[state.selectedDate] = list.filter(e => e.id !== entryId);
+        renderHistoryModalList();
+        renderDailyTab();
+        await enqueueSheetDelta('deleteEntry', {
+          date: state.selectedDate,
+          entryId: entryId
+        });
+      } finally {
+        deletingEntryIds.delete(entryId);
+      }
     }
 
     /* ============================================================================
@@ -3449,18 +3535,32 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       renderAll();
-      fetchFromGoogleAppsScript(false);
+      if (failedDeltaQueue.length > 0) {
+        retryFailedQueue();
+      } else {
+        fetchFromGoogleAppsScript(false);
+      }
+
+      window.addEventListener('online', () => {
+        if (failedDeltaQueue.length > 0) retryFailedQueue();
+        else fetchFromGoogleAppsScript(false);
+      });
 
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && !isWritingSheet && pendingDeltaCount === 0) {
-          fetchFromGoogleAppsScript(false);
+        if (!document.hidden && !isWritingSheet) {
+          if (failedDeltaQueue.length > 0) retryFailedQueue();
+          else if (getTotalPendingCount() === 0) fetchFromGoogleAppsScript(false);
         }
       });
 
       setInterval(() => {
         if (document.hidden) return;
+        if (failedDeltaQueue.length > 0) {
+          retryFailedQueue();
+          return;
+        }
         const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && pendingDeltaCount === 0) {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && getTotalPendingCount() === 0) {
           fetchFromGoogleAppsScript(false);
         }
       }, 15000);
