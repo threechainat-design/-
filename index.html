@@ -585,6 +585,10 @@
             <p class="text-xs text-slate-500">แสดงยอดจริงแยก New / Renew ชัดเจน (ใช้พล็อตกราฟแท็บ 4 โดยตรง) • แก้ไขยอดปิดเดือนย้อนหลังได้ทันที</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-screenshot">
+            <button onclick="resetCurrentYearTargets()"
+              class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3 py-2 rounded-lg shadow transition cursor-pointer">
+              🔄 ล้างเป้าปีนี้เป็น 0
+            </button>
             <button onclick="openRolloverModal()"
               class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
               🗓️ ปิดปี &amp; ขึ้นปีใหม่ (Rollover)
@@ -1073,9 +1077,10 @@
       const y = Number(year);
       if (!state.yearlyTargets) state.yearlyTargets = {};
       if (!state.yearlyTargets[y]) {
+        // ปี 2026 ใช้ค่าตั้งต้นเดิม ส่วนปีใหม่ๆ (2027, 2028...) เริ่มต้นที่ 0 เพื่อคีย์ใหม่
         state.yearlyTargets[y] = {
-          annualTarget: Number(state.annualTarget) || 205000000,
-          annualCompanyTarget: Number(state.annualCompanyTarget) || 206460405
+          annualTarget: y === 2026 ? (Number(state.annualTarget) || 205000000) : 0,
+          annualCompanyTarget: y === 2026 ? (Number(state.annualCompanyTarget) || 206460405) : 0
         };
       }
       if (y === getActiveYear()) {
@@ -1086,7 +1091,8 @@
     }
 
     function getAvailableYears() {
-      const years = new Set([2026, getActiveYear()]);
+      // แสดงปี 2026 - 2030 ให้เลือกได้ทันทีเสมอ
+      const years = new Set([2026, 2027, 2028, 2029, 2030, getActiveYear()]);
       Object.keys(state.monthlyConfigs || {}).forEach(k => {
         const y = Number(k.slice(0, 4));
         if (y >= 2020 && y <= 2050) years.add(y);
@@ -1114,13 +1120,14 @@
       state.activeYear = newYear;
       ensureYearTargets(newYear);
       if (state.selectedDate && Number(state.selectedDate.slice(0, 4)) !== newYear) {
-        const rest = state.selectedDate.slice(4);
-        let candidate = `${newYear}${rest}`;
+        let candidate = `${newYear}-01-01`;
         if (!isWorkingDay(candidate)) {
-          candidate = getPrevWorkingDayIso(candidate);
+          candidate = getNextWorkingDayIso(candidate);
         }
         state.selectedDate = candidate;
       }
+      const hInput = document.getElementById('holidayDateInput');
+      if (hInput) hInput.value = `${newYear}-01-01`;
       cacheLocalState();
       renderAll();
     }
@@ -1579,12 +1586,13 @@
 
     function ensureMonthConfig(monthKey) {
       if (!state.monthlyConfigs[monthKey]) {
+        // เดือนในปีใหม่ที่ยังไม่เคยตั้งค่า จะเริ่มต้นที่ 0 เพื่อคีย์เป้าใหม่ทั้งหมด
         state.monthlyConfigs[monthKey] = {
           locked: false,
-          companyTarget: 17000000,
-          lastYearActual: 15000000,
-          newTarget: 5000000,
-          renewTarget: 12000000,
+          companyTarget: 0,
+          lastYearActual: 0,
+          newTarget: 0,
+          renewTarget: 0,
           lockedActualNew: 0,
           lockedActualRenew: 0
         };
@@ -2463,6 +2471,28 @@
       renderAnnualTab();
     }
 
+    async function resetCurrentYearTargets() {
+      const y = getActiveYear();
+      if (!confirm(`ยืนยันล้างเป้าหมายทั้งหมดของปี ${y} ให้เป็น 0 เพื่อเริ่มคีย์ใหม่? (ข้อมูลปีอื่นและประวัติรายวันไม่หาย)`)) return;
+      state.yearlyTargets[y] = { annualTarget: 0, annualCompanyTarget: 0 };
+      state.annualTarget = 0;
+      state.annualCompanyTarget = 0;
+      for (let m = 1; m <= 12; m++) {
+        const k = `${y}-${String(m).padStart(2, '0')}`;
+        state.monthlyConfigs[k] = {
+          locked: false,
+          companyTarget: 0,
+          lastYearActual: 0,
+          newTarget: 0,
+          renewTarget: 0,
+          lockedActualNew: 0,
+          lockedActualRenew: 0
+        };
+      }
+      await writeActionToSheet('resetYear', { year: y });
+      renderAll();
+    }
+
     function openRolloverModal() {
       const fromY = getActiveYear();
       const toY = fromY + 1;
@@ -3038,11 +3068,26 @@
     }
 
     function renderHolidaysTab() {
-      const sorted = [...state.holidays].sort((a, b) => a.date.localeCompare(b.date));
-      document.getElementById('holidayTotalBadge').textContent = `${sorted.length} วัน`;
+      const activeY = getActiveYear();
+      const filtered = [...state.holidays]
+        .filter(h => h.date && h.date.startsWith(String(activeY)))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const badge = document.getElementById('holidayTotalBadge');
+      if (badge) badge.textContent = `ปี ${activeY}: ${filtered.length} วัน`;
+
+      const hInput = document.getElementById('holidayDateInput');
+      if (hInput && (!hInput.value || !hInput.value.startsWith(String(activeY)))) {
+        hInput.value = `${activeY}-01-01`;
+      }
 
       const tbody = document.getElementById('holidayTableBody');
-      tbody.innerHTML = sorted.map(h => {
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400">ยังไม่มีการบันทึกวันหยุดของปี ${activeY} (เพิ่มได้ที่ฟอร์มด้านซ้าย)</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(h => {
         const dt = parseIsoDate(h.date);
         const dow = SHORT_DAYS_TH[dt.getDay()];
         return `
