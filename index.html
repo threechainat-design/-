@@ -1155,8 +1155,8 @@
     function mergeDailyEntries(localEntries = {}, remoteEntries = {}) {
       const merged = {};
       const allDates = new Set([
-        ...Object.keys(localEntries || {}),
-        ...Object.keys(remoteEntries || {})
+        ...Object.keys(remoteEntries || {}),
+        ...(pendingDeltaCount > 0 ? Object.keys(localEntries || {}) : [])
       ]);
 
       allDates.forEach(dateKey => {
@@ -1167,11 +1167,13 @@
         remList.forEach(item => {
           if (item && item.id) byId.set(item.id, item);
         });
-        locList.forEach(item => {
-          if (item && item.id && !byId.has(item.id)) {
-            byId.set(item.id, item);
-          }
-        });
+        if (pendingDeltaCount > 0) {
+          locList.forEach(item => {
+            if (item && item.id && !byId.has(item.id)) {
+              byId.set(item.id, item);
+            }
+          });
+        }
 
         merged[dateKey] = Array.from(byId.values());
       });
@@ -1203,24 +1205,23 @@
       const keepSelectedDate = state.selectedDate;
       const keepActiveYear = state.activeYear;
 
+      const sheetStaff = (Array.isArray(remoteState.staff) && remoteState.staff.length > 0)
+        ? remoteState.staff
+        : ((Array.isArray(state.staff) && state.staff.length > 0) ? state.staff : DEFAULT_SEED_STATE.staff);
+
       state = {
         ...DEFAULT_SEED_STATE,
         ...remoteState,
-        dailyEntries: exactOverwrite
+        staff: sheetStaff,
+        dailyEntries: (exactOverwrite || pendingDeltaCount === 0)
           ? (remoteState.dailyEntries || {})
           : mergeDailyEntries(state.dailyEntries, remoteState.dailyEntries),
-        dailyBanters: exactOverwrite
+        dailyBanters: (exactOverwrite || pendingDeltaCount === 0)
           ? (remoteState.dailyBanters || {})
           : mergeDailyBanters(state.dailyBanters, remoteState.dailyBanters),
-        adminDailyActuals: exactOverwrite
+        adminDailyActuals: (exactOverwrite || pendingDeltaCount === 0)
           ? (remoteState.adminDailyActuals || {})
           : { ...(state.adminDailyActuals || {}), ...(remoteState.adminDailyActuals || {}) },
-        staff: (Array.isArray(remoteState.staff) && remoteState.staff.length > 0)
-          ? remoteState.staff
-          : ((Array.isArray(state.staff) && state.staff.length > 0) ? state.staff : DEFAULT_SEED_STATE.staff),
-        holidays: (Array.isArray(remoteState.holidays) && remoteState.holidays.length > 0)
-          ? remoteState.holidays
-          : ((Array.isArray(state.holidays) && state.holidays.length > 0) ? state.holidays : DEFAULT_SEED_STATE.holidays),
         activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
         selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
         yearlyTargets: {
@@ -2042,10 +2043,10 @@
           <tr class="hover:bg-slate-50 transition">
             <td class="border border-slate-400 px-2.5 py-1.5 font-bold text-slate-900 bg-white">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center flex-wrap gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
                   <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
                   <span class="whitespace-nowrap">${escapeHtml(person.name)}</span>
-                  ${banterInlineHtml}
+                  <span class="inline-flex shrink-0">${banterInlineHtml}</span>
                 </div>
                 <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${escapeHtml(person.name)}"
                   class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1 shrink-0">
@@ -3424,7 +3425,7 @@
         if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && pendingDeltaCount === 0) {
           fetchFromGoogleAppsScript(false);
         }
-      }, 20000);
+      }, 8000);
     });
   </script>
 </body>
