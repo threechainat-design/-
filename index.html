@@ -1071,6 +1071,8 @@
     let chartInstances = { monthly: null, cumulative: null, stack: null };
     let isWritingSheet = false;
     let lastLocalEditTimestamp = 0;
+    let syncQueue = Promise.resolve();
+    let pendingDeltaCount = 0;
 
     function getActiveYear() {
       if (state.activeYear) return Number(state.activeYear);
@@ -1242,7 +1244,7 @@
 
     // ดึงข้อมูลล่าสุดจากชีต (ไม่ทับค่าที่เพิ่งแก้ในเครื่องภายใน 5 วินาที)
     async function fetchFromGoogleAppsScript(showAlert = false) {
-      if (!GAS_WEB_APP_URL || isWritingSheet) return;
+      if (!GAS_WEB_APP_URL || isWritingSheet || pendingDeltaCount > 0) return;
       if (!showAlert && (Date.now() - lastLocalEditTimestamp < 5000)) return;
 
       if (showAlert) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
@@ -1257,7 +1259,7 @@
         const data = parseGasPayload(rawText);
 
         // หากเพิ่งมีการแก้ไขระหว่างรอ fetch ให้ยกเลิกการทับข้อมูล
-        if (!showAlert && (Date.now() - lastLocalEditTimestamp < 5000)) return;
+        if (!showAlert && (pendingDeltaCount > 0 || (Date.now() - lastLocalEditTimestamp < 5000))) return;
 
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
@@ -1275,6 +1277,42 @@
         setSyncStatus('⚠️ ออฟไลน์ (ใช้แคชในเครื่อง)', 'text-amber-300');
         if (showAlert) alert('ไม่สามารถเชื่อมต่อชีตได้ชั่วคราว กำลังใช้ข้อมูลแคชในเครื่องครับ');
       }
+    }
+
+    function enqueueSheetDelta(action, delta = {}) {
+      pendingDeltaCount += 1;
+      cacheLocalState();
+      lastLocalEditTimestamp = Date.now();
+      setSyncStatus(`⏳ รอลงชีต (${pendingDeltaCount})...`, 'text-amber-300');
+
+      syncQueue = syncQueue.then(async () => {
+        if (!GAS_WEB_APP_URL) return;
+        isWritingSheet = true;
+        try {
+          const res = await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, ...delta })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = parseGasPayload(await res.text());
+          if (!data || data.ok === false || data.status === 'error') {
+            throw new Error((data && (data.error || data.message)) || 'Sheet write failed');
+          }
+          const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          setSyncStatus(`🟢 ลงชีตแล้ว (${nowTime})`, 'text-emerald-300');
+        } catch (err) {
+          console.warn('Queued sheet sync failed:', err);
+          setSyncStatus('⚠️ เก็บในเครื่อง (รอซิงค์ชีต)', 'text-amber-300');
+        } finally {
+          pendingDeltaCount = Math.max(0, pendingDeltaCount - 1);
+          isWritingSheet = pendingDeltaCount > 0;
+          lastLocalEditTimestamp = Date.now();
+        }
+      });
+
+      return syncQueue;
     }
 
     // ส่ง full state แนบไปพร้อม action ทุกครั้ง เพื่อไม่ให้ข้อมูลในชีตเพี้ยนหรือเด้งกลับ
@@ -1701,14 +1739,15 @@
       if (!state.dailyEntries[dateKey]) state.dailyEntries[dateKey] = [];
       state.dailyEntries[dateKey].push(newEntry);
 
-      await writeActionToSheet('addEntry', { date: dateKey, entry: newEntry });
-
+      // 1) คำนวณและแสดงผลหน้าเว็บทันที
+      renderDailyTab();
       document.getElementById('entryAmountInput').value = '';
       document.getElementById('entryNoteInput').value = '';
       btn.disabled = false;
       btn.innerHTML = origHtml;
 
-      renderDailyTab();
+      // 2) ส่งเฉพาะรายการใหม่ไป merge ที่ชีตเบื้องหลัง
+      enqueueSheetDelta('addEntry', { date: dateKey, entry: newEntry });
     }
 
     function getPrevAdminMonthCum(dateIso) {
@@ -1828,13 +1867,12 @@
       pushUndoSnapshot();
       state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
 
-      await writeActionToSheet('saveAdminActual', {
+      renderDailyTab();
+      enqueueSheetDelta('saveAdminActual', {
         date: state.selectedDate,
         new: netNew,
         renew: netRenew
       });
-
-      renderDailyTab();
     }
 
     /* ============================================================================
@@ -1903,30 +1941,34 @@
         state.dailyBanters[dateKey][currentBanterModalStaffId] = banterPayload;
       }
 
-      await writeActionToSheet('saveBanter', {
-        date: dateKey,
-        staffId: currentBanterModalStaffId,
-        banter: banterPayload
-      });
-
+      const targetStaffId = currentBanterModalStaffId;
       closeBanterModal();
       renderDailyTab();
+      enqueueSheetDelta('saveBanter', {
+        date: dateKey,
+        staffId: targetStaffId,
+        banter: banterPayload
+      });
     }
 
     async function clearSingleBanterFromModal() {
       if (!currentBanterModalStaffId) return;
       const dateKey = state.selectedDate;
-      if (state.dailyBanters && state.dailyBanters[dateKey] && state.dailyBanters[dateKey][currentBanterModalStaffId]) {
+      const targetStaffId = currentBanterModalStaffId;
+      if (state.dailyBanters && state.dailyBanters[dateKey] && state.dailyBanters[dateKey][targetStaffId]) {
         pushUndoSnapshot();
-        delete state.dailyBanters[dateKey][currentBanterModalStaffId];
-        await writeActionToSheet('saveBanter', {
+        delete state.dailyBanters[dateKey][targetStaffId];
+        closeBanterModal();
+        renderDailyTab();
+        enqueueSheetDelta('saveBanter', {
           date: dateKey,
-          staffId: currentBanterModalStaffId,
+          staffId: targetStaffId,
           banter: null
         });
+      } else {
+        closeBanterModal();
+        renderDailyTab();
       }
-      closeBanterModal();
-      renderDailyTab();
     }
 
     function renderDailyTab() {
@@ -2149,12 +2191,12 @@
       if (target) {
         pushUndoSnapshot();
         target.amount = parsed;
-        await writeActionToSheet('updateEntry', {
+        renderDailyTab();
+        enqueueSheetDelta('updateEntry', {
           date: state.selectedDate,
           entryId: entryId,
           amount: parsed
         });
-        renderDailyTab();
       }
     }
 
@@ -2162,12 +2204,12 @@
       const list = state.dailyEntries[state.selectedDate] || [];
       pushUndoSnapshot();
       state.dailyEntries[state.selectedDate] = list.filter(e => e.id !== entryId);
-      await writeActionToSheet('deleteEntry', {
+      renderHistoryModalList();
+      renderDailyTab();
+      enqueueSheetDelta('deleteEntry', {
         date: state.selectedDate,
         entryId: entryId
       });
-      renderHistoryModalList();
-      renderDailyTab();
     }
 
     /* ============================================================================
@@ -3373,7 +3415,7 @@
 
       setInterval(() => {
         const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet) {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && pendingDeltaCount === 0) {
           fetchFromGoogleAppsScript(false);
         }
       }, 20000);
