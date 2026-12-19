@@ -1290,8 +1290,21 @@
 
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
 
+        const remoteUpdatedAt = (data && data.updatedAt) || (remoteState && remoteState.updatedAt) || '';
+        const localUpdatedAt = state.updatedAt || '';
+
+        if (!showAlert && remoteUpdatedAt && localUpdatedAt && remoteUpdatedAt <= localUpdatedAt) {
+          const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          setSyncStatus(`🟢 ล่าสุดแล้ว (${nowTime})`, 'text-emerald-300');
+          return;
+        }
+
         if (remoteState && applyRemoteStateFromSheet(remoteState, showAlert === true)) {
-          renderAll();
+          if (showAlert) {
+            renderAll();
+          } else {
+            renderActiveTabOnly();
+          }
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ซิงค์จากชีตแล้ว (${nowTime})`, 'text-emerald-300');
           if (showAlert) alert('ดึงข้อมูลล่าสุดจากชีตและรวมยอดเรียบร้อยแล้วครับ!');
@@ -3373,16 +3386,33 @@
       renderStaffTab();
     }
 
+    function renderActiveTabOnly() {
+      renderYearSelector();
+      if (activeTab === 'daily') renderDailyTab();
+      else if (activeTab === 'weekly') renderWeeklyTab();
+      else if (activeTab === 'annual') renderAnnualTab();
+      else if (activeTab === 'charts') renderChartsTab();
+      else if (activeTab === 'holidays') renderHolidaysTab();
+      else if (activeTab === 'staff') renderStaffTab();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       renderAll();
       fetchFromGoogleAppsScript(false);
 
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !isWritingSheet && pendingDeltaCount === 0) {
+          fetchFromGoogleAppsScript(false);
+        }
+      });
+
       setInterval(() => {
+        if (document.hidden) return;
         const tag = document.activeElement ? document.activeElement.tagName : '';
         if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && pendingDeltaCount === 0) {
           fetchFromGoogleAppsScript(false);
         }
-      }, 8000);
+      }, 15000);
     });
   </script>
 </body>
