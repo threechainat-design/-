@@ -46,6 +46,9 @@
     .tuner-fill {
       transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .tuner-label {
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     /* Toast Animations */
     @keyframes toastSlideIn {
@@ -382,7 +385,11 @@
                   <div class="pt-2.5 mt-1 border-t border-white/10">
                     <div class="flex items-center justify-between mb-1">
                       <span class="font-bold text-amber-300 tracking-wide text-[10px]">เป้ารายเดือน (MTD+หยอดมือ)</span>
-                      <span id="gaugeMonthPctText" class="font-extrabold text-rose-400 text-[11px]">0.0%</span>
+                      <span id="gaugeMonthRemainText" class="text-[10px] font-semibold text-amber-200 tabular-nums">เหลือ 0</span>
+                    </div>
+                    <!-- รางสำหรับตัวเลข % ที่วิ่งตามเข็มสีแดง -->
+                    <div class="relative w-full h-4 mb-0.5">
+                      <span id="gaugeMonthPctText" class="tuner-label absolute top-0 font-extrabold text-rose-400 text-[10px] leading-none whitespace-nowrap tabular-nums pointer-events-none" style="left: 0%; transform: translateX(-50%);">0.0%</span>
                     </div>
                     <div class="relative w-full h-8 bg-[#050b16] rounded border border-slate-700/90 overflow-hidden shadow-inner px-1">
                       <!-- แถบสีเรืองแสงจางๆ ตามระยะที่วิ่งถึง -->
@@ -1981,12 +1988,21 @@
       const monthTargetTotal = num(cfg.newTarget) + num(cfg.renewTarget);
       const monthPct = monthTargetTotal > 0 ? (monthActualTotal / monthTargetTotal) * 100 : 0;
       const clampedMonthPct = Math.max(0, Math.min(100, monthPct));
+      const monthRemainTotal = Math.max(0, monthTargetTotal - monthActualTotal);
+      const clampedLabelPct = Math.max(10, Math.min(90, clampedMonthPct));
 
       const mPctEl = document.getElementById('gaugeMonthPctText');
+      const mRemainEl = document.getElementById('gaugeMonthRemainText');
       const mPtrEl = document.getElementById('gaugeMonthPointer');
       const mFillEl = document.getElementById('gaugeMonthFill');
       const mSubEl = document.getElementById('gaugeMonthSubText');
-      if (mPctEl) mPctEl.textContent = `${monthPct.toFixed(1)}%`;
+      if (mPctEl) {
+        mPctEl.textContent = `${monthPct.toFixed(1)}%`;
+        mPctEl.style.left = `${clampedLabelPct.toFixed(1)}%`;
+      }
+      if (mRemainEl) {
+        mRemainEl.textContent = monthRemainTotal > 0 ? `เหลือ ${formatCompactMoney(monthRemainTotal)}` : 'ครบเป้าแล้ว!';
+      }
       if (mPtrEl) mPtrEl.style.left = `${clampedMonthPct.toFixed(1)}%`;
       if (mFillEl) mFillEl.style.width = `${clampedMonthPct.toFixed(1)}%`;
       if (mSubEl) mSubEl.textContent = `${formatCompactMoney(monthActualTotal)} / ${formatCompactMoney(monthTargetTotal)}`;
