@@ -20,15 +20,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #e2e8f0; }
     ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
-    /* =========================================================================
-       SPORT GAUGE SPEEDOMETER (หน้าปัดไมล์รถสปอร์ต เป้ารายสัปดาห์)
-       ========================================================================= */
     .sport-cluster {
       background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%, #020617 100%);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 20px rgba(15,23,42,0.28);
@@ -44,33 +40,20 @@
       filter: drop-shadow(0 0 6px currentColor);
     }
 
-    /* =========================================================================
-       UNIVERSAL FULL-TABLE SCREENSHOT MODE (โหมดแคปรูปเต็มตารางทุกหน้า)
-       ========================================================================= */
     body.screenshot-mode {
       background-color: #ffffff !important;
       padding-bottom: 32px;
     }
-    body.screenshot-mode .no-screenshot {
-      display: none !important;
-    }
-    body.screenshot-mode .only-screenshot {
-      display: flex !important;
-    }
-    body.screenshot-mode .only-screenshot-block {
-      display: block !important;
-    }
+    body.screenshot-mode .no-screenshot { display: none !important; }
+    body.screenshot-mode .only-screenshot { display: flex !important; }
+    body.screenshot-mode .only-screenshot-block { display: block !important; }
     body.screenshot-mode main {
       max-width: 100% !important;
       width: 100% !important;
       padding: 12px 16px !important;
     }
-    body.screenshot-mode .tab-section:not(.hidden) {
-      width: 100% !important;
-    }
-    body.screenshot-mode .screenshot-grid-single {
-      display: block !important;
-    }
+    body.screenshot-mode .tab-section:not(.hidden) { width: 100% !important; }
+    body.screenshot-mode .screenshot-grid-single { display: block !important; }
     body.screenshot-mode .screenshot-card {
       box-shadow: none !important;
       border: 1.5px solid #94a3b8 !important;
@@ -80,10 +63,7 @@
       margin: 0 auto 14px auto !important;
       overflow: visible !important;
     }
-    body.screenshot-mode .table-scroll-wrapper {
-      overflow: visible !important;
-      width: 100% !important;
-    }
+    body.screenshot-mode .table-scroll-wrapper { overflow: visible !important; width: 100% !important; }
     body.screenshot-mode table.fit-table {
       width: 100% !important;
       min-width: 0 !important;
@@ -95,13 +75,9 @@
       padding: 5px 5px !important;
       white-space: nowrap !important;
     }
-    body.screenshot-mode table.fit-table.dense-table {
-      font-size: 10px !important;
-    }
+    body.screenshot-mode table.fit-table.dense-table { font-size: 10px !important; }
     body.screenshot-mode table.fit-table.dense-table th,
-    body.screenshot-mode table.fit-table.dense-table td {
-      padding: 4px 4px !important;
-    }
+    body.screenshot-mode table.fit-table.dense-table td { padding: 4px 4px !important; }
     body.screenshot-mode .screenshot-clean-input {
       border: none !important;
       background: transparent !important;
@@ -146,7 +122,6 @@
         </div>
       </div>
 
-      <!-- Global Action Buttons -->
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg border border-white/20">
           <span class="text-[11px] text-blue-200 font-semibold">ปี:</span>
@@ -155,22 +130,22 @@
           </select>
         </div>
 
-        <button onclick="fetchFromGoogleAppsScript(true)" title="ดึงข้อมูลและผลรวมล่าสุดจากชีต"
+        <button type="button" onclick="fetchFromGoogleAppsScript(true)" title="ดึงข้อมูลและผลรวมล่าสุดจากชีต"
           class="flex items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-semibold text-xs px-3 py-1.5 rounded-lg border border-emerald-400/30 transition cursor-pointer">
           <span>🔄 โหลดข้อมูลจากชีต</span>
         </button>
 
-        <button onclick="exportToExcelWorkbook()" title="ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์ Excel (.xlsx)"
+        <button type="button" onclick="exportToExcelWorkbook()" title="ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์ Excel (.xlsx)"
           class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs md:text-sm px-3 py-1.5 rounded-lg shadow transition cursor-pointer">
           <span>📥 โหลด Excel (.xlsx)</span>
         </button>
 
-        <button id="btnScreenshotToggle" onclick="toggleScreenshotMode()"
+        <button type="button" id="btnScreenshotToggle" onclick="toggleScreenshotMode()"
           class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow transition cursor-pointer">
           <span>📸 โหมดแคปรูปเต็มตาราง</span>
         </button>
 
-        <button onclick="openDataModal()"
+        <button type="button" onclick="openDataModal()"
           class="flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg border border-white/20 transition cursor-pointer">
           <span>💾 สำรอง / ข้ามปี</span>
         </button>
@@ -180,27 +155,27 @@
     <!-- TABS MENU -->
     <nav class="bg-[#16335c] border-t border-white/10 overflow-x-auto">
       <div class="max-w-7xl mx-auto px-4 flex space-x-1">
-        <button onclick="switchTab('daily')" id="tab-btn-daily"
+        <button type="button" onclick="switchTab('daily')" id="tab-btn-daily"
           class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-amber-400 text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
           <span>📅 1. บันทึกรายวัน &amp; สรุปผล</span>
         </button>
-        <button onclick="switchTab('weekly')" id="tab-btn-weekly"
+        <button type="button" onclick="switchTab('weekly')" id="tab-btn-weekly"
           class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
           <span>📊 2. เป้ารายสัปดาห์</span>
         </button>
-        <button onclick="switchTab('annual')" id="tab-btn-annual"
+        <button type="button" onclick="switchTab('annual')" id="tab-btn-annual"
           class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
           <span>🎯 3. เป้ารายปี &amp; รายเดือน</span>
         </button>
-        <button onclick="switchTab('charts')" id="tab-btn-charts"
+        <button type="button" onclick="switchTab('charts')" id="tab-btn-charts"
           class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
           <span>📈 4. กราฟเปรียบเทียบผลงาน</span>
         </button>
-        <button onclick="switchTab('holidays')" id="tab-btn-holidays"
+        <button type="button" onclick="switchTab('holidays')" id="tab-btn-holidays"
           class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
           <span>🗓️ 5. จัดการวันหยุด</span>
         </button>
-        <button onclick="switchTab('staff')" id="tab-btn-staff"
+        <button type="button" onclick="switchTab('staff')" id="tab-btn-staff"
           class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
           <span>👥 6. ตั้งค่าทีม &amp; รูปโปรไฟล์</span>
         </button>
@@ -216,14 +191,14 @@
       <span class="text-xs text-slate-300 hidden sm:inline">• จัดหน้าให้เห็นข้อมูลครบทุกคอลัมน์ในเฟรมเดียวแล้ว</span>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="downloadActiveTablePng()" id="btnDownloadPng"
+      <button type="button" onclick="downloadActiveTablePng()" id="btnDownloadPng"
         class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow cursor-pointer flex items-center gap-1.5">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
         </svg>
         <span>บันทึกรูปภาพตาราง (PNG)</span>
       </button>
-      <button onclick="toggleScreenshotMode()"
+      <button type="button" onclick="toggleScreenshotMode()"
         class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs md:text-sm px-3.5 py-1.5 rounded-lg shadow cursor-pointer">
         ✕ ออกจากโหมดแคป
       </button>
@@ -243,14 +218,14 @@
               class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
           <div class="pt-4 sm:pt-5 flex items-center gap-1.5">
-            <button onclick="shiftDailyWorkDate(-1)" title="ย้อนกลับ 1 วันทำงาน (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
+            <button type="button" onclick="shiftDailyWorkDate(-1)" title="ย้อนกลับ 1 วันทำงาน (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
               class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
               ◀ วันทำงานก่อนหน้า
             </button>
-            <button onclick="setTodayDailyDate()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer">
+            <button type="button" onclick="setTodayDailyDate()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer">
               วันนี้
             </button>
-            <button onclick="shiftDailyWorkDate(1)" title="เลื่อนไป 1 วันทำงานถัดไป (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
+            <button type="button" onclick="shiftDailyWorkDate(1)" title="เลื่อนไป 1 วันทำงานถัดไป (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
               class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
               วันทำงานถัดไป ▶
             </button>
@@ -269,7 +244,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start screenshot-grid-single">
-        <!-- LEFT COLUMN -->
         <div class="lg:col-span-5 no-screenshot">
           <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="bg-[#2c5282] text-white px-4 py-3 flex items-center justify-between">
@@ -383,7 +357,6 @@
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: REPORT TABLE -->
         <div class="lg:col-span-7">
           <div id="reportTableCard" class="screenshot-card bg-white rounded-xl shadow-md border border-slate-300 overflow-hidden">
             <div class="table-scroll-wrapper overflow-x-auto">
@@ -399,14 +372,10 @@
                         <div class="text-sm font-semibold text-blue-100">สาขานครสวรรค์</div>
                       </div>
                     </th>
-                    <th colspan="4" id="reportDateHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1.5 text-center font-bold text-base">
-                      09/12/2026
-                    </th>
+                    <th colspan="4" id="reportDateHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1.5 text-center font-bold text-base">09/12/2026</th>
                   </tr>
                   <tr>
-                    <th colspan="4" id="reportDayHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1 text-center font-bold text-sm">
-                      Wed
-                    </th>
+                    <th colspan="4" id="reportDayHeader" class="bg-[#2c5282] text-white border border-slate-400 px-3 py-1 text-center font-bold text-sm">Wed</th>
                   </tr>
                   <tr>
                     <th class="bg-[#e2efda] text-slate-900 border border-slate-400 px-2 py-1.5 text-center font-bold w-[16%]">New</th>
@@ -415,17 +384,13 @@
                     <th class="bg-[#e9d8fd] text-indigo-950 border border-slate-400 px-2 py-1.5 text-center font-bold w-[17%]">รวมทั้งเดือน</th>
                   </tr>
                   <tr>
-                    <th class="bg-[#f8fafc] text-slate-900 border border-slate-400 px-3 py-1.5 text-center font-bold">
-                      รายชื่อผู้รับผิดชอบ
-                    </th>
+                    <th class="bg-[#f8fafc] text-slate-900 border border-slate-400 px-3 py-1.5 text-center font-bold">รายชื่อผู้รับผิดชอบ</th>
                     <th colspan="4" class="bg-[#f8fafc] text-slate-500 border border-slate-400 px-2 py-1 text-right text-[11px] font-normal">
                       คลิกป้ายหลังชื่อเพื่อแซว • คลิก ✏️ เพื่อแก้ยอด
                     </th>
                   </tr>
                 </thead>
-
                 <tbody id="dailyReportStaffBody"></tbody>
-
                 <tbody>
                   <tr>
                     <td colspan="5" class="bg-[#d9e1f2] text-slate-900 border border-slate-400 px-3 py-1.5 font-bold text-xs sm:text-sm">
@@ -436,41 +401,25 @@
                     <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
                       ยอด Renew สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate1" class="underline">08/12/2026</span>)
                     </td>
-                    <td colspan="4" id="ctrlCumRenew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
-                      0.00
-                    </td>
+                    <td colspan="4" id="ctrlCumRenew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">0.00</td>
                   </tr>
                   <tr class="bg-[#fff2cc]">
                     <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
                       ยอด New สะสมย้อนหลัง 1 วัน (ถึง <span id="ctrlLagDate2" class="underline">08/12/2026</span>)
                     </td>
-                    <td colspan="4" id="ctrlCumNew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
-                      0.00
-                    </td>
+                    <td colspan="4" id="ctrlCumNew" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">0.00</td>
                   </tr>
                   <tr class="bg-[#ededed]">
-                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
-                      ยอดเป้าหมายรวมคงเหลือทั้งเดือน
-                    </td>
-                    <td colspan="4" id="ctrlRemainingTarget" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
-                      0.00
-                    </td>
+                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">ยอดเป้าหมายรวมคงเหลือทั้งเดือน</td>
+                    <td colspan="4" id="ctrlRemainingTarget" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">0.00</td>
                   </tr>
                   <tr class="bg-white">
-                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">
-                      จำนวนวันที่เหลือในเดือน (วันทำงาน)
-                    </td>
-                    <td colspan="4" id="ctrlRemainingDays" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">
-                      0
-                    </td>
+                    <td class="border border-slate-400 px-3 py-1.5 font-bold text-slate-900">จำนวนวันที่เหลือในเดือน (วันทำงาน)</td>
+                    <td colspan="4" id="ctrlRemainingDays" class="border border-slate-400 px-3 py-1.5 text-right font-bold text-slate-900 text-base">0</td>
                   </tr>
                   <tr class="bg-[#2c5282] text-white">
-                    <td class="border border-slate-400 px-3 py-2 font-bold text-sm">
-                      กำหนดเป้ารวมเฉลี่ย/วันที่เหลือ
-                    </td>
-                    <td colspan="4" id="ctrlAvgPerDay" class="border border-slate-400 px-3 py-2 text-right font-extrabold text-lg">
-                      0.00
-                    </td>
+                    <td class="border border-slate-400 px-3 py-2 font-bold text-sm">กำหนดเป้ารวมเฉลี่ย/วันที่เหลือ</td>
+                    <td colspan="4" id="ctrlAvgPerDay" class="border border-slate-400 px-3 py-2 text-right font-extrabold text-lg">0.00</td>
                   </tr>
                 </tbody>
               </table>
@@ -492,7 +441,7 @@
             </div>
             <div class="flex bg-amber-800/60 p-0.5 rounded-lg text-[11px] font-bold">
               <button type="button" id="btnModeMtd" onclick="setAdminInputMode('mtd')"
-                class="px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-xs cursor-pointer transition">
+                class="px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-sm cursor-pointer transition">
                 ยอดสะสมเดือน (MTD)
               </button>
               <button type="button" id="btnModeDaily" onclick="setAdminInputMode('daily')"
@@ -531,7 +480,7 @@
                 class="flex-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold py-2 rounded-lg text-xs transition cursor-pointer">
                 📋 ดึงยอดรวมทีมงานวันนี้
               </button>
-              <button type="button" onclick="saveAdminActuals()"
+              <button type="button" id="btnSaveAdminActuals" onclick="saveAdminActuals()"
                 class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
                 💾 ลงชีตยอดจริงแอดมิน
               </button>
@@ -592,7 +541,7 @@
               <input type="number" step="0.01" id="weeklyMonthlyRenewTarget"
                 class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold tabular-nums w-36 bg-white">
             </div>
-            <button onclick="saveMonthlyTargetFromWeekly()"
+            <button type="button" onclick="saveMonthlyTargetFromWeekly()"
               class="bg-[#1e4378] hover:bg-[#16335c] text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition cursor-pointer">
               ลงชีต &amp; คำนวณเป้าเดือน
             </button>
@@ -606,7 +555,7 @@
             <h2 class="font-bold text-sm sm:text-base">📊 ตารางสรุปเป้าหมายและผลงานรายสัปดาห์ (แยก New &amp; Renew) - สาขานครสวรรค์</h2>
             <p class="text-xs text-blue-200" id="weeklySubtitle">หารเป้ารายสัปดาห์ตามวันทำงานจริง • รวมผลจริงจากข้อมูลชีตแอดมิน</p>
           </div>
-          <button onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
+          <button type="button" onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-lg cursor-pointer">
             📸 แคปเต็มตาราง
           </button>
         </div>
@@ -649,19 +598,19 @@
             <p class="text-xs text-slate-500">แสดงยอดจริงแยก New / Renew ชัดเจน (ใช้พล็อตกราฟแท็บ 4 โดยตรง) • แก้ไขยอดปิดเดือนย้อนหลังได้ทันที</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-screenshot">
-            <button onclick="resetCurrentYearTargets()"
+            <button type="button" onclick="resetCurrentYearTargets()"
               class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3 py-2 rounded-lg shadow transition cursor-pointer">
               🔄 ล้างเป้าปีนี้เป็น 0
             </button>
-            <button onclick="openRolloverModal()"
+            <button type="button" onclick="openRolloverModal()"
               class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
               🗓️ ปิดปี &amp; ขึ้นปีใหม่ (Rollover)
             </button>
-            <button onclick="distributeRemainingAnnualEvenly()"
+            <button type="button" onclick="distributeRemainingAnnualEvenly()"
               class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
               ⚖️ เกลี่ยเป้าที่เหลือให้เท่ากันทุกเดือนที่เปิดอยู่
             </button>
-            <button onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg cursor-pointer">
+            <button type="button" onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg cursor-pointer">
               📸 แคปเต็มตาราง
             </button>
           </div>
@@ -735,7 +684,7 @@
           <h2 id="chartsMainHeader" class="font-bold text-base sm:text-lg text-[#1e4378]">📈 แดชบอร์ดกราฟเปรียบเทียบเป้าหมาย &amp; ผลงานปีที่ผ่านมา (2025 vs 2026)</h2>
           <p class="text-xs text-slate-500">รวมยอดจากข้อมูลชีตและตารางเป้ารายปีโดยอัตโนมัติ</p>
         </div>
-        <button onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-lg shadow cursor-pointer">
+        <button type="button" onclick="toggleScreenshotMode()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-lg shadow cursor-pointer">
           📸 แคปหน้ากราฟทั้งหมด
         </button>
       </div>
@@ -802,7 +751,7 @@
             <h3 class="font-bold text-sm">รายการวันหยุดที่บันทึกไว้ในระบบ</h3>
             <div class="flex items-center gap-2">
               <span id="holidayTotalBadge" class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full">0 วัน</span>
-              <button onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 text-slate-900 font-bold text-xs px-2.5 py-1 rounded cursor-pointer">
+              <button type="button" onclick="toggleScreenshotMode()" class="no-screenshot bg-amber-400 text-slate-900 font-bold text-xs px-2.5 py-1 rounded cursor-pointer">
                 📸 แคปเต็มตาราง
               </button>
             </div>
@@ -832,7 +781,7 @@
             <h2 class="font-bold text-base text-[#1e4378]">👥 จัดการรายชื่อผู้รับผิดชอบและรูปโปรไฟล์เล็กๆ</h2>
             <p class="text-xs text-slate-500">อัปโหลดรูปภาพหรือแก้ไขชื่อเพื่อให้แสดงคู่กับชื่อในตารางรายงานรายวันสำหรับแคปจอ</p>
           </div>
-          <button onclick="addNewStaffMember()"
+          <button type="button" onclick="addNewStaffMember()"
             class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
             ➕ เพิ่มรายชื่อพนักงาน
           </button>
@@ -844,35 +793,34 @@
 
   </main>
 
-  <!-- MODAL 1: EDIT ENTRY HISTORY -->
-  <div id="historyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+  <!-- MODALS -->
+  <div id="historyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
       <div class="bg-[#1e4378] text-white px-5 py-3.5 flex items-center justify-between">
         <div>
           <h3 class="font-bold text-base" id="historyModalTitle">ประวัติการหยอดเบี้ย</h3>
           <p class="text-xs text-blue-200" id="historyModalSubtitle">วันที่ --/--/----</p>
         </div>
-        <button onclick="closeHistoryModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
+        <button type="button" onclick="closeHistoryModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
       </div>
       <div class="p-4 max-h-96 overflow-y-auto space-y-2.5" id="historyModalList"></div>
       <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center">
         <span class="text-xs text-slate-500">แก้ไขลงชีตแล้วรวมยอดใหม่ทันที</span>
-        <button onclick="closeHistoryModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+        <button type="button" onclick="closeHistoryModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
           ปิดหน้าต่าง
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: INLINE BANTER POPOVER MODAL -->
-  <div id="banterModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+  <div id="banterModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-slate-200">
       <div class="bg-gradient-to-r from-fuchsia-600 to-rose-600 text-white px-4 py-3 flex items-center justify-between">
         <div>
           <h3 class="font-bold text-sm" id="banterModalTitle">💬 ป้ายคำแซวหลังชื่อ</h3>
           <p class="text-[11px] text-fuchsia-100" id="banterModalSubtitle">วันที่ --/--/----</p>
         </div>
-        <button onclick="closeBanterModal()" class="text-white/80 hover:text-white text-lg font-bold px-1.5 cursor-pointer">✕</button>
+        <button type="button" onclick="closeBanterModal()" class="text-white/80 hover:text-white text-lg font-bold px-1.5 cursor-pointer">✕</button>
       </div>
       <form onsubmit="saveBanterFromModal(event)" class="p-4 space-y-3">
         <div>
@@ -904,12 +852,11 @@
     </div>
   </div>
 
-  <!-- MODAL 3: BACKUP / RESTORE / ROLLOVER DATA -->
-  <div id="dataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+  <div id="dataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="bg-[#1e4378] text-white px-5 py-3.5 flex items-center justify-between">
         <h3 class="font-bold text-base">💾 สำรองข้อมูล &amp; จัดการข้ามปี</h3>
-        <button onclick="closeDataModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
+        <button type="button" onclick="closeDataModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
       </div>
       <div class="p-5 space-y-3.5 text-sm">
         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-2">
@@ -917,18 +864,18 @@
           <p class="text-[11px] text-indigo-800 leading-relaxed">
             เมื่อขึ้นปีใหม่ ระบบจะเก็บข้อมูลปีเก่าไว้ดูย้อนหลังได้ตลอด และยกยอดผลงานจริงปีเก่าไปเป็น <strong>"ผลงานปีก่อน"</strong> ของปีใหม่อัตโนมัติ
           </p>
-          <button onclick="closeDataModal(); openRolloverModal();"
+          <button type="button" onclick="closeDataModal(); openRolloverModal();"
             class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-lg text-xs shadow transition cursor-pointer">
             🚀 ปิดปีปัจจุบัน &amp; เปิดปีถัดไป (Rollover Year)
           </button>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportToExcelWorkbook()"
+          <button type="button" onclick="exportToExcelWorkbook()"
             class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-lg text-xs shadow transition cursor-pointer">
             📥 โหลด Excel (.xlsx)
           </button>
-          <button onclick="exportBackupJson()"
+          <button type="button" onclick="exportBackupJson()"
             class="bg-slate-700 hover:bg-slate-800 text-white font-bold py-2.5 px-3 rounded-lg text-xs shadow transition cursor-pointer">
             ⬇️ สำรองไฟล์ (.json)
           </button>
@@ -940,7 +887,7 @@
             class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
         </div>
         <div class="border-t border-slate-200 pt-3">
-          <button onclick="resetToDefaultSeedData()"
+          <button type="button" onclick="resetToDefaultSeedData()"
             class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-2 rounded-lg text-xs transition cursor-pointer">
             🔄 รีเซ็ตกลับเป็นข้อมูลตั้งต้น (สาขานครสวรรค์ 2026)
           </button>
@@ -949,12 +896,11 @@
     </div>
   </div>
 
-  <!-- MODAL 4: YEAR ROLLOVER MODAL -->
-  <div id="rolloverModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+  <div id="rolloverModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="bg-gradient-to-r from-[#1e4378] to-indigo-700 text-white px-5 py-3.5 flex items-center justify-between">
         <h3 class="font-bold text-base">🗓️ ปิดปี &amp; เริ่มต้นปีงบประมาณใหม่</h3>
-        <button onclick="closeRolloverModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
+        <button type="button" onclick="closeRolloverModal()" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
       </div>
       <div class="p-5 space-y-3.5 text-xs">
         <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-950 space-y-1">
@@ -999,39 +945,33 @@
     </div>
   </div>
 
-  <!-- =========================================================================
-       EMBEDDED JAVASCRIPT: CONCURRENCY-SAFE DELTA SYNC + ADMIN 2-ROUND GUARD
-       ========================================================================= -->
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbybxvEU77KmZXInBEbc072E633NwRm95-c0pW5FZPbxKM7JaQHA_zIZHAWO72jaCpkH/exec';
     const STORAGE_KEY = 'nsw_premium_tracker_v3';
+    const FAILED_QUEUE_KEY = 'nsw_failed_delta_queue_v1';
 
     const THAI_MONTHS = [
       'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
       'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
     ];
-
-    const THAI_SHORT_MONTHS = [
-      'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
-      'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
-    ];
-
+    const THAI_SHORT_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     const SHORT_DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const SHORT_DAYS_TH = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
     const BANTER_STYLES = {
-      amber:   { label: 'เหลืองทอง', badgeClass: 'bg-amber-400 text-slate-950 border-amber-600 shadow-xs' },
-      rose:    { label: 'แดงชมพู',   badgeClass: 'bg-rose-600 text-white border-rose-800 shadow-xs' },
-      emerald: { label: 'เขียวมรกต', badgeClass: 'bg-emerald-500 text-white border-emerald-700 shadow-xs' },
-      fuchsia: { label: 'ม่วงบานเย็น', badgeClass: 'bg-fuchsia-600 text-white border-fuchsia-800 shadow-xs' },
-      cyan:    { label: 'ฟ้าสดใส',   badgeClass: 'bg-cyan-400 text-slate-950 border-cyan-600 shadow-xs' },
-      orange:  { label: 'ส้มจี๊ด',    badgeClass: 'bg-orange-500 text-white border-orange-700 shadow-xs' }
+      amber:   { label: 'เหลืองทอง',   badgeClass: 'bg-amber-400 text-slate-950 border-amber-600 shadow-sm' },
+      rose:    { label: 'แดงชมพู',     badgeClass: 'bg-rose-600 text-white border-rose-800 shadow-sm' },
+      emerald: { label: 'เขียวมรกต',   badgeClass: 'bg-emerald-500 text-white border-emerald-700 shadow-sm' },
+      fuchsia: { label: 'ม่วงบานเย็น', badgeClass: 'bg-fuchsia-600 text-white border-fuchsia-800 shadow-sm' },
+      cyan:    { label: 'ฟ้าสดใส',     badgeClass: 'bg-cyan-400 text-slate-950 border-cyan-600 shadow-sm' },
+      orange:  { label: 'ส้มจี๊ด',      badgeClass: 'bg-orange-500 text-white border-orange-700 shadow-sm' }
     };
 
     function createDefaultAvatar(label, bgHex) {
+      const safeLabel = String(label || '').replace(/[<>&"]/g, '');
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
         <rect width="64" height="64" rx="32" fill="${bgHex}"/>
-        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="24">${label}</text>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="24">${safeLabel}</text>
       </svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
@@ -1118,43 +1058,44 @@
     let currentBanterModalStaffId = null;
     let selectedBanterModalColor = 'amber';
     let chartInstances = { monthly: null, cumulative: null, stack: null };
+
     let isWritingSheet = false;
+    let isFetchingSheet = false;
+    let fetchRequestSeq = 0;
     let lastLocalEditTimestamp = 0;
     let lastServerUpdatedAt = '';
     let syncQueue = Promise.resolve();
     let pendingCounts = { entries: 0, admin: 0, banters: 0 };
     let pendingEntryIds = new Set();
     let deletedEntryIds = new Set();
-    const FAILED_QUEUE_KEY = 'nsw_failed_delta_queue_v1';
+    let pendingBanterKeys = new Set();
     let failedDeltaQueue = loadFailedQueue();
     let isRetryingQueue = false;
     let deletingEntryIds = new Set();
 
+    function num(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
     function getTotalPendingCount() {
       return pendingCounts.entries + pendingCounts.admin + pendingCounts.banters + failedDeltaQueue.length;
     }
-
     function getDeltaBucket(action) {
       if (action === 'addEntry' || action === 'updateEntry' || action === 'deleteEntry') return 'entries';
       if (action === 'saveAdminActual') return 'admin';
       if (action === 'saveBanter') return 'banters';
       return 'entries';
     }
-
     function loadFailedQueue() {
       try {
         const raw = localStorage.getItem(FAILED_QUEUE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
-      } catch (_) {
-        return [];
-      }
+      } catch (_) { return []; }
     }
-
     function saveFailedQueue() {
-      try {
-        localStorage.setItem(FAILED_QUEUE_KEY, JSON.stringify(failedDeltaQueue));
-      } catch (_) {}
+      try { localStorage.setItem(FAILED_QUEUE_KEY, JSON.stringify(failedDeltaQueue)); } catch (_) {}
     }
 
     function getActiveYear() {
@@ -1162,14 +1103,13 @@
       if (state.selectedDate) return Number(state.selectedDate.slice(0, 4));
       return 2026;
     }
-
     function ensureYearTargets(year) {
       const y = Number(year);
       if (!state.yearlyTargets) state.yearlyTargets = {};
       if (!state.yearlyTargets[y]) {
         state.yearlyTargets[y] = {
-          annualTarget: y === 2026 ? (Number(state.annualTarget) || 205000000) : 0,
-          annualCompanyTarget: y === 2026 ? (Number(state.annualCompanyTarget) || 206460405) : 0
+          annualTarget: y === 2026 ? (num(state.annualTarget) || 205000000) : 0,
+          annualCompanyTarget: y === 2026 ? (num(state.annualCompanyTarget) || 206460405) : 0
         };
       }
       if (y === getActiveYear()) {
@@ -1178,33 +1118,21 @@
       }
       return state.yearlyTargets[y];
     }
-
     function getAvailableYears() {
       const years = new Set([2026, 2027, 2028, 2029, 2030, getActiveYear()]);
-      Object.keys(state.monthlyConfigs || {}).forEach(k => {
-        const y = Number(k.slice(0, 4));
-        if (y >= 2020 && y <= 2050) years.add(y);
-      });
-      Object.keys(state.yearlyTargets || {}).forEach(k => {
-        const y = Number(k);
-        if (y >= 2020 && y <= 2050) years.add(y);
-      });
+      Object.keys(state.monthlyConfigs || {}).forEach(k => { const y = Number(k.slice(0, 4)); if (y >= 2020 && y <= 2050) years.add(y); });
+      Object.keys(state.yearlyTargets || {}).forEach(k => { const y = Number(k); if (y >= 2020 && y <= 2050) years.add(y); });
       return Array.from(years).sort((a, b) => a - b);
     }
-
     function renderYearSelector() {
       const sel = document.getElementById('activeYearSelect');
       if (!sel) return;
       const activeY = getActiveYear();
-      const years = getAvailableYears();
-      sel.innerHTML = years.map(y => `<option value="${y}" class="text-slate-900 font-bold">${y}</option>`).join('');
+      sel.innerHTML = getAvailableYears().map(y => `<option value="${y}" class="text-slate-900 font-bold">${y}</option>`).join('');
       sel.value = String(activeY);
     }
-
     function onActiveYearChange() {
-      const sel = document.getElementById('activeYearSelect');
-      if (!sel) return;
-      const newYear = Number(sel.value);
+      const newYear = Number(document.getElementById('activeYearSelect').value);
       state.activeYear = newYear;
       ensureYearTargets(newYear);
       if (state.selectedDate && Number(state.selectedDate.slice(0, 4)) !== newYear) {
@@ -1217,16 +1145,14 @@
       cacheLocalState();
       renderAll();
     }
-
     function setSyncStatus(text, colorClass = 'text-emerald-300') {
       const el = document.getElementById('cloudSyncStatus');
       if (!el) return;
       el.textContent = text;
       el.className = `bg-white/10 ${colorClass} px-2 py-0.5 rounded-full text-[11px] font-semibold`;
     }
-
     function cacheLocalState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
     function normalizeDateKey_(val) {
@@ -1236,22 +1162,18 @@
         if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return trimmed.slice(0, 10);
       }
       const d = new Date(val);
-      if (Number.isNaN(d.getTime())) return String(val).trim();
-      return toIsoDate(d);
+      return Number.isNaN(d.getTime()) ? String(val).trim() : toIsoDate(d);
     }
-
     function normalizeDailyEntriesMap_(entriesObj = {}) {
       const out = {};
       if (!entriesObj || typeof entriesObj !== 'object') return out;
       Object.keys(entriesObj).forEach(rawDate => {
         const key = normalizeDateKey_(rawDate);
         if (!key) return;
-        const list = Array.isArray(entriesObj[rawDate]) ? entriesObj[rawDate] : [];
-        out[key] = list;
+        out[key] = Array.isArray(entriesObj[rawDate]) ? entriesObj[rawDate] : [];
       });
       return out;
     }
-
     function getProtectedEntryIds_() {
       const ids = new Set([...pendingEntryIds, ...deletedEntryIds]);
       failedDeltaQueue.forEach(q => {
@@ -1267,42 +1189,34 @@
     function mergeDailyEntries(localEntries = {}, remoteEntries = {}) {
       const merged = {};
       const protectedIds = getProtectedEntryIds_();
-      const allDates = new Set([
-        ...Object.keys(remoteEntries || {}),
-        ...Object.keys(localEntries || {})
-      ]);
-
+      const allDates = new Set([...Object.keys(remoteEntries || {}), ...Object.keys(localEntries || {})]);
       allDates.forEach(dateKey => {
         const locList = Array.isArray(localEntries[dateKey]) ? localEntries[dateKey] : [];
         const remList = Array.isArray(remoteEntries[dateKey]) ? remoteEntries[dateKey] : [];
         const byId = new Map();
-
-        // 1. รับรายการจากชีตเป็นหลัก (รวมถึงการแก้ยอดจากเครื่องอื่น)
-        remList.forEach(item => {
-          if (!item || !item.id || deletedEntryIds.has(item.id)) return;
-          byId.set(item.id, item);
-        });
-
-        // 2. คงรายการที่กำลังค้างส่ง / แก้ไขในเครื่องนี้ไว้ไม่ให้ถูกรีเฟรชทับ
+        remList.forEach(item => { if (item && item.id && !deletedEntryIds.has(item.id)) byId.set(item.id, item); });
         locList.forEach(item => {
           if (!item || !item.id || deletedEntryIds.has(item.id)) return;
-          if (protectedIds.has(item.id) || !byId.has(item.id)) {
-            byId.set(item.id, item);
-          }
+          if (protectedIds.has(item.id) || !byId.has(item.id)) byId.set(item.id, item);
         });
-
         merged[dateKey] = Array.from(byId.values());
       });
-
       return merged;
     }
 
     function mergeDailyBanters(localBanters = {}, remoteBanters = {}) {
       const merged = {};
       const pendingBanterMap = new Map();
+
+      pendingBanterKeys.forEach(k => {
+        const [d, sId] = k.split('::');
+        const val = localBanters && localBanters[d] ? (localBanters[d][sId] || null) : null;
+        pendingBanterMap.set(k, val);
+      });
+
       failedDeltaQueue
         .filter(q => q.action === 'saveBanter' && q.delta && q.delta.date && q.delta.staffId)
-        .forEach(q => pendingBanterMap.set(`${q.delta.date}::${q.delta.staffId}`, q.delta.banter));
+        .forEach(q => pendingBanterMap.set(`${q.delta.date}::${q.delta.staffId}`, q.delta.banter || null));
 
       const allDates = new Set([
         ...Object.keys(remoteBanters || {}),
@@ -1311,9 +1225,7 @@
 
       allDates.forEach(dateKey => {
         const remDay = remoteBanters[dateKey] && typeof remoteBanters[dateKey] === 'object' ? remoteBanters[dateKey] : {};
-        const locDay = localBanters[dateKey] && typeof localBanters[dateKey] === 'object' ? localBanters[dateKey] : {};
         const nextDay = { ...remDay };
-
         pendingBanterMap.forEach((banterVal, key) => {
           const [d, sId] = key.split('::');
           if (d === dateKey) {
@@ -1321,17 +1233,8 @@
             else delete nextDay[sId];
           }
         });
-
-        // รักษาค่าที่เพิ่งแก้ไขในเครื่องขณะกำลังส่งคิว
-        if (pendingCounts.banters > 0) {
-          Object.keys(locDay).forEach(sId => {
-            if (locDay[sId]) nextDay[sId] = locDay[sId];
-          });
-        }
-
         if (Object.keys(nextDay).length > 0) merged[dateKey] = nextDay;
       });
-
       return merged;
     }
 
@@ -1341,10 +1244,7 @@
       failedDeltaQueue
         .filter(q => q.action === 'saveAdminActual' && q.delta && q.delta.date)
         .forEach(q => pendingAdminDates.add(q.delta.date));
-
-      pendingAdminDates.forEach(d => {
-        if (localAdmin && localAdmin[d]) merged[d] = localAdmin[d];
-      });
+      pendingAdminDates.forEach(d => { if (localAdmin && localAdmin[d]) merged[d] = localAdmin[d]; });
       return merged;
     }
 
@@ -1360,7 +1260,6 @@
       const sheetStaff = (Array.isArray(remoteState.staff) && remoteState.staff.length > 0)
         ? remoteState.staff
         : ((Array.isArray(state.staff) && state.staff.length > 0) ? state.staff : DEFAULT_SEED_STATE.staff);
-
       const sheetHolidays = (Array.isArray(remoteState.holidays) && remoteState.holidays.length > 0)
         ? remoteState.holidays
         : ((Array.isArray(state.holidays) && state.holidays.length > 0) ? state.holidays : DEFAULT_SEED_STATE.holidays);
@@ -1395,66 +1294,40 @@
     function parseGasPayload(rawText) {
       if (!rawText) return null;
       const trimmed = String(rawText).trim();
-      try {
-        return JSON.parse(trimmed);
-      } catch (_) {
+      try { return JSON.parse(trimmed); } catch (_) {
         const match = trimmed.match(/\{[\s\S]*\}/);
         if (match) return JSON.parse(match[0]);
         throw new Error('Response is not valid JSON');
       }
     }
 
-    async function fetchLatestAdminActuals_() {
-      if (!GAS_WEB_APP_URL) return false;
-      try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?action=getState&t=${Date.now()}&_ts=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow',
-          cache: 'no-store'
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = parseGasPayload(await res.text());
-        const remoteState = (data && data.state) ? data.state : (data && data.adminDailyActuals ? data : null);
-        if (remoteState && remoteState.adminDailyActuals && typeof remoteState.adminDailyActuals === 'object') {
-          state.adminDailyActuals = mergeAdminActuals(state.adminDailyActuals, remoteState.adminDailyActuals);
-          const serverUpdatedAt = (data && data.updatedAt) || remoteState.updatedAt || '';
-          if (serverUpdatedAt) lastServerUpdatedAt = serverUpdatedAt;
-          cacheLocalState();
-          return true;
-        }
-      } catch (err) {
-        console.warn('Force fetch admin actuals failed, using cached values:', err);
-      }
-      return false;
-    }
-
     async function fetchFromGoogleAppsScript(showAlert = false) {
-      if (!GAS_WEB_APP_URL || isWritingSheet || getTotalPendingCount() > 0) {
+      if (!GAS_WEB_APP_URL) return;
+      if (isWritingSheet || isFetchingSheet) {
         if (showAlert && getTotalPendingCount() > 0) {
           setSyncStatus(`⏳ ส่งคิวค้าง ${getTotalPendingCount()} รายการ...`, 'text-amber-300');
           await retryFailedQueue();
         }
         return;
       }
-      if (!showAlert && (Date.now() - lastLocalEditTimestamp < 2500)) return;
+      if (!showAlert && (getTotalPendingCount() > 0 || (Date.now() - lastLocalEditTimestamp < 2500))) return;
 
+      const reqSeq = ++fetchRequestSeq;
+      isFetchingSheet = true;
       if (showAlert) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
+
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?action=getState&t=${Date.now()}&_ts=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow',
-          cache: 'no-store'
+          method: 'GET', redirect: 'follow', cache: 'no-store'
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const rawText = await res.text();
-        const data = parseGasPayload(rawText);
-
+        const data = parseGasPayload(await res.text());
+        if (reqSeq !== fetchRequestSeq) return;
         if (!showAlert && (getTotalPendingCount() > 0 || (Date.now() - lastLocalEditTimestamp < 2500))) return;
 
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
         const remoteUpdatedAt = (data && data.updatedAt) || (remoteState && remoteState.updatedAt) || '';
 
-        // ใช้ lastServerUpdatedAt (เวลาฝั่งเซิร์ฟเวอร์) ป้องกันปัญหานาฬิกาเครื่องเหลื่อมเมื่อแอดมินแก้ 2 รอบ
         if (!showAlert && remoteUpdatedAt && lastServerUpdatedAt && remoteUpdatedAt === lastServerUpdatedAt) {
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ล่าสุดแล้ว (${nowTime})`, 'text-emerald-300');
@@ -1463,26 +1336,26 @@
 
         if (remoteState && applyRemoteStateFromSheet(remoteState, showAlert === true)) {
           if (remoteUpdatedAt) lastServerUpdatedAt = remoteUpdatedAt;
-          if (showAlert) renderAll();
-          else renderActiveTabOnly();
+          if (showAlert) renderAll(); else renderActiveTabOnly();
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ซิงค์จากชีตแล้ว (${nowTime})`, 'text-emerald-300');
           if (showAlert) alert('ดึงข้อมูลล่าสุดจากชีตและรวมยอดเรียบร้อยแล้วครับ!');
         } else if (showAlert) {
-          await writeActionToSheet('saveState', { state: state });
+          await writeActionToSheet('saveState', { state }, { includeEntries: true });
           setSyncStatus('🟢 เชื่อมต่อชีตแล้ว', 'text-emerald-300');
         }
       } catch (err) {
         console.warn('Sheet fetch fallback to local cache:', err);
         setSyncStatus('⚠️ ออฟไลน์ (ใช้แคชในเครื่อง)', 'text-amber-300');
         if (showAlert) alert('ไม่สามารถเชื่อมต่อชีตได้ชั่วคราว กำลังใช้ข้อมูลแคชในเครื่องครับ');
+      } finally {
+        isFetchingSheet = false;
       }
     }
 
     async function sendSingleDelta_(action, delta) {
       const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        redirect: 'follow',
+        method: 'POST', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, ...delta })
       });
@@ -1492,14 +1365,11 @@
         throw new Error((data && (data.error || data.message)) || 'Sheet write failed');
       }
       const serverUpdatedAt = (data && (data.savedAt || data.updatedAt || (data.state && data.state.updatedAt))) || '';
-      if (serverUpdatedAt) {
-        lastServerUpdatedAt = serverUpdatedAt;
-        state.updatedAt = serverUpdatedAt;
-        cacheLocalState();
-      }
+      if (serverUpdatedAt) { lastServerUpdatedAt = serverUpdatedAt; state.updatedAt = serverUpdatedAt; cacheLocalState(); }
       if (action === 'deleteEntry' && delta.entryId) deletedEntryIds.delete(delta.entryId);
       const eid = delta.entryId || (delta.entry && delta.entry.id);
       if (eid) pendingEntryIds.delete(eid);
+      if (action === 'saveBanter' && delta.date && delta.staffId) pendingBanterKeys.delete(`${delta.date}::${delta.staffId}`);
       return data;
     }
 
@@ -1508,6 +1378,7 @@
       const eid = delta.entryId || (delta.entry && delta.entry.id);
       if (action === 'deleteEntry' && delta.entryId) deletedEntryIds.add(delta.entryId);
       if (eid && action !== 'deleteEntry') pendingEntryIds.add(eid);
+      if (action === 'saveBanter' && delta.date && delta.staffId) pendingBanterKeys.add(`${delta.date}::${delta.staffId}`);
 
       pendingCounts[bucket] += 1;
       cacheLocalState();
@@ -1553,19 +1424,13 @@
       if (isRetryingQueue || failedDeltaQueue.length === 0 || !GAS_WEB_APP_URL) return;
       isRetryingQueue = true;
       setSyncStatus(`⏳ กำลังส่งคิวค้าง (${failedDeltaQueue.length})...`, 'text-amber-300');
-
       const remaining = [];
       for (const item of failedDeltaQueue) {
-        try {
-          await sendSingleDelta_(item.action, item.delta);
-        } catch (_) {
-          remaining.push(item);
-        }
+        try { await sendSingleDelta_(item.action, item.delta); } catch (_) { remaining.push(item); }
       }
       failedDeltaQueue = remaining;
       saveFailedQueue();
       isRetryingQueue = false;
-
       if (failedDeltaQueue.length === 0) {
         const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
         setSyncStatus(`🟢 ส่งคิวค้างครบแล้ว (${nowTime})`, 'text-emerald-300');
@@ -1575,7 +1440,8 @@
       }
     }
 
-    async function writeActionToSheet(action, payload = {}) {
+    async function writeActionToSheet(action, payload = {}, options = {}) {
+      const includeEntries = options.includeEntries === true || action === 'saveState';
       lastLocalEditTimestamp = Date.now();
       cacheLocalState();
       if (!GAS_WEB_APP_URL) return { ok: true, state: state };
@@ -1584,13 +1450,12 @@
       setSyncStatus('⏳ กำลังลงตัวเลขในชีต...', 'text-amber-300');
       try {
         const snapshot = { ...state, updatedAt: new Date().toISOString() };
-        delete snapshot.dailyEntries;
+        if (!includeEntries) delete snapshot.dailyEntries;
 
         const res = await fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          redirect: 'follow',
+          method: 'POST', redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, ...payload, state: snapshot })
+          body: JSON.stringify({ action, ...payload, skipEntries: !includeEntries, state: snapshot })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = parseGasPayload(await res.text());
@@ -1619,47 +1484,38 @@
       const list = (state.dailyEntries && state.dailyEntries[dateIso]) || [];
       return Array.isArray(list) ? list : [];
     }
-
     function sumStaffDailyFromSheet(dateIso, staffId) {
       const entries = getSheetDailyEntries(dateIso).filter(e => e && e.staffId === staffId);
-      const newSum = entries.filter(e => e.type === 'new').reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
-      const renewSum = entries.filter(e => e.type === 'renew').reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
+      const newSum = entries.filter(e => e.type === 'new').reduce((acc, cur) => acc + num(cur.amount), 0);
+      const renewSum = entries.filter(e => e.type === 'renew').reduce((acc, cur) => acc + num(cur.amount), 0);
       return { new: newSum, renew: renewSum, total: newSum + renewSum, count: entries.length };
     }
-
     function sumStaffMonthTotalsFromSheet(monthKey) {
       const totals = {};
       (state.staff || []).forEach(s => { totals[s.id] = 0; });
       Object.entries(state.dailyEntries || {}).forEach(([dKey, list]) => {
         if (dKey.startsWith(monthKey) && Array.isArray(list)) {
-          list.forEach(item => {
-            if (item && totals[item.staffId] !== undefined) totals[item.staffId] += Number(item.amount) || 0;
-          });
+          list.forEach(item => { if (item && totals[item.staffId] !== undefined) totals[item.staffId] += num(item.amount); });
         }
       });
       return totals;
     }
-
     function sumAdminActualsFromSheet(monthKey, upToIsoDate = null) {
-      let newSum = 0;
-      let renewSum = 0;
+      let newSum = 0, renewSum = 0;
       Object.entries(state.adminDailyActuals || {}).forEach(([dateStr, val]) => {
-        if (dateStr.startsWith(monthKey)) {
-          if (!upToIsoDate || dateStr <= upToIsoDate) {
-            newSum += Number(val && val.new) || 0;
-            renewSum += Number(val && val.renew) || 0;
-          }
+        if (dateStr.startsWith(monthKey) && (!upToIsoDate || dateStr <= upToIsoDate)) {
+          newSum += num(val && val.new);
+          renewSum += num(val && val.renew);
         }
       });
       return { new: newSum, renew: renewSum, total: newSum + renewSum };
     }
-
     function getEffectiveMonthActualsFromSheet(monthKey) {
       const cfg = ensureMonthConfig(monthKey);
       const adminSum = sumAdminActualsFromSheet(monthKey);
       if (cfg.locked) {
-        const lNew = Number(cfg.lockedActualNew) || 0;
-        const lRenew = Number(cfg.lockedActualRenew) || 0;
+        const lNew = num(cfg.lockedActualNew);
+        const lRenew = num(cfg.lockedActualRenew);
         return { new: lNew, renew: lRenew, total: lNew + lRenew };
       }
       return adminSum;
@@ -1675,18 +1531,13 @@
             ...parsed,
             activeYear: parsed.activeYear || Number((parsed.selectedDate || '2026-12-09').slice(0, 4)),
             yearlyTargets: parsed.yearlyTargets || {
-              2026: {
-                annualTarget: Number(parsed.annualTarget) || 205000000,
-                annualCompanyTarget: Number(parsed.annualCompanyTarget) || 206460405
-              }
+              2026: { annualTarget: num(parsed.annualTarget) || 205000000, annualCompanyTarget: num(parsed.annualCompanyTarget) || 206460405 }
             },
             dailyBanters: parsed.dailyBanters || {},
             monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(parsed.monthlyConfigs || {}) }
           };
         }
-      } catch (e) {
-        console.error('Failed to load state:', e);
-      }
+      } catch (e) { console.error('Failed to load state:', e); }
       const seed = JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
       seed.activeYear = 2026;
       seed.yearlyTargets = { 2026: { annualTarget: seed.annualTarget, annualCompanyTarget: seed.annualCompanyTarget } };
@@ -1695,66 +1546,40 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
-
-    function formatMoney(val) {
-      return (Number(val) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
+    function formatMoney(val) { return num(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function formatCompactMoney(val) {
-      const num = Number(val) || 0;
-      if (Math.abs(num) >= 1000000) return (num / 1000000).toFixed(2) + 'M';
-      if (Math.abs(num) >= 1000) return (num / 1000).toFixed(0) + 'K';
-      return num.toFixed(0);
+      const n = num(val);
+      if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+      if (Math.abs(n) >= 1000) return (n / 1000).toFixed(0) + 'K';
+      return n.toFixed(0);
     }
-
     function formatDateDMY(isoStr) {
-      if (!isoStr) return '';
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}/.test(isoStr)) return '';
       const [y, m, d] = isoStr.split('-');
       return `${d}/${m}/${y}`;
     }
-
-    function parseIsoDate(isoStr) {
-      const [y, m, d] = isoStr.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
+    function parseIsoDate(isoStr) { const [y, m, d] = isoStr.split('-').map(Number); return new Date(y, m - 1, d); }
     function toIsoDate(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
     }
-
-    function isHoliday(isoStr) { return state.holidays.some(h => h.date === isoStr); }
-
-    function isWorkingDay(isoStr) {
-      const dow = parseIsoDate(isoStr).getDay();
-      return dow !== 0 && dow !== 6 && !isHoliday(isoStr);
-    }
-
+    function isHoliday(isoStr) { return (state.holidays || []).some(h => h.date === isoStr); }
+    function isWorkingDay(isoStr) { const dow = parseIsoDate(isoStr).getDay(); return dow !== 0 && dow !== 6 && !isHoliday(isoStr); }
     function getPrevWorkingDayIso(isoStr) {
       const dt = parseIsoDate(isoStr);
-      for (let i = 0; i < 60; i++) {
-        dt.setDate(dt.getDate() - 1);
-        const c = toIsoDate(dt);
-        if (isWorkingDay(c)) return c;
-      }
+      for (let i = 0; i < 60; i++) { dt.setDate(dt.getDate() - 1); const c = toIsoDate(dt); if (isWorkingDay(c)) return c; }
       return toIsoDate(dt);
     }
-
     function getNextWorkingDayIso(isoStr) {
       const dt = parseIsoDate(isoStr);
-      for (let i = 0; i < 60; i++) {
-        dt.setDate(dt.getDate() + 1);
-        const c = toIsoDate(dt);
-        if (isWorkingDay(c)) return c;
-      }
+      for (let i = 0; i < 60; i++) { dt.setDate(dt.getDate() + 1); const c = toIsoDate(dt); if (isWorkingDay(c)) return c; }
       return toIsoDate(dt);
     }
-
     function getMonthWorkdays(year, monthIndex0) {
       const daysInMonth = new Date(year, monthIndex0 + 1, 0).getDate();
       const list = [];
@@ -1764,15 +1589,10 @@
       }
       return list;
     }
-
-    function getMonthKey(isoStr) { return isoStr.slice(0, 7); }
-
+    function getMonthKey(isoStr) { return String(isoStr || '').slice(0, 7); }
     function ensureMonthConfig(monthKey) {
       if (!state.monthlyConfigs[monthKey]) {
-        state.monthlyConfigs[monthKey] = {
-          locked: false, companyTarget: 0, lastYearActual: 0,
-          newTarget: 0, renewTarget: 0, lockedActualNew: 0, lockedActualRenew: 0
-        };
+        state.monthlyConfigs[monthKey] = { locked: false, companyTarget: 0, lastYearActual: 0, newTarget: 0, renewTarget: 0, lockedActualNew: 0, lockedActualRenew: 0 };
       }
       return state.monthlyConfigs[monthKey];
     }
@@ -1781,28 +1601,16 @@
       activeTab = tabName;
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('border-amber-400', 'text-white', 'font-semibold');
         btn.classList.add('border-transparent', 'text-blue-200', 'font-medium');
       });
       const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-      if (activeBtn) {
-        activeBtn.classList.remove('border-transparent', 'text-blue-200', 'font-medium');
-        activeBtn.classList.add('border-amber-400', 'text-white', 'font-semibold');
-      }
-
+      if (activeBtn) { activeBtn.classList.remove('border-transparent', 'text-blue-200', 'font-medium'); activeBtn.classList.add('border-amber-400', 'text-white', 'font-semibold'); }
       updateScreenshotBannerTitle();
       if (tabName === 'weekly') renderWeeklyTab();
       if (tabName === 'annual') renderAnnualTab();
-      if (tabName === 'charts') {
-        renderChartsTab();
-        setTimeout(() => {
-          if (chartInstances.monthly) chartInstances.monthly.resize();
-          if (chartInstances.cumulative) chartInstances.cumulative.resize();
-          if (chartInstances.stack) chartInstances.stack.resize();
-        }, 60);
-      }
+      if (tabName === 'charts') { renderChartsTab(); setTimeout(() => { Object.values(chartInstances).forEach(c => c && c.resize()); }, 60); }
       if (tabName === 'holidays') renderHolidaysTab();
       if (tabName === 'staff') renderStaffTab();
     }
@@ -1823,13 +1631,7 @@
     function toggleScreenshotMode() {
       document.body.classList.toggle('screenshot-mode');
       updateScreenshotBannerTitle();
-      if (activeTab === 'charts') {
-        setTimeout(() => {
-          if (chartInstances.monthly) chartInstances.monthly.resize();
-          if (chartInstances.cumulative) chartInstances.cumulative.resize();
-          if (chartInstances.stack) chartInstances.stack.resize();
-        }, 100);
-      }
+      if (activeTab === 'charts') setTimeout(() => { Object.values(chartInstances).forEach(c => c && c.resize()); }, 100);
     }
 
     async function downloadActiveTablePng() {
@@ -1846,10 +1648,7 @@
         link.click();
       } catch (err) {
         alert('ไม่สามารถสร้างรูปอัตโนมัติได้ กรุณาใช้ปุ่มแคปหน้าจอของอุปกรณ์แทนครับ');
-      } finally {
-        btn.innerHTML = origHtml;
-        btn.disabled = false;
-      }
+      } finally { btn.innerHTML = origHtml; btn.disabled = false; }
     }
 
     function onDailyDateChange() {
@@ -1857,22 +1656,16 @@
       if (!val) return;
       state.selectedDate = val;
       const y = Number(val.slice(0, 4));
-      if (y && y !== getActiveYear()) {
-        state.activeYear = y;
-        ensureYearTargets(y);
-        renderYearSelector();
-      }
+      if (y && y !== getActiveYear()) { state.activeYear = y; ensureYearTargets(y); renderYearSelector(); }
       cacheLocalState();
       renderDailyTab(true);
     }
-
     function shiftDailyWorkDate(direction) {
       state.selectedDate = direction < 0 ? getPrevWorkingDayIso(state.selectedDate) : getNextWorkingDayIso(state.selectedDate);
       document.getElementById('dailyDateInput').value = state.selectedDate;
       cacheLocalState();
       renderDailyTab(true);
     }
-
     function setTodayDailyDate() {
       let targetIso = toIsoDate(new Date());
       if (!isWorkingDay(targetIso)) targetIso = getPrevWorkingDayIso(targetIso);
@@ -1888,16 +1681,11 @@
       const type = document.querySelector('input[name="entryType"]:checked').value;
       const amount = parseFloat(document.getElementById('entryAmountInput').value);
       const note = document.getElementById('entryNoteInput').value.trim();
-
-      if (isNaN(amount) || amount === 0) {
-        alert('กรุณากรอกจำนวนเบี้ยประกันภัยที่ถูกต้อง');
-        return;
-      }
+      if (!Number.isFinite(amount) || amount === 0) { alert('กรุณากรอกจำนวนเบี้ยประกันภัยที่ถูกต้อง'); return; }
 
       const btn = document.getElementById('btnAddStaffEntry');
       const origHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳ กำลังบันทึกลงชีต...</span>';
+      btn.disabled = true; btn.innerHTML = '<span>⏳ กำลังบันทึกลงชีต...</span>';
 
       const dateKey = state.selectedDate;
       const newEntry = {
@@ -1905,15 +1693,14 @@
         staffId, type, amount, note,
         timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
       };
-
       if (!state.dailyEntries[dateKey]) state.dailyEntries[dateKey] = [];
       state.dailyEntries[dateKey].push(newEntry);
 
+      cacheLocalState();
       renderDailyTab();
       document.getElementById('entryAmountInput').value = '';
       document.getElementById('entryNoteInput').value = '';
-      btn.disabled = false;
-      btn.innerHTML = origHtml;
+      btn.disabled = false; btn.innerHTML = origHtml;
 
       enqueueSheetDelta('addEntry', { date: dateKey, entry: newEntry });
     }
@@ -1923,8 +1710,8 @@
       let newSum = 0, renewSum = 0, lastDate = null;
       Object.entries(state.adminDailyActuals || {}).forEach(([d, val]) => {
         if (d.startsWith(monthKey) && d < dateIso) {
-          newSum += Number(val && val.new) || 0;
-          renewSum += Number(val && val.renew) || 0;
+          newSum += num(val && val.new);
+          renewSum += num(val && val.renew);
           if (!lastDate || d > lastDate) lastDate = d;
         }
       });
@@ -1936,10 +1723,10 @@
       const btnMtd = document.getElementById('btnModeMtd');
       const btnDaily = document.getElementById('btnModeDaily');
       if (mode === 'mtd') {
-        btnMtd.className = 'px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-xs cursor-pointer transition';
+        btnMtd.className = 'px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-sm cursor-pointer transition';
         btnDaily.className = 'px-2.5 py-1 rounded-md text-amber-100 hover:text-white cursor-pointer transition';
       } else {
-        btnDaily.className = 'px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-xs cursor-pointer transition';
+        btnDaily.className = 'px-2.5 py-1 rounded-md bg-white text-amber-900 shadow-sm cursor-pointer transition';
         btnMtd.className = 'px-2.5 py-1 rounded-md text-amber-100 hover:text-white cursor-pointer transition';
       }
       populateAdminInputsForDate(state.selectedDate, true);
@@ -1956,7 +1743,7 @@
       const previewBox = document.getElementById('adminNetPreviewBox');
       document.getElementById('adminPreviewDateLabel').textContent = formatDateDMY(dateIso);
 
-      const isEditingAdminInputs = !force && (document.activeElement === newEl || document.activeElement === renewEl);
+      const isEditing = !force && (document.activeElement === newEl || document.activeElement === renewEl);
 
       if (adminInputMode === 'mtd') {
         newLabel.textContent = 'ยอดสะสม New ถึงวันนี้ (บาท)';
@@ -1964,25 +1751,20 @@
         const prevDateText = prevCum.lastDate ? `ถึง ${formatDateDMY(prevCum.lastDate)}` : 'ก่อนหน้าในเดือนนี้';
         prevInfo.innerHTML = `ยอดสะสมก่อนหน้า (${prevDateText}): <strong class="text-emerald-700">New ${formatMoney(prevCum.new)}</strong> | <strong class="text-sky-700">Renew ${formatMoney(prevCum.renew)}</strong>`;
         previewBox.classList.remove('hidden');
-
-        if (!isEditingAdminInputs) {
-          if (adminDay && (adminDay.new !== '' || adminDay.renew !== '')) {
-            newEl.value = (prevCum.new + (Number(adminDay.new) || 0)).toFixed(2);
-            renewEl.value = (prevCum.renew + (Number(adminDay.renew) || 0)).toFixed(2);
-          } else {
-            newEl.value = '';
-            renewEl.value = '';
-          }
+        if (!isEditing) {
+          if (adminDay && (adminDay.new !== undefined || adminDay.renew !== undefined)) {
+            newEl.value = (prevCum.new + num(adminDay.new)).toFixed(2);
+            renewEl.value = (prevCum.renew + num(adminDay.renew)).toFixed(2);
+          } else { newEl.value = ''; renewEl.value = ''; }
         }
       } else {
         newLabel.textContent = 'ผลจริง New สุทธิวันนี้ (บาท)';
         renewLabel.textContent = 'ผลจริง Renew สุทธิวันนี้ (บาท)';
         prevInfo.textContent = '* กรอกยอดเฉพาะของวันนี้ ระบบจะบันทึกลงชีตและรวมเข้ายอดสะสมเดือนให้อัตโนมัติ';
         previewBox.classList.add('hidden');
-
-        if (!isEditingAdminInputs) {
-          newEl.value = (adminDay && adminDay.new !== '') ? adminDay.new : '';
-          renewEl.value = (adminDay && adminDay.renew !== '') ? adminDay.renew : '';
+        if (!isEditing) {
+          newEl.value = (adminDay && adminDay.new !== undefined) ? adminDay.new : '';
+          renewEl.value = (adminDay && adminDay.renew !== undefined) ? adminDay.renew : '';
         }
       }
       updateAdminCalcPreview();
@@ -1995,7 +1777,6 @@
       const rawRenew = document.getElementById('adminRenewInput').value;
       const netNew = rawNew !== '' ? (parseFloat(rawNew) || 0) - prevCum.new : 0;
       const netRenew = rawRenew !== '' ? (parseFloat(rawRenew) || 0) - prevCum.renew : 0;
-
       const netNewEl = document.getElementById('adminPreviewNetNew');
       const netRenewEl = document.getElementById('adminPreviewNetRenew');
       netNewEl.textContent = formatMoney(netNew);
@@ -2007,10 +1788,7 @@
     function copyStaffSumToAdmin() {
       const entries = getSheetDailyEntries(state.selectedDate);
       let sumNew = 0, sumRenew = 0;
-      entries.forEach(item => {
-        if (item.type === 'new') sumNew += Number(item.amount) || 0;
-        if (item.type === 'renew') sumRenew += Number(item.amount) || 0;
-      });
+      entries.forEach(item => { if (item.type === 'new') sumNew += num(item.amount); if (item.type === 'renew') sumRenew += num(item.amount); });
       if (adminInputMode === 'mtd') {
         const prevCum = getPrevAdminMonthCum(state.selectedDate);
         document.getElementById('adminNewInput').value = (prevCum.new + sumNew).toFixed(2);
@@ -2023,72 +1801,65 @@
     }
 
     async function saveAdminActuals() {
-      const inputNew = parseFloat(document.getElementById('adminNewInput').value) || 0;
-      const inputRenew = parseFloat(document.getElementById('adminRenewInput').value) || 0;
-
-      let netNew = inputNew;
-      let netRenew = inputRenew;
-
-      if (adminInputMode === 'mtd') {
-        setSyncStatus('⏳ กำลังดึงยอดสะสมล่าสุดก่อนคำนวณ...', 'text-amber-300');
-        await fetchLatestAdminActuals_();
-        const prevCum = getPrevAdminMonthCum(state.selectedDate);
-        netNew = Math.round((inputNew - prevCum.new) * 100) / 100;
-        netRenew = Math.round((inputRenew - prevCum.renew) * 100) / 100;
+      const btn = document.getElementById('btnSaveAdminActuals');
+      if (btn) btn.disabled = true;
+      try {
+        const inputNew = parseFloat(document.getElementById('adminNewInput').value) || 0;
+        const inputRenew = parseFloat(document.getElementById('adminRenewInput').value) || 0;
+        let netNew = inputNew, netRenew = inputRenew;
+        if (adminInputMode === 'mtd') {
+          const prevCum = getPrevAdminMonthCum(state.selectedDate);
+          netNew = Math.round((inputNew - prevCum.new) * 100) / 100;
+          netRenew = Math.round((inputRenew - prevCum.renew) * 100) / 100;
+        }
+        state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
+        cacheLocalState();
+        renderDailyTab(true);
+        enqueueSheetDelta('saveAdminActual', { date: state.selectedDate, new: netNew, renew: netRenew });
+      } finally {
+        if (btn) btn.disabled = false;
       }
-      state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
-
-      renderDailyTab(true);
-      enqueueSheetDelta('saveAdminActual', { date: state.selectedDate, new: netNew, renew: netRenew });
     }
 
     function renderWeeklySportGauge(dateIso) {
       const arc = document.getElementById('gaugeTotalArc');
       if (!arc) return;
-
       const dt = parseIsoDate(dateIso);
-      const monthKey = getMonthKey(dateIso);
-      const cfg = ensureMonthConfig(monthKey);
+      const cfg = ensureMonthConfig(getMonthKey(dateIso));
       const totalWorkdays = getMonthWorkdays(dt.getFullYear(), dt.getMonth()).length;
-      const weeks = getWeeksForMonth(dt.getFullYear(), dt.getMonth());
-      const currentWeek = weeks.find(w => w.allDates.includes(dateIso));
+      const currentWeek = getWeeksForMonth(dt.getFullYear(), dt.getMonth()).find(w => w.allDates.includes(dateIso));
       if (!currentWeek) return;
 
       const ratio = totalWorkdays > 0 ? (currentWeek.workDates.length / totalWorkdays) : 0;
-      const targetNew = (Number(cfg.newTarget) || 0) * ratio;
-      const targetRenew = (Number(cfg.renewTarget) || 0) * ratio;
+      const targetNew = num(cfg.newTarget) * ratio;
+      const targetRenew = num(cfg.renewTarget) * ratio;
       const targetTotal = targetNew + targetRenew;
 
       let actNew = 0, actRenew = 0;
       currentWeek.allDates.forEach(d => {
         if (d < dateIso && state.adminDailyActuals && state.adminDailyActuals[d]) {
-          actNew += Number(state.adminDailyActuals[d].new) || 0;
-          actRenew += Number(state.adminDailyActuals[d].renew) || 0;
+          actNew += num(state.adminDailyActuals[d].new);
+          actRenew += num(state.adminDailyActuals[d].renew);
         } else if (d === dateIso) {
           getSheetDailyEntries(d).forEach(item => {
-            if (item.type === 'new') actNew += Number(item.amount) || 0;
-            if (item.type === 'renew') actRenew += Number(item.amount) || 0;
+            if (item.type === 'new') actNew += num(item.amount);
+            if (item.type === 'renew') actRenew += num(item.amount);
           });
         }
       });
       const actTotal = actNew + actRenew;
-
       const pctTotal = targetTotal > 0 ? (actTotal / targetTotal) * 100 : 0;
       const pctNew = targetNew > 0 ? (actNew / targetNew) * 100 : 0;
       const pctRenew = targetRenew > 0 ? (actRenew / targetRenew) * 100 : 0;
 
       const clampedTotal = Math.max(0, Math.min(100, pctTotal));
       arc.style.strokeDashoffset = (251.33 * (1 - clampedTotal / 100)).toFixed(2);
-      const angle = -90 + (clampedTotal / 100) * 180;
-      document.getElementById('gaugeNeedleGroup').style.transform = `rotate(${angle.toFixed(1)}deg)`;
-
+      document.getElementById('gaugeNeedleGroup').style.transform = `rotate(${(-90 + (clampedTotal / 100) * 180).toFixed(1)}deg)`;
       document.getElementById('gaugeWeekLabel').textContent = `WEEK ${currentWeek.weekNum} • ${formatDateDMY(currentWeek.startDate).slice(0,5)}-${formatDateDMY(currentWeek.endDate).slice(0,5)}`;
       document.getElementById('gaugeTotalPctText').textContent = `${pctTotal.toFixed(1)}%`;
       document.getElementById('gaugeTotalSubText').textContent = `${formatCompactMoney(actTotal)} / ${formatCompactMoney(targetTotal)}`;
-
       document.getElementById('gaugeNewText').textContent = `${pctNew.toFixed(1)}% (${formatCompactMoney(actNew)})`;
       document.getElementById('gaugeNewBar').style.width = `${Math.max(0, Math.min(100, pctNew)).toFixed(1)}%`;
-
       document.getElementById('gaugeRenewText').textContent = `${pctRenew.toFixed(1)}% (${formatCompactMoney(actRenew)})`;
       document.getElementById('gaugeRenewBar').style.width = `${Math.max(0, Math.min(100, pctRenew)).toFixed(1)}%`;
     }
@@ -2098,44 +1869,23 @@
       const person = state.staff.find(s => s.id === staffId);
       const dateKey = state.selectedDate;
       const existing = ((state.dailyBanters && state.dailyBanters[dateKey]) || {})[staffId] || { text: '', color: 'amber' };
-
       document.getElementById('banterModalTitle').textContent = `💬 คำแซวหลังชื่อ: ${person ? person.name : ''}`;
       document.getElementById('banterModalSubtitle').textContent = `แสดงเฉพาะวันที่ ${formatDateDMY(dateKey)}`;
       document.getElementById('banterModalTextInput').value = existing.text || '';
       selectedBanterModalColor = existing.color || 'amber';
       renderBanterModalColorPicker();
-
       const modal = document.getElementById('banterModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       setTimeout(() => document.getElementById('banterModalTextInput').focus(), 50);
     }
-
-    function closeBanterModal() {
-      currentBanterModalStaffId = null;
-      const modal = document.getElementById('banterModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function selectBanterModalColor(colorKey) {
-      selectedBanterModalColor = colorKey;
-      renderBanterModalColorPicker();
-    }
-
+    function closeBanterModal() { currentBanterModalStaffId = null; const m = document.getElementById('banterModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function selectBanterModalColor(colorKey) { selectedBanterModalColor = colorKey; renderBanterModalColorPicker(); }
     function renderBanterModalColorPicker() {
-      const container = document.getElementById('banterModalColorPicker');
-      container.innerHTML = Object.entries(BANTER_STYLES).map(([key, cfg]) => {
+      document.getElementById('banterModalColorPicker').innerHTML = Object.entries(BANTER_STYLES).map(([key, cfg]) => {
         const isSelected = selectedBanterModalColor === key;
-        return `
-          <button type="button" onclick="selectBanterModalColor('${key}')"
-            class="px-2 py-1.5 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${cfg.badgeClass} ${isSelected ? 'ring-2 ring-offset-1 ring-slate-900 scale-[1.02]' : 'opacity-75 hover:opacity-100'}">
-            ${isSelected ? '✓ ' : ''}${cfg.label}
-          </button>
-        `;
+        return `<button type="button" onclick="selectBanterModalColor('${key}')" class="px-2 py-1.5 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${cfg.badgeClass} ${isSelected ? 'ring-2 ring-offset-1 ring-slate-900 scale-[1.02]' : 'opacity-75 hover:opacity-100'}">${isSelected ? '✓ ' : ''}${cfg.label}</button>`;
       }).join('');
     }
-
     async function saveBanterFromModal(e) {
       e.preventDefault();
       if (!currentBanterModalStaffId) return;
@@ -2144,16 +1894,14 @@
       if (!state.dailyBanters[dateKey]) state.dailyBanters[dateKey] = {};
       const trimmed = document.getElementById('banterModalTextInput').value.trim();
       const banterPayload = trimmed ? { text: trimmed, color: selectedBanterModalColor } : null;
-
       if (!banterPayload) delete state.dailyBanters[dateKey][currentBanterModalStaffId];
       else state.dailyBanters[dateKey][currentBanterModalStaffId] = banterPayload;
-
       const targetStaffId = currentBanterModalStaffId;
       closeBanterModal();
+      cacheLocalState();
       renderDailyTab();
       enqueueSheetDelta('saveBanter', { date: dateKey, staffId: targetStaffId, banter: banterPayload });
     }
-
     async function clearSingleBanterFromModal() {
       if (!currentBanterModalStaffId) return;
       const dateKey = state.selectedDate;
@@ -2161,22 +1909,17 @@
       if (state.dailyBanters && state.dailyBanters[dateKey] && state.dailyBanters[dateKey][targetStaffId]) {
         delete state.dailyBanters[dateKey][targetStaffId];
         closeBanterModal();
+        cacheLocalState();
         renderDailyTab();
         enqueueSheetDelta('saveBanter', { date: dateKey, staffId: targetStaffId, banter: null });
-      } else {
-        closeBanterModal();
-        renderDailyTab();
-      }
+      } else { closeBanterModal(); renderDailyTab(); }
     }
 
     function renderDailyTab(forceAdminInputs = false) {
       const dateIso = state.selectedDate;
       document.getElementById('dailyDateInput').value = dateIso;
-
       const dt = parseIsoDate(dateIso);
-      const year = dt.getFullYear();
-      const monthIdx = dt.getMonth();
-      const monthKey = getMonthKey(dateIso);
+      const year = dt.getFullYear(), monthIdx = dt.getMonth(), monthKey = getMonthKey(dateIso);
 
       document.getElementById('dailyMonthTitleBadge').textContent = `${THAI_MONTHS[monthIdx]} ${year}`;
       document.getElementById('reportDateHeader').textContent = formatDateDMY(dateIso);
@@ -2184,56 +1927,42 @@
       document.getElementById('adminTargetDateLabel').textContent = formatDateDMY(dateIso);
 
       const holidayBadge = document.getElementById('dailyHolidayBadge');
-      if (!isWorkingDay(dateIso)) holidayBadge.classList.remove('hidden');
-      else holidayBadge.classList.add('hidden');
+      if (!isWorkingDay(dateIso)) holidayBadge.classList.remove('hidden'); else holidayBadge.classList.add('hidden');
 
       const staffSelect = document.getElementById('entryStaffSelect');
       const prevSelectedStaff = staffSelect.value;
-      staffSelect.innerHTML = state.staff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      staffSelect.innerHTML = state.staff.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
       if (prevSelectedStaff && state.staff.some(s => s.id === prevSelectedStaff)) staffSelect.value = prevSelectedStaff;
 
       populateAdminInputsForDate(dateIso, forceAdminInputs);
 
       const dayBanters = (state.dailyBanters && state.dailyBanters[dateIso]) || {};
       const staffMonthTotals = sumStaffMonthTotalsFromSheet(monthKey);
-
       let grandNew = 0, grandRenew = 0, grandMonthTotal = 0;
 
-      const tbody = document.getElementById('dailyReportStaffBody');
-      tbody.innerHTML = state.staff.map(person => {
+      document.getElementById('dailyReportStaffBody').innerHTML = state.staff.map(person => {
         const dSum = sumStaffDailyFromSheet(dateIso, person.id);
         const personMonthTotal = staffMonthTotals[person.id] || 0;
-        grandNew += dSum.new;
-        grandRenew += dSum.renew;
-        grandMonthTotal += personMonthTotal;
+        grandNew += dSum.new; grandRenew += dSum.renew; grandMonthTotal += personMonthTotal;
 
         const bObj = dayBanters[person.id];
         const banterText = bObj && bObj.text ? bObj.text.trim() : '';
         const styleCfg = (bObj && BANTER_STYLES[bObj.color]) ? BANTER_STYLES[bObj.color] : BANTER_STYLES.amber;
-
         const banterInlineHtml = banterText
-          ? `<button type="button" onclick="openBanterModal('${person.id}')" title="คลิกเพื่อแก้ไขหรือลบคำแซว"
-               class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight cursor-pointer hover:opacity-90 transition ${styleCfg.badgeClass}">
-               ${escapeHtml(banterText)}
-             </button>`
-          : `<button type="button" onclick="openBanterModal('${person.id}')" title="เพิ่มคำแซวหลังชื่อ"
-               class="no-screenshot inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-dashed border-fuchsia-300 cursor-pointer transition">
-               + แซว
-             </button>`;
+          ? `<button type="button" onclick="openBanterModal('${escapeHtml(person.id)}')" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight cursor-pointer hover:opacity-90 transition ${styleCfg.badgeClass}">${escapeHtml(banterText)}</button>`
+          : `<button type="button" onclick="openBanterModal('${escapeHtml(person.id)}')" class="no-screenshot inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-dashed border-fuchsia-300 cursor-pointer transition">+ แซว</button>`;
 
         return `
           <tr class="hover:bg-slate-50 transition">
             <td class="border border-slate-400 px-2.5 py-1.5 font-bold text-slate-900 bg-white">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
+                  <img src="${escapeHtml(person.avatar)}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
                   <span class="whitespace-nowrap">${escapeHtml(person.name)}</span>
                   <span class="inline-flex shrink-0">${banterInlineHtml}</span>
                 </div>
-                <button onclick="openHistoryModal('${person.id}')" title="แก้ไขประวัติตัวเลขที่หยอดของ ${escapeHtml(person.name)}"
-                  class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1 shrink-0">
-                  <span>✏️</span>
-                  ${dSum.count > 0 ? `<span class="text-[10px] font-bold text-blue-700">(${dSum.count})</span>` : ''}
+                <button type="button" onclick="openHistoryModal('${escapeHtml(person.id)}')" class="no-screenshot text-xs bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-1.5 py-0.5 rounded border border-slate-300 transition cursor-pointer flex items-center gap-1 shrink-0">
+                  <span>✏️</span>${dSum.count > 0 ? `<span class="text-[10px] font-bold text-blue-700">(${dSum.count})</span>` : ''}
                 </button>
               </div>
             </td>
@@ -2255,14 +1984,13 @@
 
       const lagDateIso = getPrevWorkingDayIso(dateIso);
       const lagCum = getMonthKey(lagDateIso) === monthKey ? sumAdminActualsFromSheet(monthKey, lagDateIso) : { new: 0, renew: 0, total: 0 };
-
       document.getElementById('ctrlLagDate1').textContent = formatDateDMY(lagDateIso);
       document.getElementById('ctrlLagDate2').textContent = formatDateDMY(lagDateIso);
       document.getElementById('ctrlCumRenew').textContent = formatMoney(lagCum.renew);
       document.getElementById('ctrlCumNew').textContent = formatMoney(lagCum.new);
 
       const mCfg = ensureMonthConfig(monthKey);
-      const monthTotalTarget = (Number(mCfg.newTarget) || 0) + (Number(mCfg.renewTarget) || 0);
+      const monthTotalTarget = num(mCfg.newTarget) + num(mCfg.renewTarget);
       const remainingTarget = Math.max(0, monthTotalTarget - lagCum.total);
       const remainingWorkdays = getMonthWorkdays(year, monthIdx).filter(d => d >= dateIso).length;
       const avgPerDay = remainingWorkdays > 0 ? (remainingTarget / remainingWorkdays) : remainingTarget;
@@ -2279,16 +2007,14 @@
       const dates = Object.keys(state.adminDailyActuals || {}).filter(d => d.startsWith(monthKey)).sort();
       const tbody = document.getElementById('monthlyAdminLogBody');
       let runningTotal = 0;
-
       if (dates.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-slate-400">ยังไม่มีข้อมูลยอดจริงที่แอดมินบันทึกในชีตเดือนนี้</td></tr>`;
         document.getElementById('monthlyAdminTotalBadge').textContent = 'รวมสะสมทั้งเดือน: 0.00 บาท';
         return;
       }
-
       tbody.innerHTML = dates.map(d => {
         const item = state.adminDailyActuals[d] || {};
-        const daySum = (Number(item.new) || 0) + (Number(item.renew) || 0);
+        const daySum = num(item.new) + num(item.renew);
         runningTotal += daySum;
         return `
           <tr class="hover:bg-slate-50">
@@ -2300,7 +2026,6 @@
           </tr>
         `;
       }).join('');
-
       document.getElementById('monthlyAdminTotalBadge').textContent = `รวมสะสมทั้งเดือน: ${formatMoney(runningTotal)} บาท`;
     }
 
@@ -2310,44 +2035,27 @@
       document.getElementById('historyModalTitle').textContent = `ประวัติการหยอดเบี้ย: ${person ? person.name : ''}`;
       document.getElementById('historyModalSubtitle').textContent = `วันที่ ${formatDateDMY(state.selectedDate)}`;
       renderHistoryModalList();
-      const modal = document.getElementById('historyModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      const m = document.getElementById('historyModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
-    function closeHistoryModal() {
-      currentHistoryModalStaffId = null;
-      const modal = document.getElementById('historyModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    function closeHistoryModal() { currentHistoryModalStaffId = null; const m = document.getElementById('historyModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
     function renderHistoryModalList() {
       const listEl = document.getElementById('historyModalList');
       const entries = getSheetDailyEntries(state.selectedDate).filter(e => e.staffId === currentHistoryModalStaffId);
-      if (entries.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">ยังไม่มีรายการหยอดเบี้ยสำหรับวันนี้</div>`;
-        return;
-      }
+      if (entries.length === 0) { listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">ยังไม่มีรายการหยอดเบี้ยสำหรับวันนี้</div>`; return; }
       listEl.innerHTML = entries.map((item, idx) => `
         <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-2 py-0.5 rounded ${item.type === 'new' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">
-                ${item.type === 'new' ? 'New' : 'Renew'}
-              </span>
-              <span class="text-xs text-slate-400">รายการที่ ${idx + 1} ${item.timestamp ? `(${item.timestamp})` : ''}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded ${item.type === 'new' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">${item.type === 'new' ? 'New' : 'Renew'}</span>
+              <span class="text-xs text-slate-400">รายการที่ ${idx + 1} ${item.timestamp ? `(${escapeHtml(item.timestamp)})` : ''}</span>
             </div>
             ${item.note ? `<div class="text-xs text-slate-600">หมายเหตุ: ${escapeHtml(item.note)}</div>` : ''}
           </div>
           <div class="flex items-center gap-2">
-            <input type="number" step="0.01" value="${item.amount}"
-              onchange="updateSingleEntryAmount('${item.id}', this.value)"
+            <input type="number" step="0.01" value="${num(item.amount)}" onchange="updateSingleEntryAmount('${escapeHtml(item.id)}', this.value)"
               class="border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold tabular-nums w-32 text-right bg-white">
-            <button onclick="deleteSingleEntry('${item.id}')" title="ลบรายการนี้"
-              class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">
-              🗑️
-            </button>
+            <button type="button" onclick="deleteSingleEntry('${escapeHtml(item.id)}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">🗑️</button>
           </div>
         </div>
       `).join('');
@@ -2355,11 +2063,11 @@
 
     async function updateSingleEntryAmount(entryId, newVal) {
       const parsed = parseFloat(newVal);
-      if (isNaN(parsed)) return;
-      const list = state.dailyEntries[state.selectedDate] || [];
-      const target = list.find(e => e.id === entryId);
+      if (!Number.isFinite(parsed)) return;
+      const target = (state.dailyEntries[state.selectedDate] || []).find(e => e.id === entryId);
       if (target) {
         target.amount = parsed;
+        cacheLocalState();
         renderDailyTab();
         enqueueSheetDelta('updateEntry', { date: state.selectedDate, entryId, amount: parsed });
       }
@@ -2370,27 +2078,21 @@
       deletingEntryIds.add(entryId);
       deletedEntryIds.add(entryId);
       try {
-        const list = state.dailyEntries[state.selectedDate] || [];
-        state.dailyEntries[state.selectedDate] = list.filter(e => e.id !== entryId);
+        state.dailyEntries[state.selectedDate] = (state.dailyEntries[state.selectedDate] || []).filter(e => e.id !== entryId);
+        cacheLocalState();
         renderHistoryModalList();
         renderDailyTab();
         await enqueueSheetDelta('deleteEntry', { date: state.selectedDate, entryId });
-      } finally {
-        deletingEntryIds.delete(entryId);
-      }
+      } finally { deletingEntryIds.delete(entryId); }
     }
 
     function populateWeeklyMonthSelect(forceReset = false) {
       const sel = document.getElementById('weeklyMonthSelect');
       if (!sel) return;
-      const activeY = getActiveYear();
-      const prevVal = sel.value;
+      const activeY = getActiveYear(), prevVal = sel.value;
       const defaultKey = getMonthKey(state.selectedDate).startsWith(String(activeY)) ? getMonthKey(state.selectedDate) : `${activeY}-01`;
-      const desiredOptions = Array.from({ length: 12 }, (_, idx) => {
-        const key = `${activeY}-${String(idx + 1).padStart(2, '0')}`;
-        return `<option value="${key}">${THAI_MONTHS[idx]} ${activeY}</option>`;
-      }).join('');
-      if (sel.innerHTML !== desiredOptions) sel.innerHTML = desiredOptions;
+      const desired = Array.from({ length: 12 }, (_, idx) => `<option value="${activeY}-${String(idx + 1).padStart(2, '0')}">${THAI_MONTHS[idx]} ${activeY}</option>`).join('');
+      if (sel.innerHTML !== desired) sel.innerHTML = desired;
       sel.value = (!forceReset && prevVal && prevVal.startsWith(String(activeY))) ? prevVal : defaultKey;
     }
 
@@ -2399,7 +2101,7 @@
       const cfg = ensureMonthConfig(monthKey);
       cfg.newTarget = parseFloat(document.getElementById('weeklyMonthlyNewTarget').value) || 0;
       cfg.renewTarget = parseFloat(document.getElementById('weeklyMonthlyRenewTarget').value) || 0;
-      await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg });
+      await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg }, { includeEntries: false });
       renderWeeklyTab();
       renderWeeklySportGauge(state.selectedDate);
     }
@@ -2429,35 +2131,33 @@
       const [yStr, mStr] = monthKey.split('-');
       const year = Number(yStr), monthIdx = Number(mStr) - 1;
       const cfg = ensureMonthConfig(monthKey);
-      document.getElementById('weeklyMonthlyNewTarget').value = cfg.newTarget;
-      document.getElementById('weeklyMonthlyRenewTarget').value = cfg.renewTarget;
+      document.getElementById('weeklyMonthlyNewTarget').value = num(cfg.newTarget);
+      document.getElementById('weeklyMonthlyRenewTarget').value = num(cfg.renewTarget);
 
       const totalWorkdays = getMonthWorkdays(year, monthIdx).length;
       document.getElementById('weeklyWorkdaysCount').textContent = `${totalWorkdays} วัน`;
 
       const weeks = getWeeksForMonth(year, monthIdx);
-      const tbody = document.getElementById('weeklyTableBody');
       let sumTargetRenew = 0, sumActualRenew = 0, sumTargetNew = 0, sumActualNew = 0;
 
-      tbody.innerHTML = weeks.map(w => {
+      document.getElementById('weeklyTableBody').innerHTML = weeks.map(w => {
         const ratio = totalWorkdays > 0 ? (w.workDates.length / totalWorkdays) : 0;
-        const targetRenew = cfg.renewTarget * ratio, targetNew = cfg.newTarget * ratio, targetTotal = targetRenew + targetNew;
+        const targetRenew = num(cfg.renewTarget) * ratio, targetNew = num(cfg.newTarget) * ratio, targetTotal = targetRenew + targetNew;
         let actualRenew = 0, actualNew = 0;
         w.allDates.forEach(d => {
           if (state.adminDailyActuals && state.adminDailyActuals[d]) {
-            actualRenew += Number(state.adminDailyActuals[d].renew) || 0;
-            actualNew += Number(state.adminDailyActuals[d].new) || 0;
+            actualRenew += num(state.adminDailyActuals[d].renew);
+            actualNew += num(state.adminDailyActuals[d].new);
           }
         });
         const actualTotal = actualRenew + actualNew;
         sumTargetRenew += targetRenew; sumActualRenew += actualRenew; sumTargetNew += targetNew; sumActualNew += actualNew;
-
         const diffRenew = targetRenew - actualRenew, diffNew = targetNew - actualNew, diffTotal = targetTotal - actualTotal;
         return `
           <tr class="hover:bg-slate-50">
             <td class="border border-slate-300 px-2.5 py-2 text-center font-bold">สัปดาห์ที่ ${w.weekNum}</td>
             <td class="border border-slate-300 px-2.5 py-2 text-center text-xs">${formatDateDMY(w.startDate)} - ${formatDateDMY(w.endDate)}</td>
-            <td class="border border-slate-300 px-2 py-2 text-center font-bold text-blue-800">${w.workDates.length}</td>
+            <td class="border border-slate-300 px-2.5 py-2 text-center font-bold text-blue-800">${w.workDates.length}</td>
             <td class="border border-slate-300 px-2 py-2 text-right">${formatMoney(targetRenew)}</td>
             <td class="border border-slate-300 px-2 py-2 text-right font-semibold text-sky-800">${formatMoney(actualRenew)}</td>
             <td class="border border-slate-300 px-2 py-2 text-right font-bold ${diffRenew <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${diffRenew <= 0 ? '+' + formatMoney(Math.abs(diffRenew)) : formatMoney(diffRenew)}</td>
@@ -2488,91 +2188,74 @@
 
     async function updateAnnualCompanyTarget() {
       const val = parseFloat(document.getElementById('annualCompanyTargetInput').value) || 0;
-      const activeY = getActiveYear();
-      const yCfg = ensureYearTargets(activeY);
-      yCfg.annualCompanyTarget = val;
-      state.annualCompanyTarget = val;
-      await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg });
+      const activeY = getActiveYear(), yCfg = ensureYearTargets(activeY);
+      yCfg.annualCompanyTarget = val; state.annualCompanyTarget = val;
+      await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg }, { includeEntries: false });
       renderAnnualTab();
     }
-
     async function updateAnnualTarget() {
       const val = parseFloat(document.getElementById('annualTargetInput').value) || 0;
-      const activeY = getActiveYear();
-      const yCfg = ensureYearTargets(activeY);
-      yCfg.annualTarget = val;
-      state.annualTarget = val;
-      await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg });
+      const activeY = getActiveYear(), yCfg = ensureYearTargets(activeY);
+      yCfg.annualTarget = val; state.annualTarget = val;
+      await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg }, { includeEntries: false });
       renderAnnualTab();
     }
-
     async function toggleMonthLock(monthKey) {
       const cfg = ensureMonthConfig(monthKey);
       if (!cfg.locked) {
         const adminActuals = sumAdminActualsFromSheet(monthKey);
-        if (adminActuals.total > 0 || (cfg.lockedActualNew === 0 && cfg.lockedActualRenew === 0)) {
+        if (adminActuals.total > 0 || (num(cfg.lockedActualNew) === 0 && num(cfg.lockedActualRenew) === 0)) {
           cfg.lockedActualNew = adminActuals.new;
           cfg.lockedActualRenew = adminActuals.renew;
         }
         cfg.locked = true;
       } else {
         const adminActuals = sumAdminActualsFromSheet(monthKey);
-        if (adminActuals.total === 0 && ((Number(cfg.lockedActualNew) || 0) > 0 || (Number(cfg.lockedActualRenew) || 0) > 0)) {
-          state.adminDailyActuals[`${monthKey}-01`] = { new: Number(cfg.lockedActualNew) || 0, renew: Number(cfg.lockedActualRenew) || 0 };
+        if (adminActuals.total === 0 && (num(cfg.lockedActualNew) > 0 || num(cfg.lockedActualRenew) > 0)) {
+          state.adminDailyActuals[`${monthKey}-01`] = { new: num(cfg.lockedActualNew), renew: num(cfg.lockedActualRenew) };
         }
         cfg.locked = false;
       }
-      await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg });
+      await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg }, { includeEntries: false });
       renderAnnualTab();
     }
-
     async function updateMonthlyField(monthKey, field, value) {
       const cfg = ensureMonthConfig(monthKey);
       cfg[field] = parseFloat(value) || 0;
-      await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg });
+      await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg }, { includeEntries: false });
       renderAnnualTab();
       renderWeeklySportGauge(state.selectedDate);
     }
-
     async function distributeRemainingAnnualEvenly() {
-      const activeY = getActiveYear();
-      const yCfg = ensureYearTargets(activeY);
+      const activeY = getActiveYear(), yCfg = ensureYearTargets(activeY);
       const monthKeys = Array.from({ length: 12 }, (_, idx) => `${activeY}-${String(idx + 1).padStart(2, '0')}`);
-      let lockedActualTotal = 0;
-      const openKeys = [];
+      let lockedActualTotal = 0; const openKeys = [];
       monthKeys.forEach(k => {
         const cfg = ensureMonthConfig(k);
-        if (cfg.locked) lockedActualTotal += (Number(cfg.lockedActualNew) || 0) + (Number(cfg.lockedActualRenew) || 0);
+        if (cfg.locked) lockedActualTotal += num(cfg.lockedActualNew) + num(cfg.lockedActualRenew);
         else openKeys.push(k);
       });
-      if (openKeys.length === 0) {
-        alert('ทุกเดือนถูกล็อกปิดยอดหมดแล้ว กรุณาปลดล็อกเดือนที่ต้องการปรับเป้าก่อนครับ');
-        return;
-      }
-      const perMonthTarget = Math.max(0, yCfg.annualTarget - lockedActualTotal) / openKeys.length;
+      if (openKeys.length === 0) { alert('ทุกเดือนถูกล็อกปิดยอดหมดแล้ว กรุณาปลดล็อกเดือนที่ต้องการปรับเป้าก่อนครับ'); return; }
+      const perMonthTarget = Math.max(0, num(yCfg.annualTarget) - lockedActualTotal) / openKeys.length;
       openKeys.forEach(k => {
         const cfg = ensureMonthConfig(k);
-        const prevSum = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
-        const newRatio = prevSum > 0 ? (cfg.newTarget / prevSum) : 0.25;
+        const prevSum = num(cfg.newTarget) + num(cfg.renewTarget);
+        const newRatio = prevSum > 0 ? (num(cfg.newTarget) / prevSum) : 0.25;
         cfg.newTarget = Math.round(perMonthTarget * newRatio * 100) / 100;
         cfg.renewTarget = Math.round((perMonthTarget - cfg.newTarget) * 100) / 100;
       });
-      await writeActionToSheet('saveState', { state });
-      renderAnnualTab();
-      renderWeeklySportGauge(state.selectedDate);
+      await writeActionToSheet('saveState', { state }, { includeEntries: true });
+      renderAnnualTab(); renderWeeklySportGauge(state.selectedDate);
     }
-
     async function resetCurrentYearTargets() {
       const y = getActiveYear();
       if (!confirm(`ยืนยันล้างเป้าหมายทั้งหมดของปี ${y} ให้เป็น 0 เพื่อเริ่มคีย์ใหม่? (ข้อมูลปีอื่นและประวัติรายวันไม่หาย)`)) return;
       state.yearlyTargets[y] = { annualTarget: 0, annualCompanyTarget: 0 };
       state.annualTarget = 0; state.annualCompanyTarget = 0;
       for (let m = 1; m <= 12; m++) {
-        state.monthlyConfigs[`${y}-${String(m).padStart(2, '0')}`] = {
-          locked: false, companyTarget: 0, lastYearActual: 0, newTarget: 0, renewTarget: 0, lockedActualNew: 0, lockedActualRenew: 0
-        };
+        state.monthlyConfigs[`${y}-${String(m).padStart(2, '0')}`] = { locked: false, companyTarget: 0, lastYearActual: 0, newTarget: 0, renewTarget: 0, lockedActualNew: 0, lockedActualRenew: 0 };
       }
-      await writeActionToSheet('resetYear', { year: y });
+      await writeActionToSheet('resetYear', { year: y }, { includeEntries: false });
       renderAll();
     }
 
@@ -2585,22 +2268,16 @@
       document.getElementById('rolloverTargetYearInput').value = toY;
       document.getElementById('rolloverNewAnnualBranchInput').value = yCfg.annualTarget;
       document.getElementById('rolloverNewAnnualCompanyInput').value = yCfg.annualCompanyTarget;
-      const modal = document.getElementById('rolloverModal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      const m = document.getElementById('rolloverModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-
-    function closeRolloverModal() {
-      const modal = document.getElementById('rolloverModal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-    }
+    function closeRolloverModal() { const m = document.getElementById('rolloverModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
     async function executeYearRollover() {
-      const fromY = getActiveYear();
-      const toY = Number(document.getElementById('rolloverTargetYearInput').value);
+      const fromY = getActiveYear(), toY = Number(document.getElementById('rolloverTargetYearInput').value);
       const newAnnualBranch = parseFloat(document.getElementById('rolloverNewAnnualBranchInput').value) || 0;
       const newAnnualCompany = parseFloat(document.getElementById('rolloverNewAnnualCompanyInput').value) || 0;
       if (!toY || toY < 2020 || toY > 2050) { alert('กรุณาระบุปี ค.ศ. ให้ถูกต้อง'); return; }
-      try { exportToExcelWorkbook(); } catch (e) { console.warn(e); }
+      try { exportToExcelWorkbook(); exportBackupJson(); } catch (e) { console.warn(e); }
 
       let sumFromActual = 0;
       const fromActualsByMonth = [];
@@ -2609,7 +2286,7 @@
         const oldCfg = ensureMonthConfig(oldKey);
         const eff = getEffectiveMonthActualsFromSheet(oldKey);
         if (!oldCfg.locked) { oldCfg.lockedActualNew = eff.new; oldCfg.lockedActualRenew = eff.renew; oldCfg.locked = true; }
-        const actualTotal = (Number(oldCfg.lockedActualNew) || 0) + (Number(oldCfg.lockedActualRenew) || 0);
+        const actualTotal = num(oldCfg.lockedActualNew) + num(oldCfg.lockedActualRenew);
         fromActualsByMonth.push({ oldCfg, actualTotal });
         sumFromActual += actualTotal;
       }
@@ -2618,8 +2295,8 @@
         const newKey = `${toY}-${String(m).padStart(2, '0')}`;
         const { oldCfg, actualTotal } = fromActualsByMonth[m - 1];
         const weight = sumFromActual > 0 ? (actualTotal / sumFromActual) : (1 / 12);
-        const oldBranchSum = (Number(oldCfg.newTarget) || 0) + (Number(oldCfg.renewTarget) || 0);
-        const newRatio = oldBranchSum > 0 ? (oldCfg.newTarget / oldBranchSum) : 0.28;
+        const oldBranchSum = num(oldCfg.newTarget) + num(oldCfg.renewTarget);
+        const newRatio = oldBranchSum > 0 ? (num(oldCfg.newTarget) / oldBranchSum) : 0.28;
         const estBranchMonth = newAnnualBranch * weight, estCompanyMonth = newAnnualCompany * weight;
         if (!state.monthlyConfigs[newKey]) {
           state.monthlyConfigs[newKey] = {
@@ -2627,9 +2304,7 @@
             newTarget: Math.round(estBranchMonth * newRatio * 100) / 100, renewTarget: Math.round((estBranchMonth * (1 - newRatio)) * 100) / 100,
             lockedActualNew: 0, lockedActualRenew: 0
           };
-        } else {
-          state.monthlyConfigs[newKey].lastYearActual = Math.round(actualTotal * 100) / 100;
-        }
+        } else { state.monthlyConfigs[newKey].lastYearActual = Math.round(actualTotal * 100) / 100; }
       }
 
       if (!state.yearlyTargets) state.yearlyTargets = {};
@@ -2639,7 +2314,7 @@
       if (!isWorkingDay(firstDate)) firstDate = getNextWorkingDayIso(`${toY}-01-01`);
       state.selectedDate = firstDate;
 
-      await writeActionToSheet('saveState', { state });
+      await writeActionToSheet('saveState', { state }, { includeEntries: true });
       closeRolloverModal(); renderAll();
       alert(`ขึ้นปีใหม่ ${toY} เรียบร้อยแล้วครับ!`);
     }
@@ -2652,24 +2327,23 @@
       document.getElementById('thAnnualCompany').textContent = `เป้าบริษัท ${activeY}`;
       document.getElementById('thAnnualLastYear').textContent = `ผลงานปี ${prevY}`;
       document.getElementById('thAnnualActualTotal').textContent = `รวมจริง ${activeY}`;
-      document.getElementById('annualCompanyTargetInput').value = yCfg.annualCompanyTarget;
-      document.getElementById('annualTargetInput').value = yCfg.annualTarget;
+      document.getElementById('annualCompanyTargetInput').value = num(yCfg.annualCompanyTarget);
+      document.getElementById('annualTargetInput').value = num(yCfg.annualTarget);
 
       const monthKeys = Array.from({ length: 12 }, (_, idx) => `${activeY}-${String(idx + 1).padStart(2, '0')}`);
       let lockedActualSum = 0, lockedCount = 0, openCount = 0, openAllocatedTargetSum = 0;
       let totalCompanyTargetSum = 0, totalLastYearSum = 0, totalNewTargetSum = 0, totalRenewTargetSum = 0;
       let totalBranchTargetSum = 0, totalActualNewSum = 0, totalActualRenewSum = 0, totalActualSum = 0;
 
-      const tbody = document.getElementById('annualMonthlyTableBody');
-      tbody.innerHTML = monthKeys.map((k, idx) => {
+      document.getElementById('annualMonthlyTableBody').innerHTML = monthKeys.map((k, idx) => {
         const cfg = ensureMonthConfig(k);
         const workdays = getMonthWorkdays(activeY, idx).length;
         const effActual = getEffectiveMonthActualsFromSheet(k);
-        const companyTgt = Number(cfg.companyTarget) || 0, lastYearAct = Number(cfg.lastYearActual) || 0;
-        const branchTgt = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
+        const companyTgt = num(cfg.companyTarget), lastYearAct = num(cfg.lastYearActual);
+        const branchTgt = num(cfg.newTarget) + num(cfg.renewTarget);
 
         totalCompanyTargetSum += companyTgt; totalLastYearSum += lastYearAct;
-        totalNewTargetSum += Number(cfg.newTarget) || 0; totalRenewTargetSum += Number(cfg.renewTarget) || 0;
+        totalNewTargetSum += num(cfg.newTarget); totalRenewTargetSum += num(cfg.renewTarget);
         totalBranchTargetSum += branchTgt; totalActualNewSum += effActual.new; totalActualRenewSum += effActual.renew; totalActualSum += effActual.total;
 
         if (cfg.locked) { lockedActualSum += effActual.total; lockedCount++; }
@@ -2683,7 +2357,7 @@
         return `
           <tr class="${cfg.locked ? 'bg-slate-50/90' : 'bg-amber-50/40'} hover:bg-blue-50/40 transition">
             <td class="border border-slate-300 px-2 py-1.5 text-center no-screenshot">
-              <button onclick="toggleMonthLock('${k}')" class="px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition ${cfg.locked ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-blue-600 text-white hover:bg-blue-700'}">
+              <button type="button" onclick="toggleMonthLock('${k}')" class="px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition ${cfg.locked ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-blue-600 text-white hover:bg-blue-700'}">
                 ${cfg.locked ? '🔒 ปิดยอด' : '🔓 เปิดปรับ'}
               </button>
             </td>
@@ -2691,8 +2365,8 @@
             <td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold text-slate-600">${workdays}</td>
             <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-indigo-50/40"><input type="number" step="1000" value="${companyTgt}" onchange="updateMonthlyField('${k}', 'companyTarget', this.value)" class="screenshot-clean-input border border-indigo-200 rounded px-1.5 py-0.5 text-right font-semibold text-indigo-950 w-24 bg-white"></td>
             <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-slate-100/60"><input type="number" step="1000" value="${lastYearAct}" onchange="updateMonthlyField('${k}', 'lastYearActual', this.value)" class="screenshot-clean-input border border-slate-300 rounded px-1.5 py-0.5 text-right font-semibold text-slate-700 w-24 bg-white"></td>
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right">${cfg.locked ? `<span class="font-semibold text-slate-700">${formatMoney(cfg.newTarget)}</span>` : `<input type="number" step="1000" value="${cfg.newTarget}" onchange="updateMonthlyField('${k}', 'newTarget', this.value)" class="screenshot-clean-input border border-emerald-400 rounded px-1.5 py-0.5 text-right font-bold text-emerald-900 w-24 bg-white">`}</td>
-            <td class="border border-slate-300 px-1.5 py-1.5 text-right">${cfg.locked ? `<span class="font-semibold text-slate-700">${formatMoney(cfg.renewTarget)}</span>` : `<input type="number" step="1000" value="${cfg.renewTarget}" onchange="updateMonthlyField('${k}', 'renewTarget', this.value)" class="screenshot-clean-input border border-sky-400 rounded px-1.5 py-0.5 text-right font-bold text-sky-900 w-24 bg-white">`}</td>
+            <td class="border border-slate-300 px-1.5 py-1.5 text-right">${cfg.locked ? `<span class="font-semibold text-slate-700">${formatMoney(cfg.newTarget)}</span>` : `<input type="number" step="1000" value="${num(cfg.newTarget)}" onchange="updateMonthlyField('${k}', 'newTarget', this.value)" class="screenshot-clean-input border border-emerald-400 rounded px-1.5 py-0.5 text-right font-bold text-emerald-900 w-24 bg-white">`}</td>
+            <td class="border border-slate-300 px-1.5 py-1.5 text-right">${cfg.locked ? `<span class="font-semibold text-slate-700">${formatMoney(cfg.renewTarget)}</span>` : `<input type="number" step="1000" value="${num(cfg.renewTarget)}" onchange="updateMonthlyField('${k}', 'renewTarget', this.value)" class="screenshot-clean-input border border-sky-400 rounded px-1.5 py-0.5 text-right font-bold text-sky-900 w-24 bg-white">`}</td>
             <td class="border border-slate-300 px-2 py-1.5 text-right font-bold text-slate-900 bg-blue-50/40">${formatMoney(branchTgt)}</td>
             <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-emerald-50/40">${cfg.locked ? `<input type="number" step="0.01" value="${effActual.new}" onchange="updateMonthlyField('${k}', 'lockedActualNew', this.value)" class="screenshot-clean-input border border-emerald-300 rounded px-1.5 py-0.5 text-right font-semibold text-emerald-800 w-24 bg-white">` : `<span class="font-semibold text-emerald-800">${formatMoney(effActual.new)}</span>`}</td>
             <td class="border border-slate-300 px-1.5 py-1.5 text-right bg-sky-50/40">${cfg.locked ? `<input type="number" step="0.01" value="${effActual.renew}" onchange="updateMonthlyField('${k}', 'lockedActualRenew', this.value)" class="screenshot-clean-input border border-sky-300 rounded px-1.5 py-0.5 text-right font-semibold text-sky-800 w-24 bg-white">` : `<span class="font-semibold text-sky-800">${formatMoney(effActual.renew)}</span>`}</td>
@@ -2727,8 +2401,7 @@
       document.getElementById('annualLastYearTotalText').textContent = `ผลงานปี ${prevY}: ${formatCompactMoney(totalLastYearSum)}`;
       document.getElementById('annualLockedActualSum').textContent = formatMoney(lockedActualSum);
       document.getElementById('annualLockedCountText').textContent = `ปิดยอดแล้ว ${lockedCount} เดือน`;
-
-      const remainingNeeded = yCfg.annualTarget - lockedActualSum;
+      const remainingNeeded = num(yCfg.annualTarget) - lockedActualSum;
       document.getElementById('annualRemainingNeeded').textContent = formatMoney(remainingNeeded);
       document.getElementById('annualOpenCountText').textContent = `เหลือเดือนปรับเป้า ${openCount} เดือน`;
 
@@ -2736,22 +2409,18 @@
       const balanceCard = document.getElementById('annualBalanceCard');
       const balanceStatus = document.getElementById('annualBalanceStatus');
       const balanceHint = document.getElementById('annualBalanceHint');
-
       if (Math.abs(balanceDiff) < 1) {
         balanceCard.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-3 col-span-2 lg:col-span-1';
         balanceStatus.className = 'text-base sm:text-lg font-extrabold text-emerald-700';
-        balanceStatus.textContent = 'ลงตัวพอดี 0.00';
-        balanceHint.textContent = 'จัดสรรเป้าครบตามเป้าปีแล้ว';
+        balanceStatus.textContent = 'ลงตัวพอดี 0.00'; balanceHint.textContent = 'จัดสรรเป้าครบตามเป้าปีแล้ว';
       } else if (balanceDiff > 0) {
         balanceCard.className = 'bg-rose-50 border border-rose-300 rounded-xl p-3 col-span-2 lg:col-span-1';
         balanceStatus.className = 'text-base sm:text-lg font-extrabold text-rose-700';
-        balanceStatus.textContent = `ยังขาดอีก ${formatMoney(balanceDiff)}`;
-        balanceHint.textContent = 'ต้องเพิ่มเป้าในเดือนที่เหลือ';
+        balanceStatus.textContent = `ยังขาดอีก ${formatMoney(balanceDiff)}`; balanceHint.textContent = 'ต้องเพิ่มเป้าในเดือนที่เหลือ';
       } else {
         balanceCard.className = 'bg-sky-50 border border-sky-300 rounded-xl p-3 col-span-2 lg:col-span-1';
         balanceStatus.className = 'text-base sm:text-lg font-extrabold text-sky-700';
-        balanceStatus.textContent = `เกินเป้าปี +${formatMoney(Math.abs(balanceDiff))}`;
-        balanceHint.textContent = 'ยอดจัดสรรสูงกว่าเป้าปีที่ตั้งไว้';
+        balanceStatus.textContent = `เกินเป้าปี +${formatMoney(Math.abs(balanceDiff))}`; balanceHint.textContent = 'ยอดจัดสรรสูงกว่าเป้าปีที่ตั้งไว้';
       }
     }
 
@@ -2769,7 +2438,7 @@
 
       monthKeys.forEach(k => {
         const cfg = ensureMonthConfig(k), eff = getEffectiveMonthActualsFromSheet(k);
-        const comp = Number(cfg.companyTarget) || 0, br = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0), ly = Number(cfg.lastYearActual) || 0;
+        const comp = num(cfg.companyTarget), br = num(cfg.newTarget) + num(cfg.renewTarget), ly = num(cfg.lastYearActual);
         companyData.push(comp); branchData.push(br); lastYearData.push(ly);
         actualYearData.push(eff.total); actualNewData.push(eff.new); actualRenewData.push(eff.renew);
         runComp += comp; runBranch += br; runAct += eff.total; runLastYear += ly;
@@ -2781,16 +2450,13 @@
       const grRate = runLastYear > 0 ? (((runAct - runLastYear) / runLastYear) * 100).toFixed(2) : '0.00';
 
       document.getElementById('chartsSummaryCards').innerHTML = `
-        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-xs"><span class="text-xs font-bold text-slate-500 block">ผลงานจริงสะสมปี ${activeY}</span><span class="text-lg sm:text-xl font-extrabold text-[#1e4378] mt-1 block">${formatMoney(runAct)}</span><span class="text-[11px] text-slate-500">เทียบปี ${prevY}: ${formatMoney(runLastYear)}</span></div>
-        <div class="bg-white border border-indigo-200 rounded-xl p-4 shadow-xs"><span class="text-xs font-bold text-indigo-800 block">🏢 % เทียบเป้าบริษัทกำหนด</span><span class="text-lg sm:text-xl font-extrabold text-indigo-700 mt-1 block">${achCompany}%</span><span class="text-[11px] text-slate-500">เป้าบริษัทรวม: ${formatCompactMoney(runComp)}</span></div>
-        <div class="bg-white border border-amber-200 rounded-xl p-4 shadow-xs"><span class="text-xs font-bold text-amber-800 block">🎯 % เทียบเป้าสาขา / รับปาก</span><span class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1 block">${achBranch}%</span><span class="text-[11px] text-slate-500">เป้าสาขารวม: ${formatCompactMoney(runBranch)}</span></div>
-        <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-xs"><span class="text-xs font-bold text-emerald-800 block">📈 อัตราเติบโต (% GR เทียบปี ${prevY})</span><span class="text-lg sm:text-xl font-extrabold ${Number(grRate) >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1 block">${Number(grRate) > 0 ? '+' + grRate : grRate}%</span><span class="text-[11px] text-slate-500">ส่วนต่าง: ${formatCompactMoney(runAct - runLastYear)}</span></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm"><span class="text-xs font-bold text-slate-500 block">ผลงานจริงสะสมปี ${activeY}</span><span class="text-lg sm:text-xl font-extrabold text-[#1e4378] mt-1 block">${formatMoney(runAct)}</span><span class="text-[11px] text-slate-500">เทียบปี ${prevY}: ${formatMoney(runLastYear)}</span></div>
+        <div class="bg-white border border-indigo-200 rounded-xl p-4 shadow-sm"><span class="text-xs font-bold text-indigo-800 block">🏢 % เทียบเป้าบริษัทกำหนด</span><span class="text-lg sm:text-xl font-extrabold text-indigo-700 mt-1 block">${achCompany}%</span><span class="text-[11px] text-slate-500">เป้าบริษัทรวม: ${formatCompactMoney(runComp)}</span></div>
+        <div class="bg-white border border-amber-200 rounded-xl p-4 shadow-sm"><span class="text-xs font-bold text-amber-800 block">🎯 % เทียบเป้าสาขา / รับปาก</span><span class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1 block">${achBranch}%</span><span class="text-[11px] text-slate-500">เป้าสาขารวม: ${formatCompactMoney(runBranch)}</span></div>
+        <div class="bg-white border border-emerald-200 rounded-xl p-4 shadow-sm"><span class="text-xs font-bold text-emerald-800 block">📈 อัตราเติบโต (% GR เทียบปี ${prevY})</span><span class="text-lg sm:text-xl font-extrabold ${Number(grRate) >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1 block">${Number(grRate) > 0 ? '+' + grRate : grRate}%</span><span class="text-[11px] text-slate-500">ส่วนต่าง: ${formatCompactMoney(runAct - runLastYear)}</span></div>
       `;
 
-      if (chartInstances.monthly) chartInstances.monthly.destroy();
-      if (chartInstances.cumulative) chartInstances.cumulative.destroy();
-      if (chartInstances.stack) chartInstances.stack.destroy();
-
+      Object.values(chartInstances).forEach(c => c && c.destroy());
       chartInstances.monthly = new Chart(document.getElementById('monthlyComparisonChart').getContext('2d'), {
         type: 'bar',
         data: {
@@ -2802,13 +2468,8 @@
             { type: 'bar', label: `ผลงานปีที่ผ่านมา (${prevY})`, data: lastYearData, backgroundColor: '#cbd5e1', borderRadius: 4, order: 4 }
           ]
         },
-        options: {
-          responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold' } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท` } } },
-          scales: { y: { beginAtZero: true, ticks: { callback: v => formatCompactMoney(v) } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold' } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท` } } }, scales: { y: { beginAtZero: true, ticks: { callback: v => formatCompactMoney(v) } } } }
       });
-
       chartInstances.cumulative = new Chart(document.getElementById('cumulativeYtdChart').getContext('2d'), {
         type: 'line',
         data: {
@@ -2819,13 +2480,8 @@
             { label: `ผลงานจริงสะสม ${activeY}`, data: cumActual, borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.14)', borderWidth: 3, fill: true, tension: 0.2 }
           ]
         },
-        options: {
-          responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold', size: 11 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท` } } },
-          scales: { y: { beginAtZero: true, ticks: { callback: v => formatCompactMoney(v) } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold', size: 11 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท` } } }, scales: { y: { beginAtZero: true, ticks: { callback: v => formatCompactMoney(v) } } } }
       });
-
       chartInstances.stack = new Chart(document.getElementById('newRenewStackChart').getContext('2d'), {
         type: 'bar',
         data: {
@@ -2835,11 +2491,7 @@
             { label: 'ผลงาน New (งานใหม่)', data: actualNewData, backgroundColor: '#10b981', borderRadius: 3 }
           ]
         },
-        options: {
-          responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold', size: 11 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท` } } },
-          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => formatCompactMoney(v) } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', weight: 'bold', size: 11 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)} บาท` } } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { callback: v => formatCompactMoney(v) } } } }
       });
     }
 
@@ -2852,16 +2504,14 @@
       state.holidays.push({ date, name });
       state.holidays.sort((a, b) => a.date.localeCompare(b.date));
       document.getElementById('holidayNameInput').value = '';
-      await writeActionToSheet('saveHolidays', { holidays: state.holidays });
+      await writeActionToSheet('saveHolidays', { holidays: state.holidays }, { includeEntries: false });
       renderHolidaysTab(); renderDailyTab();
     }
-
     async function removeHoliday(dateStr) {
       state.holidays = state.holidays.filter(h => h.date !== dateStr);
-      await writeActionToSheet('saveHolidays', { holidays: state.holidays });
+      await writeActionToSheet('saveHolidays', { holidays: state.holidays }, { includeEntries: false });
       renderHolidaysTab(); renderDailyTab();
     }
-
     function renderHolidaysTab() {
       const activeY = getActiveYear();
       const filtered = [...state.holidays].filter(h => h.date && h.date.startsWith(String(activeY))).sort((a, b) => a.date.localeCompare(b.date));
@@ -2870,73 +2520,65 @@
       const hInput = document.getElementById('holidayDateInput');
       if (hInput && (!hInput.value || !hInput.value.startsWith(String(activeY)))) hInput.value = `${activeY}-01-01`;
       const tbody = document.getElementById('holidayTableBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400">ยังไม่มีการบันทึกวันหยุดของปี ${activeY} (เพิ่มได้ที่ฟอร์มด้านซ้าย)</td></tr>`;
-        return;
-      }
+      if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400">ยังไม่มีการบันทึกวันหยุดของปี ${activeY} (เพิ่มได้ที่ฟอร์มด้านซ้าย)</td></tr>`; return; }
       tbody.innerHTML = filtered.map(h => `
         <tr class="hover:bg-slate-50">
           <td class="border-b border-slate-200 px-4 py-2 font-bold text-slate-800">${formatDateDMY(h.date)}</td>
           <td class="border-b border-slate-200 px-4 py-2 text-center text-xs font-semibold text-rose-600">${SHORT_DAYS_TH[parseIsoDate(h.date).getDay()]}</td>
           <td class="border-b border-slate-200 px-4 py-2 text-slate-700">${escapeHtml(h.name)}</td>
-          <td class="border-b border-slate-200 px-4 py-2 text-center no-screenshot"><button onclick="removeHoliday('${h.date}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold cursor-pointer">ลบ</button></td>
+          <td class="border-b border-slate-200 px-4 py-2 text-center no-screenshot"><button type="button" onclick="removeHoliday('${escapeHtml(h.date)}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold cursor-pointer">ลบ</button></td>
         </tr>
       `).join('');
     }
 
     function renderStaffTab() {
-      const grid = document.getElementById('staffSettingsGrid');
-      grid.innerHTML = state.staff.map(person => `
+      document.getElementById('staffSettingsGrid').innerHTML = state.staff.map(person => `
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex items-center gap-3.5">
-          <img src="${person.avatar}" alt="${escapeHtml(person.name)}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow">
+          <img src="${escapeHtml(person.avatar)}" alt="${escapeHtml(person.name)}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow">
           <div class="flex-1 space-y-2">
-            <input type="text" value="${escapeHtml(person.name)}" onchange="updateStaffName('${person.id}', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold bg-white">
+            <input type="text" value="${escapeHtml(person.name)}" onchange="updateStaffName('${escapeHtml(person.id)}', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold bg-white">
             <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-semibold text-blue-700 hover:underline cursor-pointer">📷 เปลี่ยนรูปโปรไฟล์<input type="file" accept="image/*" onchange="uploadStaffAvatar('${person.id}', event)" class="hidden"></label>
-              <button onclick="deleteStaffMember('${person.id}')" class="text-xs text-rose-600 hover:underline cursor-pointer">ลบรายชื่อ</button>
+              <label class="text-xs font-semibold text-blue-700 hover:underline cursor-pointer">📷 เปลี่ยนรูปโปรไฟล์<input type="file" accept="image/*" onchange="uploadStaffAvatar('${escapeHtml(person.id)}', event)" class="hidden"></label>
+              <button type="button" onclick="deleteStaffMember('${escapeHtml(person.id)}')" class="text-xs text-rose-600 hover:underline cursor-pointer">ลบรายชื่อ</button>
             </div>
           </div>
         </div>
       `).join('');
     }
-
     async function updateStaffName(staffId, newName) {
       const person = state.staff.find(s => s.id === staffId);
-      if (person && newName.trim()) { person.name = newName.trim(); await writeActionToSheet('saveState', { state }); renderDailyTab(); }
+      if (person && newName.trim()) { person.name = newName.trim(); await writeActionToSheet('saveState', { state }, { includeEntries: false }); renderDailyTab(); }
     }
-
     function uploadStaffAvatar(staffId, event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = e => {
         const img = new Image();
-        img.onload = async function () {
+        img.onload = async () => {
           const canvas = document.createElement('canvas');
           canvas.width = 96; canvas.height = 96;
           canvas.getContext('2d').drawImage(img, 0, 0, 96, 96);
           const person = state.staff.find(s => s.id === staffId);
-          if (person) { person.avatar = canvas.toDataURL('image/jpeg', 0.85); await writeActionToSheet('saveState', { state }); renderStaffTab(); renderDailyTab(); }
+          if (person) { person.avatar = canvas.toDataURL('image/jpeg', 0.85); await writeActionToSheet('saveState', { state }, { includeEntries: false }); renderStaffTab(); renderDailyTab(); }
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
-
     async function addNewStaffMember() {
       const name = prompt('กรอกชื่อผู้รับผิดชอบใหม่ (เช่น 7. บอล):');
       if (!name || !name.trim()) return;
       const shortLabel = name.trim().replace(/^\d+\.\s*/, '').slice(0, 3);
       state.staff.push({ id: 's_' + Date.now(), name: name.trim(), avatar: createDefaultAvatar(shortLabel || 'พนง', '#0f766e') });
-      await writeActionToSheet('saveState', { state });
+      await writeActionToSheet('saveState', { state }, { includeEntries: false });
       renderStaffTab(); renderDailyTab();
     }
-
     async function deleteStaffMember(staffId) {
       if (state.staff.length <= 1) { alert('ต้องมีผู้รับผิดชอบอย่างน้อย 1 คนในระบบ'); return; }
       if (!confirm('ยืนยันการลบรายชื่อนี้?')) return;
       state.staff = state.staff.filter(s => s.id !== staffId);
-      await writeActionToSheet('saveState', { state });
+      await writeActionToSheet('saveState', { state }, { includeEntries: false });
       renderStaffTab(); renderDailyTab();
     }
 
@@ -2950,27 +2592,36 @@
       a.href = url; a.download = `NSW_Premium_Backup_${state.selectedDate}.json`; a.click();
       URL.revokeObjectURL(url);
     }
-
     function importBackupJson(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async function (e) {
+      reader.onload = async e => {
         try {
           const imported = JSON.parse(e.target.result);
-          if (imported && imported.staff && imported.monthlyConfigs) {
-            state = imported; await writeActionToSheet('saveState', { state }); renderAll(); closeDataModal();
+          if (imported && Array.isArray(imported.staff) && imported.monthlyConfigs) {
+            state = {
+              ...DEFAULT_SEED_STATE,
+              ...imported,
+              dailyEntries: normalizeDailyEntriesMap_(imported.dailyEntries || {}),
+              dailyBanters: imported.dailyBanters || {},
+              adminDailyActuals: imported.adminDailyActuals || {},
+              yearlyTargets: { ...(DEFAULT_SEED_STATE.yearlyTargets || {}), ...(imported.yearlyTargets || {}) },
+              monthlyConfigs: { ...DEFAULT_SEED_STATE.monthlyConfigs, ...(imported.monthlyConfigs || {}) }
+            };
+            await writeActionToSheet('saveState', { state }, { includeEntries: true });
+            renderAll(); closeDataModal();
             alert('นำเข้าข้อมูลและบันทึกลงชีตเรียบร้อยแล้วครับ!');
           } else alert('รูปแบบไฟล์ไม่ถูกต้อง');
         } catch (err) { alert('เกิดข้อผิดพลาดในการอ่านไฟล์ JSON'); }
       };
       reader.readAsText(file);
     }
-
     async function resetToDefaultSeedData() {
       if (!confirm('ยืนยันการรีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น?')) return;
       state = JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
-      await writeActionToSheet('saveState', { state }); renderAll(); closeDataModal();
+      await writeActionToSheet('saveState', { state }, { includeEntries: true });
+      renderAll(); closeDataModal();
     }
 
     function exportToExcelWorkbook() {
@@ -2981,22 +2632,44 @@
       const staffMonthTotals = sumStaffMonthTotalsFromSheet(monthKey);
 
       const sheet1Rows = [[`ตารางบันทึกผลรายวัน สาขานครสวรรค์ (NSW) - วันที่ ${formatDateDMY(dateIso)}`], [], ['รายชื่อผู้รับผิดชอบ', 'New (บาท)', 'Renew (บาท)', 'รวมประจำวัน (บาท)', 'รวมทั้งเดือน (บาท)']].concat(
-        state.staff.map(p => {
-          const dSum = sumStaffDailyFromSheet(dateIso, p.id);
-          return [p.name, dSum.new, dSum.renew, dSum.total, staffMonthTotals[p.id] || 0];
+        state.staff.map(p => { const dSum = sumStaffDailyFromSheet(dateIso, p.id); return [p.name, num(dSum.new), num(dSum.renew), num(dSum.total), num(staffMonthTotals[p.id])]; })
+      );
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet1Rows), '1_สรุปรายวัน');
+
+      const cfg = ensureMonthConfig(monthKey);
+      const totalWorkdays = getMonthWorkdays(year, monthIdx).length;
+      const weeks = getWeeksForMonth(year, monthIdx);
+      const sheet2Rows = [[`ตารางสรุปเป้าหมายและผลงานรายสัปดาห์ - ${THAI_MONTHS[monthIdx]} ${year}`], [], ['สัปดาห์ที่', 'ช่วงวันที่', 'วันทำงาน', 'เป้า Renew', 'ผลจริง Renew', 'เป้า New', 'ผลจริง New', 'เป้ารวม', 'ผลจริงรวม']].concat(
+        weeks.map(w => {
+          const ratio = totalWorkdays > 0 ? (w.workDates.length / totalWorkdays) : 0;
+          const tR = num(cfg.renewTarget) * ratio, tN = num(cfg.newTarget) * ratio;
+          let aR = 0, aN = 0;
+          w.allDates.forEach(d => { if (state.adminDailyActuals && state.adminDailyActuals[d]) { aR += num(state.adminDailyActuals[d].renew); aN += num(state.adminDailyActuals[d].new); } });
+          return [`สัปดาห์ที่ ${w.weekNum}`, `${formatDateDMY(w.startDate)} - ${formatDateDMY(w.endDate)}`, w.workDates.length, tR, aR, tN, aN, tR + tN, aR + aN];
         })
       );
-      const ws1 = XLSX.utils.aoa_to_sheet(sheet1Rows);
-      XLSX.utils.book_append_sheet(wb, ws1, '1_สรุปรายวัน');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet2Rows), '2_สรุปรายสัปดาห์');
 
       const sheet3Rows = [[`ตารางบริหารเป้ารายปี & รายเดือน ปี ${activeY} (เทียบปี ${prevY})`], [], ['สถานะ', 'เดือน', 'วันงาน', `เป้าบริษัท ${activeY}`, `ผลงานปี ${prevY}`, 'เป้าสาขา New', 'เป้าสาขา Renew', 'รวมเป้าสาขา', 'ผลจริง New', 'ผลจริง Renew', `รวมจริง ${activeY}`, 'คงเหลือเทียบสาขา', '%บริษัท', '%สาขา', '%GR ปีก่อน']].concat(
         Array.from({ length: 12 }, (_, idx) => {
-          const k = `${activeY}-${String(idx + 1).padStart(2, '0')}`, cfg = ensureMonthConfig(k), eff = getEffectiveMonthActualsFromSheet(k);
-          const comp = Number(cfg.companyTarget) || 0, ly = Number(cfg.lastYearActual) || 0, br = (Number(cfg.newTarget) || 0) + (Number(cfg.renewTarget) || 0);
-          return [cfg.locked ? 'ปิดยอดแล้ว' : 'เปิดปรับเป้า', THAI_MONTHS[idx], getMonthWorkdays(activeY, idx).length, comp, ly, Number(cfg.newTarget) || 0, Number(cfg.renewTarget) || 0, br, eff.new, eff.renew, eff.total, br - eff.total, comp > 0 ? Number(((eff.total / comp) * 100).toFixed(2)) : 0, br > 0 ? Number(((eff.total / br) * 100).toFixed(2)) : 0, ly > 0 ? Number((((eff.total - ly) / ly) * 100).toFixed(2)) : 0];
+          const k = `${activeY}-${String(idx + 1).padStart(2, '0')}`, mCfg = ensureMonthConfig(k), eff = getEffectiveMonthActualsFromSheet(k);
+          const comp = num(mCfg.companyTarget), ly = num(mCfg.lastYearActual), br = num(mCfg.newTarget) + num(mCfg.renewTarget);
+          return [mCfg.locked ? 'ปิดยอดแล้ว' : 'เปิดปรับเป้า', THAI_MONTHS[idx], getMonthWorkdays(activeY, idx).length, comp, ly, num(mCfg.newTarget), num(mCfg.renewTarget), br, eff.new, eff.renew, eff.total, br - eff.total, comp > 0 ? Number(((eff.total / comp) * 100).toFixed(2)) : 0, br > 0 ? Number(((eff.total / br) * 100).toFixed(2)) : 0, ly > 0 ? Number((((eff.total - ly) / ly) * 100).toFixed(2)) : 0];
         })
       );
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet3Rows), `3_เป้ารายปี_${activeY}`);
+
+      const adminDates = Object.keys(state.adminDailyActuals || {}).filter(d => d.startsWith(monthKey)).sort();
+      let cumAdmin = 0;
+      const sheet4Rows = [[`บันทึกยอดจริงแอดมิน - ${THAI_MONTHS[monthIdx]} ${year}`], [], ['วันที่', 'ผลจริง New', 'ผลจริง Renew', 'รวมสุทธิวัน', 'ยอดสะสมเดือน']].concat(
+        adminDates.map(d => {
+          const item = state.adminDailyActuals[d] || {};
+          const daySum = num(item.new) + num(item.renew);
+          cumAdmin += daySum;
+          return [formatDateDMY(d), num(item.new), num(item.renew), daySum, cumAdmin];
+        })
+      );
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet4Rows), '4_บันทึกแอดมิน_เดือน');
 
       XLSX.writeFile(wb, `NSW_Premium_Report_${activeY}_${state.selectedDate}.xlsx`);
     }
@@ -3005,7 +2678,6 @@
       renderYearSelector(); renderDailyTab(true); renderWeeklyTab(); renderAnnualTab();
       renderChartsTab(); renderHolidaysTab(); renderStaffTab();
     }
-
     function renderActiveTabOnly() {
       renderYearSelector();
       if (activeTab === 'daily') renderDailyTab(false);
@@ -3025,19 +2697,23 @@
         if (failedDeltaQueue.length > 0) retryFailedQueue();
         else fetchFromGoogleAppsScript(false);
       });
-
+      window.addEventListener('beforeunload', (e) => {
+        if (getTotalPendingCount() > 0 || isWritingSheet) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && !isWritingSheet) {
           if (failedDeltaQueue.length > 0) retryFailedQueue();
           else if (getTotalPendingCount() === 0) fetchFromGoogleAppsScript(false);
         }
       });
-
       setInterval(() => {
         if (document.hidden) return;
         if (failedDeltaQueue.length > 0) { retryFailedQueue(); return; }
         const tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && getTotalPendingCount() === 0) {
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && !isWritingSheet && !isFetchingSheet && getTotalPendingCount() === 0) {
           fetchFromGoogleAppsScript(false);
         }
       }, 8000);
