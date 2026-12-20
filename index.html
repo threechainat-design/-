@@ -1107,10 +1107,55 @@
       return new Set(Array.isArray(state.excludedHolidays) ? state.excludedHolidays : []);
     }
 
+    const THAI_FIXED_HOLIDAYS = [
+      { month: 1, day: 1, name: 'วันขึ้นปีใหม่' },
+      { month: 4, day: 6, name: 'วันจักรี' },
+      { month: 4, day: 13, name: 'วันสงกรานต์' },
+      { month: 4, day: 14, name: 'วันสงกรานต์' },
+      { month: 4, day: 15, name: 'วันสงกรานต์' },
+      { month: 5, day: 1, name: 'วันแรงงานแห่งชาติ' },
+      { month: 5, day: 4, name: 'วันฉัตรมงคล' },
+      { month: 6, day: 3, name: 'วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ พระบรมราชินี' },
+      { month: 7, day: 28, name: 'วันเฉลิมพระชนมพรรษา ร.10' },
+      { month: 8, day: 12, name: 'วันแม่แห่งชาติ' },
+      { month: 10, day: 13, name: 'วันนวมินทรมหาราช' },
+      { month: 10, day: 23, name: 'วันปิยมหาราช' },
+      { month: 12, day: 5, name: 'วันพ่อแห่งชาติ' },
+      { month: 12, day: 10, name: 'วันรัฐธรรมนูญ' },
+      { month: 12, day: 31, name: 'วันสิ้นปี' }
+    ];
+
+    function getBaseHolidaysForYear(year) {
+      const y = Number(year);
+      if (THAI_BASE_HOLIDAYS[y]) return THAI_BASE_HOLIDAYS[y];
+
+      // สร้างวันหยุดคงที่ + วันชดเชยอัตโนมัติ (จันทร์ถัดไป) สำหรับปีที่ยังไม่มีประกาศทางการ
+      const map = new Map();
+      THAI_FIXED_HOLIDAYS.forEach(item => {
+        const dt = new Date(y, item.month - 1, item.day);
+        const dow = dt.getDay();
+        const iso = toIsoDate(dt);
+        if (dow === 0 || dow === 6) {
+          // หาวันทำงานถัดไปที่ไม่ชนวันหยุดที่มีอยู่แล้ว
+          const sub = new Date(dt.getTime());
+          while (sub.getDay() === 0 || sub.getDay() === 6 || map.has(toIsoDate(sub))) {
+            sub.setDate(sub.getDate() + 1);
+          }
+          const subIso = toIsoDate(sub);
+          if (sub.getFullYear() === y) {
+            map.set(subIso, { date: subIso, name: `ชดเชย${item.name}` });
+          }
+        } else {
+          map.set(iso, { date: iso, name: item.name });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
     function getBaseHolidayInfo(dateIso) {
       if (!dateIso) return null;
       const y = Number(dateIso.slice(0, 4));
-      return (THAI_BASE_HOLIDAYS[y] || []).find(h => h.date === dateIso) || null;
+      return getBaseHolidaysForYear(y).find(h => h.date === dateIso) || null;
     }
 
     function getEffectiveHolidaysForYear(year) {
@@ -1118,8 +1163,8 @@
       const excluded = getExcludedHolidayDatesSet();
       const byDate = new Map();
 
-      // 1. ฐานปฏิทินไทยตามปี
-      const baseList = THAI_BASE_HOLIDAYS[y] || [];
+      // 1. ฐานปฏิทินไทยตามปี (รวมวันหยุดคงที่+ชดเชยอัตโนมัติสำหรับปี 2028 เป็นต้นไป)
+      const baseList = getBaseHolidaysForYear(y);
       baseList.forEach(h => {
         if (h && h.date && !excluded.has(h.date)) {
           byDate.set(h.date, { date: h.date, name: h.name, source: 'base' });
@@ -2806,7 +2851,7 @@
     async function removeHoliday(dateStr) {
       if (!Array.isArray(state.excludedHolidays)) state.excludedHolidays = [];
       const y = Number(dateStr.slice(0, 4));
-      const isBase = (THAI_BASE_HOLIDAYS[y] || []).some(h => h.date === dateStr);
+      const isBase = getBaseHolidaysForYear(y).some(h => h.date === dateStr);
       state.holidays = (state.holidays || []).filter(h => h.date !== dateStr);
       if (isBase && !state.excludedHolidays.includes(dateStr)) {
         state.excludedHolidays.push(dateStr);
@@ -2833,7 +2878,7 @@
     function renderHolidaysTab() {
       const activeY = getActiveYear();
       const filtered = getEffectiveHolidaysForYear(activeY);
-      const baseCount = (THAI_BASE_HOLIDAYS[activeY] || []).length;
+      const baseCount = getBaseHolidaysForYear(activeY).length;
       const excludedDates = (state.excludedHolidays || [])
         .filter(d => d && d.startsWith(String(activeY)))
         .sort((a, b) => a.localeCompare(b));
