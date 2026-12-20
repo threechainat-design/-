@@ -1327,7 +1327,13 @@
       allDates.forEach(dateKey => {
         const locDay = localBanters[dateKey] && typeof localBanters[dateKey] === 'object' ? localBanters[dateKey] : {};
         const remDay = remoteBanters[dateKey] && typeof remoteBanters[dateKey] === 'object' ? remoteBanters[dateKey] : {};
-        merged[dateKey] = { ...locDay, ...remDay };
+        merged[dateKey] = { ...remDay };
+        failedDeltaQueue
+          .filter(q => q.action === 'saveBanter' && q.delta && q.delta.date === dateKey && q.delta.staffId)
+          .forEach(q => {
+            if (locDay[q.delta.staffId]) merged[dateKey][q.delta.staffId] = locDay[q.delta.staffId];
+            else delete merged[dateKey][q.delta.staffId];
+          });
         if (Object.keys(merged[dateKey]).length === 0) {
           delete merged[dateKey];
         }
@@ -1366,7 +1372,17 @@
           : mergeDailyBanters(state.dailyBanters, remoteState.dailyBanters),
         adminDailyActuals: (exactOverwrite || !hasPendingAdmin)
           ? (remoteState.adminDailyActuals || {})
-          : { ...(remoteState.adminDailyActuals || {}), ...(state.adminDailyActuals || {}) },
+          : (() => {
+              const merged = { ...(remoteState.adminDailyActuals || {}) };
+              failedDeltaQueue
+                .filter(q => q.action === 'saveAdminActual' && q.delta && q.delta.date)
+                .forEach(q => {
+                  if (state.adminDailyActuals && state.adminDailyActuals[q.delta.date]) {
+                    merged[q.delta.date] = state.adminDailyActuals[q.delta.date];
+                  }
+                });
+              return merged;
+            })(),
         activeYear: keepActiveYear || remoteState.activeYear || Number((keepSelectedDate || '2026-12-09').slice(0, 4)),
         selectedDate: keepSelectedDate || remoteState.selectedDate || '2026-12-09',
         yearlyTargets: {
@@ -1394,11 +1410,50 @@
       }
     }
 
+    async function fetchLatestAdminActuals_() {
+      if (!GAS_WEB_APP_URL) return false;
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=getState&t=${Date.now()}&_ts=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = parseGasPayload(await res.text());
+        const remoteState = (data && data.state) ? data.state : (data && data.adminDailyActuals ? data : null);
+        if (remoteState && remoteState.adminDailyActuals && typeof remoteState.adminDailyActuals === 'object') {
+          const hasPendingAdmin = pendingCounts.admin > 0 || failedDeltaQueue.some(q => getDeltaBucket(q.action) === 'admin');
+          if (!hasPendingAdmin) {
+            state.adminDailyActuals = { ...remoteState.adminDailyActuals };
+          } else {
+            // Merge remote actuals under local pending admin dates only
+            const pendingAdminDates = new Set(
+              failedDeltaQueue.filter(q => q.action === 'saveAdminActual' && q.delta && q.delta.date).map(q => q.delta.date)
+            );
+            const merged = { ...remoteState.adminDailyActuals };
+            pendingAdminDates.forEach(d => {
+              if (state.adminDailyActuals && state.adminDailyActuals[d]) merged[d] = state.adminDailyActuals[d];
+            });
+            state.adminDailyActuals = merged;
+          }
+          const serverUpdatedAt = (data && data.updatedAt) || remoteState.updatedAt || '';
+          if (serverUpdatedAt && (!state.updatedAt || serverUpdatedAt > state.updatedAt)) {
+            state.updatedAt = serverUpdatedAt;
+          }
+          cacheLocalState();
+          return true;
+        }
+      } catch (err) {
+        console.warn('Force fetch admin actuals failed, using cached values:', err);
+      }
+      return false;
+    }
+
     async function fetchFromGoogleAppsScript(showAlert = false) {
       if (!GAS_WEB_APP_URL || isWritingSheet || getTotalPendingCount() > 0) {
         if (showAlert && getTotalPendingCount() > 0) {
-          alert(`มีรายการค้างรอลงชีต ${getTotalPendingCount()} รายการ ระบบกำลังพยายามส่งให้ก่อนดึงข้อมูลครับ`);
-          retryFailedQueue();
+          setSyncStatus(`⏳ ส่งคิวค้าง ${getTotalPendingCount()} รายการ...`, 'text-amber-300');
+          await retryFailedQueue();
         }
         return;
       }
@@ -1489,7 +1544,16 @@
           setSyncStatus(`🟢 ลงชีตแล้ว (${nowTime})`, 'text-emerald-300');
         } catch (err) {
           console.warn('Queued sheet sync failed, saved for retry:', err);
-          failedDeltaQueue.push({ action, delta, failedAt: Date.now() });
+          const deltaKey = JSON.stringify({ action, id: delta.entryId || (delta.entry && delta.entry.id) || '', date: delta.date || '', staffId: delta.staffId || '' });
+          const alreadyQueued = failedDeltaQueue.some(q => JSON.stringify({ action: q.action, id: (q.delta && (q.delta.entryId || (q.delta.entry && q.delta.entry.id))) || '', date: (q.delta && q.delta.date) || '', staffId: (q.delta && q.delta.staffId) || '' }) === deltaKey);
+          if (alreadyQueued) {
+            failedDeltaQueue = failedDeltaQueue.map(q => {
+              const qKey = JSON.stringify({ action: q.action, id: (q.delta && (q.delta.entryId || (q.delta.entry && q.delta.entry.id))) || '', date: (q.delta && q.delta.date) || '', staffId: (q.delta && q.delta.staffId) || '' });
+              return qKey === deltaKey ? { action, delta, failedAt: Date.now() } : q;
+            });
+          } else {
+            failedDeltaQueue.push({ action, delta, failedAt: Date.now() });
+          }
           saveFailedQueue();
           setSyncStatus(`⚠️ ค้างส่ง ${failedDeltaQueue.length} รายการ (รอเน็ต/กดรีเฟรช)`, 'text-rose-300');
         } finally {
@@ -2033,7 +2097,8 @@
       let netRenew = inputRenew;
 
       if (adminInputMode === 'mtd') {
-        await fetchFromGoogleAppsScript(false);
+        setSyncStatus('⏳ กำลังดึงยอดสะสมล่าสุดก่อนคำนวณ...', 'text-amber-300');
+        await fetchLatestAdminActuals_();
         const prevCum = getPrevAdminMonthCum(state.selectedDate);
         netNew = Math.round((inputNew - prevCum.new) * 100) / 100;
         netRenew = Math.round((inputRenew - prevCum.renew) * 100) / 100;
