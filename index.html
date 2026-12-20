@@ -40,68 +40,71 @@
       filter: drop-shadow(0 0 6px currentColor);
     }
 
-    /* Monochrome Flip-Card Clock (Top-Right) */
+    /* Monochrome Flip-Card Clock (Top-Right, Large & Tall, HH:MM only) */
     .flip-clock-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
       background: #ffffff;
       color: #0f172a;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 4px 8px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
       user-select: none;
+      flex-shrink: 0;
     }
     .flip-clock-date {
       text-align: right;
-      line-height: 1.15;
-      padding-right: 4px;
-      border-right: 1px solid #e2e8f0;
+      line-height: 1.25;
+      padding-right: 10px;
+      border-right: 1.5px solid #e2e8f0;
     }
     .flip-clock-date .fc-dow {
-      font-size: 9px;
+      font-size: 13px;
       font-weight: 800;
       color: #475569;
       letter-spacing: 0.04em;
     }
     .flip-clock-date .fc-dmy {
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 800;
       color: #0f172a;
+      white-space: nowrap;
     }
     .flip-cards {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
     }
     .flip-sep {
-      font-size: 13px;
+      font-size: 24px;
       font-weight: 900;
       color: #0f172a;
       line-height: 1;
-      margin: 0 1px;
+      margin: 0 2px;
+      padding-bottom: 2px;
     }
     .flip-card {
       position: relative;
-      width: 24px;
-      height: 30px;
-      border-radius: 5px;
+      width: 34px;
+      height: 48px;
+      border-radius: 7px;
       background: #0f172a;
       color: #ffffff;
-      font-weight: 800;
-      font-size: 15px;
-      line-height: 30px;
+      font-weight: 900;
+      font-size: 26px;
+      line-height: 48px;
       text-align: center;
-      box-shadow: inset 0 -1px 0 rgba(255,255,255,0.14), 0 1px 2px rgba(0,0,0,0.25);
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,0.16), 0 2px 5px rgba(0,0,0,0.28);
       overflow: hidden;
-      perspective: 220px;
+      perspective: 260px;
     }
     .flip-card::after {
       content: "";
       position: absolute;
       left: 0; right: 0; top: 50%;
-      height: 1px;
+      height: 1.5px;
       background: rgba(255, 255, 255, 0.28);
       z-index: 4;
       pointer-events: none;
@@ -117,7 +120,7 @@
     }
     .flip-half.top {
       top: 0;
-      line-height: 30px;
+      line-height: 48px;
       border-bottom: 0.5px solid rgba(255,255,255,0.16);
     }
     .flip-half.bottom {
@@ -126,7 +129,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 4px;
+      padding-bottom: 12px;
       background: #1e293b;
     }
     .flip-leaf-top {
@@ -136,7 +139,7 @@
       overflow: hidden;
       background: #0f172a;
       color: #ffffff;
-      line-height: 30px;
+      line-height: 48px;
       transform-origin: bottom center;
       z-index: 3;
       animation: flipTopDown 0.26s ease-in forwards;
@@ -152,7 +155,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 4px;
+      padding-bottom: 12px;
       transform-origin: top center;
       transform: rotateX(90deg);
       z-index: 3;
@@ -259,22 +262,40 @@
 
   <!-- TOP NAVIGATION BAR -->
   <header class="bg-[#1e4378] text-white shadow-md sticky top-0 z-40 no-screenshot">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl font-bold border border-white/20 shadow-inner">
-          NSW
+    <div class="max-w-7xl mx-auto px-4 py-3 space-y-2.5">
+      <!-- Top Row: Title on Left, Large Flip Clock pinned Top-Right -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-lg bg-white/15 flex items-center justify-center text-xl font-bold border border-white/20 shadow-inner shrink-0">
+            NSW
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base md:text-lg font-bold leading-tight truncate">ระบบติดตามเป้าหมาย &amp; บันทึกเบี้ยรายวัน</h1>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-blue-200 mt-0.5">
+              <span>สาขานครสวรรค์ (NSW) • กรุงเทพประกันภัย</span>
+              <span id="cloudSyncStatus" class="bg-white/10 text-emerald-300 px-2 py-0.5 rounded-full text-[11px] font-semibold">
+                ⏳ กำลังเชื่อมต่อชีต...
+              </span>
+            </div>
+          </div>
         </div>
-        <div>
-          <h1 class="text-base md:text-lg font-bold leading-tight">ระบบติดตามเป้าหมาย &amp; บันทึกเบี้ยรายวัน</h1>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-blue-200">
-            <span>สาขานครสวรรค์ (NSW) • กรุงเทพประกันภัย</span>
-            <span id="cloudSyncStatus" class="bg-white/10 text-emerald-300 px-2 py-0.5 rounded-full text-[11px] font-semibold">
-              ⏳ กำลังเชื่อมต่อชีต...
-            </span>
+
+        <div id="headerFlipClock" class="flip-clock-wrap tabular-nums ml-auto" title="เวลาและวันที่ปัจจุบัน (แบบแผ่นพลิกขาวดำ)">
+          <div class="flip-clock-date">
+            <div id="fcDow" class="fc-dow">อา.</div>
+            <div id="fcDmy" class="fc-dmy">20/12/2026</div>
+          </div>
+          <div class="flip-cards">
+            <div id="fcH1" class="flip-card">2</div>
+            <div id="fcH2" class="flip-card">0</div>
+            <span class="flip-sep">:</span>
+            <div id="fcM1" class="flip-card">3</div>
+            <div id="fcM2" class="flip-card">3</div>
           </div>
         </div>
       </div>
 
+      <!-- Second Row: Action Buttons -->
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg border border-white/20">
           <span class="text-[11px] text-blue-200 font-semibold">ปี:</span>
@@ -302,23 +323,6 @@
           class="flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg border border-white/20 transition cursor-pointer">
           <span>💾 สำรอง / ข้ามปี</span>
         </button>
-
-        <div id="headerFlipClock" class="flip-clock-wrap tabular-nums" title="เวลาและวันที่ปัจจุบัน (แบบแผ่นพลิกขาวดำ)">
-          <div class="flip-clock-date">
-            <div id="fcDow" class="fc-dow">อา.</div>
-            <div id="fcDmy" class="fc-dmy">20/12/2026</div>
-          </div>
-          <div class="flip-cards">
-            <div id="fcH1" class="flip-card">2</div>
-            <div id="fcH2" class="flip-card">0</div>
-            <span class="flip-sep">:</span>
-            <div id="fcM1" class="flip-card">2</div>
-            <div id="fcM2" class="flip-card">6</div>
-            <span class="flip-sep">:</span>
-            <div id="fcS1" class="flip-card">0</div>
-            <div id="fcS2" class="flip-card">0</div>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -3303,13 +3307,10 @@
 
       const hh = String(now.getHours()).padStart(2, '0');
       const mi = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
       setFlipDigit('fcH1', hh[0]);
       setFlipDigit('fcH2', hh[1]);
       setFlipDigit('fcM1', mi[0]);
       setFlipDigit('fcM2', mi[1]);
-      setFlipDigit('fcS1', ss[0]);
-      setFlipDigit('fcS2', ss[1]);
     }
 
     /* ================= KEYBOARD SHORTCUTS ================= */
