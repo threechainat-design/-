@@ -118,19 +118,29 @@
       color: #ffffff;
       backface-visibility: hidden;
     }
+    .flip-digit-text {
+      position: absolute;
+      left: 0; right: 0;
+      height: 48px;
+      line-height: 48px;
+      text-align: center;
+      display: block;
+    }
     .flip-half.top {
       top: 0;
-      line-height: 48px;
       border-bottom: 0.5px solid rgba(255,255,255,0.16);
+    }
+    .flip-half.top .flip-digit-text,
+    .flip-leaf-top .flip-digit-text {
+      top: 0;
     }
     .flip-half.bottom {
       bottom: 0;
-      line-height: 0;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 12px;
       background: #1e293b;
+    }
+    .flip-half.bottom .flip-digit-text,
+    .flip-leaf-bottom .flip-digit-text {
+      top: -24px;
     }
     .flip-leaf-top {
       position: absolute;
@@ -139,7 +149,6 @@
       overflow: hidden;
       background: #0f172a;
       color: #ffffff;
-      line-height: 48px;
       transform-origin: bottom center;
       z-index: 3;
       animation: flipTopDown 0.26s ease-in forwards;
@@ -152,10 +161,6 @@
       overflow: hidden;
       background: #1e293b;
       color: #ffffff;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 12px;
       transform-origin: top center;
       transform: rotateX(90deg);
       z-index: 3;
@@ -3274,22 +3279,24 @@
       const el = document.getElementById(elId);
       if (!el) return;
       const prevChar = flipDigitCache[elId];
+      const topHalf = (c) => `<div class="flip-half top"><span class="flip-digit-text">${c}</span></div>`;
+      const botHalf = (c) => `<div class="flip-half bottom"><span class="flip-digit-text">${c}</span></div>`;
       if (prevChar === undefined) {
         flipDigitCache[elId] = nextChar;
-        el.innerHTML = `<div class="flip-half top">${nextChar}</div><div class="flip-half bottom">${nextChar}</div>`;
+        el.innerHTML = `${topHalf(nextChar)}${botHalf(nextChar)}`;
         return;
       }
       if (prevChar === nextChar) return;
       flipDigitCache[elId] = nextChar;
       el.innerHTML = `
-        <div class="flip-half top">${nextChar}</div>
-        <div class="flip-half bottom">${prevChar}</div>
-        <div class="flip-leaf-top">${prevChar}</div>
-        <div class="flip-leaf-bottom">${nextChar}</div>
+        ${topHalf(nextChar)}
+        ${botHalf(prevChar)}
+        <div class="flip-leaf-top"><span class="flip-digit-text">${prevChar}</span></div>
+        <div class="flip-leaf-bottom"><span class="flip-digit-text">${nextChar}</span></div>
       `;
       setTimeout(() => {
         if (flipDigitCache[elId] === nextChar) {
-          el.innerHTML = `<div class="flip-half top">${nextChar}</div><div class="flip-half bottom">${nextChar}</div>`;
+          el.innerHTML = `${topHalf(nextChar)}${botHalf(nextChar)}`;
         }
       }, 540);
     }
