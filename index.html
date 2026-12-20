@@ -175,6 +175,71 @@
       100% { transform: rotateX(0deg); }
     }
 
+
+    /* Comic Speech Bubble for Banter */
+    .comic-bubble-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+    }
+    .comic-bubble-empty {
+      background: rgba(248, 250, 252, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: rgba(100, 116, 139, 0.55);
+      padding: 2px 7px;
+      opacity: 0.48;
+      margin-left: 5px;
+    }
+    .comic-bubble-empty:hover {
+      opacity: 0.95;
+      background: rgba(241, 245, 249, 0.95);
+      border-color: rgba(100, 116, 139, 0.65);
+      color: #475569;
+    }
+    .comic-bubble-empty::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 3.5px solid transparent;
+      border-bottom: 3.5px solid transparent;
+      border-right: 5px solid rgba(148, 163, 184, 0.45);
+    }
+    .comic-bubble-empty::after {
+      content: "";
+      position: absolute;
+      left: -3.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 2.5px solid transparent;
+      border-bottom: 2.5px solid transparent;
+      border-right: 4px solid rgba(248, 250, 252, 0.95);
+    }
+    .comic-bubble-filled {
+      margin-left: 5px;
+    }
+    .comic-bubble-filled::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-right: 5px solid currentColor;
+      opacity: 0.35;
+    }
+
     /* Radio Tuner Monthly Scale */
     .tuner-pointer {
       transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
@@ -600,7 +665,7 @@
                   <tr>
                     <th class="bg-[#f8fafc] text-slate-900 border border-slate-400 px-3 py-1.5 text-center font-bold">รายชื่อผู้รับผิดชอบ</th>
                     <th colspan="4" class="bg-[#f8fafc] text-slate-500 border border-slate-400 px-2 py-1 text-right text-[11px] font-normal">
-                      คลิกป้ายหลังชื่อเพื่อแซว • คลิก ✏️ เพื่อแก้ยอด
+                      คลิกกล่องข้อความเพื่อแซว • คลิก ✏️ เพื่อแก้ยอด
                     </th>
                   </tr>
                 </thead>
@@ -2425,8 +2490,8 @@
         const banterText = bObj && bObj.text ? bObj.text.trim() : '';
         const styleCfg = (bObj && BANTER_STYLES[bObj.color]) ? BANTER_STYLES[bObj.color] : BANTER_STYLES.amber;
         const banterInlineHtml = banterText
-          ? `<button type="button" onclick="openBanterModal('${escapeHtml(person.id)}')" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold border tracking-tight leading-tight cursor-pointer hover:opacity-90 transition ${styleCfg.badgeClass}">${escapeHtml(banterText)}</button>`
-          : `<button type="button" onclick="openBanterModal('${escapeHtml(person.id)}')" class="no-screenshot inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-700 border border-dashed border-fuchsia-300 cursor-pointer transition">+ แซว</button>`;
+          ? `<button type="button" onclick="openBanterModal('${escapeHtml(person.id)}')" title="คลิกเพื่อแก้ไขข้อความ" class="comic-bubble-btn comic-bubble-filled px-2.5 py-0.5 text-[11px] font-extrabold border tracking-tight leading-tight cursor-pointer hover:opacity-90 transition ${styleCfg.badgeClass}">${escapeHtml(banterText)}</button>`
+          : `<button type="button" onclick="openBanterModal('${escapeHtml(person.id)}')" title="คลิกเพื่อเพิ่มข้อความแซว" class="no-screenshot comic-bubble-btn comic-bubble-empty cursor-pointer" aria-label="เพิ่มข้อความ"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17.5" cy="12" r="2"/></svg></button>`;
 
         return `
           <tr class="hover:bg-slate-50 transition">
