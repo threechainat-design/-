@@ -39,6 +39,134 @@
     .gauge-glow {
       filter: drop-shadow(0 0 6px currentColor);
     }
+
+    /* Monochrome Flip-Card Clock (Top-Right) */
+    .flip-clock-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 4px 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      user-select: none;
+    }
+    .flip-clock-date {
+      text-align: right;
+      line-height: 1.15;
+      padding-right: 4px;
+      border-right: 1px solid #e2e8f0;
+    }
+    .flip-clock-date .fc-dow {
+      font-size: 9px;
+      font-weight: 800;
+      color: #475569;
+      letter-spacing: 0.04em;
+    }
+    .flip-clock-date .fc-dmy {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .flip-cards {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .flip-sep {
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+      margin: 0 1px;
+    }
+    .flip-card {
+      position: relative;
+      width: 24px;
+      height: 30px;
+      border-radius: 5px;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 30px;
+      text-align: center;
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,0.14), 0 1px 2px rgba(0,0,0,0.25);
+      overflow: hidden;
+      perspective: 220px;
+    }
+    .flip-card::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.28);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .flip-half {
+      position: absolute;
+      left: 0; right: 0;
+      height: 50%;
+      overflow: hidden;
+      background: #0f172a;
+      color: #ffffff;
+      backface-visibility: hidden;
+    }
+    .flip-half.top {
+      top: 0;
+      line-height: 30px;
+      border-bottom: 0.5px solid rgba(255,255,255,0.16);
+    }
+    .flip-half.bottom {
+      bottom: 0;
+      line-height: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      background: #1e293b;
+    }
+    .flip-leaf-top {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 50%;
+      overflow: hidden;
+      background: #0f172a;
+      color: #ffffff;
+      line-height: 30px;
+      transform-origin: bottom center;
+      z-index: 3;
+      animation: flipTopDown 0.26s ease-in forwards;
+      border-bottom: 0.5px solid rgba(255,255,255,0.18);
+    }
+    .flip-leaf-bottom {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 50%;
+      overflow: hidden;
+      background: #1e293b;
+      color: #ffffff;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      transform-origin: top center;
+      transform: rotateX(90deg);
+      z-index: 3;
+      animation: flipBottomOpen 0.26s 0.22s ease-out forwards;
+    }
+    @keyframes flipTopDown {
+      0% { transform: rotateX(0deg); }
+      100% { transform: rotateX(-90deg); }
+    }
+    @keyframes flipBottomOpen {
+      0% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+
     /* Radio Tuner Monthly Scale */
     .tuner-pointer {
       transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
@@ -174,6 +302,23 @@
           class="flex items-center gap-1 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg border border-white/20 transition cursor-pointer">
           <span>💾 สำรอง / ข้ามปี</span>
         </button>
+
+        <div id="headerFlipClock" class="flip-clock-wrap tabular-nums" title="เวลาและวันที่ปัจจุบัน (แบบแผ่นพลิกขาวดำ)">
+          <div class="flip-clock-date">
+            <div id="fcDow" class="fc-dow">อา.</div>
+            <div id="fcDmy" class="fc-dmy">20/12/2026</div>
+          </div>
+          <div class="flip-cards">
+            <div id="fcH1" class="flip-card">2</div>
+            <div id="fcH2" class="flip-card">0</div>
+            <span class="flip-sep">:</span>
+            <div id="fcM1" class="flip-card">2</div>
+            <div id="fcM2" class="flip-card">6</div>
+            <span class="flip-sep">:</span>
+            <div id="fcS1" class="flip-card">0</div>
+            <div id="fcS2" class="flip-card">0</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1389,6 +1534,8 @@
       if (hInput) hInput.value = `${newYear}-01-01`;
       cacheLocalState();
       renderAll();
+      updateHeaderFlipClock();
+      setInterval(updateHeaderFlipClock, 1000);
       showToast(`สลับมาแสดงข้อมูลปี ${newYear} แล้ว`, 'info', 2000);
     }
     function setSyncStatus(text, colorClass = 'text-emerald-300') {
@@ -3116,6 +3263,53 @@
       else if (activeTab === 'charts') renderChartsTab();
       else if (activeTab === 'holidays') renderHolidaysTab();
       else if (activeTab === 'staff') renderStaffTab();
+    }
+
+    /* ================= MONOCHROME FLIP CLOCK ================= */
+    const flipDigitCache = {};
+    function setFlipDigit(elId, nextChar) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const prevChar = flipDigitCache[elId];
+      if (prevChar === undefined) {
+        flipDigitCache[elId] = nextChar;
+        el.innerHTML = `<div class="flip-half top">${nextChar}</div><div class="flip-half bottom">${nextChar}</div>`;
+        return;
+      }
+      if (prevChar === nextChar) return;
+      flipDigitCache[elId] = nextChar;
+      el.innerHTML = `
+        <div class="flip-half top">${nextChar}</div>
+        <div class="flip-half bottom">${prevChar}</div>
+        <div class="flip-leaf-top">${prevChar}</div>
+        <div class="flip-leaf-bottom">${nextChar}</div>
+      `;
+      setTimeout(() => {
+        if (flipDigitCache[elId] === nextChar) {
+          el.innerHTML = `<div class="flip-half top">${nextChar}</div><div class="flip-half bottom">${nextChar}</div>`;
+        }
+      }, 540);
+    }
+
+    function updateHeaderFlipClock() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const dowEl = document.getElementById('fcDow');
+      const dmyEl = document.getElementById('fcDmy');
+      if (dowEl) dowEl.textContent = SHORT_DAYS_TH[now.getDay()];
+      if (dmyEl) dmyEl.textContent = `${dd}/${mm}/${yyyy}`;
+
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mi = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      setFlipDigit('fcH1', hh[0]);
+      setFlipDigit('fcH2', hh[1]);
+      setFlipDigit('fcM1', mi[0]);
+      setFlipDigit('fcM2', mi[1]);
+      setFlipDigit('fcS1', ss[0]);
+      setFlipDigit('fcS2', ss[1]);
     }
 
     /* ================= KEYBOARD SHORTCUTS ================= */
