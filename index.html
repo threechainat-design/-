@@ -39,6 +39,25 @@
     .gauge-glow {
       filter: drop-shadow(0 0 6px currentColor);
     }
+    /* Radio Tuner Monthly Scale */
+    .tuner-pointer {
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tuner-fill {
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Toast Animations */
+    @keyframes toastSlideIn {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes toastFadeOut {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(120%); opacity: 0; }
+    }
+    .toast-enter { animation: toastSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .toast-exit { animation: toastFadeOut 0.25s ease-in forwards; }
 
     body.screenshot-mode {
       background-color: #ffffff !important;
@@ -104,11 +123,14 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm w-full no-screenshot"></div>
+
   <!-- TOP NAVIGATION BAR -->
   <header class="bg-[#1e4378] text-white shadow-md sticky top-0 z-40 no-screenshot">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl font-bold border border-white/20">
+        <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl font-bold border border-white/20 shadow-inner">
           NSW
         </div>
         <div>
@@ -156,27 +178,27 @@
     <nav class="bg-[#16335c] border-t border-white/10 overflow-x-auto">
       <div class="max-w-7xl mx-auto px-4 flex space-x-1">
         <button type="button" onclick="switchTab('daily')" id="tab-btn-daily"
-          class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-amber-400 text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-amber-400 text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
           <span>📅 1. บันทึกรายวัน &amp; สรุปผล</span>
         </button>
         <button type="button" onclick="switchTab('weekly')" id="tab-btn-weekly"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
           <span>📊 2. เป้ารายสัปดาห์</span>
         </button>
         <button type="button" onclick="switchTab('annual')" id="tab-btn-annual"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
           <span>🎯 3. เป้ารายปี &amp; รายเดือน</span>
         </button>
         <button type="button" onclick="switchTab('charts')" id="tab-btn-charts"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
           <span>📈 4. กราฟเปรียบเทียบผลงาน</span>
         </button>
         <button type="button" onclick="switchTab('holidays')" id="tab-btn-holidays"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
           <span>🗓️ 5. จัดการวันหยุด</span>
         </button>
         <button type="button" onclick="switchTab('staff')" id="tab-btn-staff"
-          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-blue-200 hover:text-white whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition">
           <span>👥 6. ตั้งค่าทีม &amp; รูปโปรไฟล์</span>
         </button>
       </div>
@@ -188,7 +210,7 @@
     <div class="flex flex-wrap items-center gap-2 text-sm">
       <span class="bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded text-xs">📸 โหมดแคปรูปเต็มตาราง</span>
       <span id="screenshotBannerTitle" class="font-semibold text-amber-200">ตารางรายงาน</span>
-      <span class="text-xs text-slate-300 hidden sm:inline">• จัดหน้าให้เห็นข้อมูลครบทุกคอลัมน์ในเฟรมเดียวแล้ว</span>
+      <span class="text-xs text-slate-300 hidden sm:inline">• จัดหน้าให้เห็นข้อมูลครบทุกคอลัมน์ในเฟรมเดียวแล้ว (กด Esc เพื่อออก)</span>
     </div>
     <div class="flex items-center gap-2">
       <button type="button" onclick="downloadActiveTablePng()" id="btnDownloadPng"
@@ -219,22 +241,26 @@
           </div>
           <div class="pt-4 sm:pt-5 flex items-center gap-1.5">
             <button type="button" onclick="shiftDailyWorkDate(-1)" title="ย้อนกลับ 1 วันทำงาน (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
-              class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
+              class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer transition">
               ◀ วันทำงานก่อนหน้า
             </button>
-            <button type="button" onclick="setTodayDailyDate()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer">
+            <button type="button" onclick="setTodayDailyDate()" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer transition">
               วันนี้
             </button>
             <button type="button" onclick="shiftDailyWorkDate(1)" title="เลื่อนไป 1 วันทำงานถัดไป (ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ)"
-              class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
+              class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer transition">
               วันทำงานถัดไป ▶
             </button>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
           <div id="dailyHolidayBadge" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
             🚫 วันหยุดเสาร์-อาทิตย์ / วันหยุดพิเศษ
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1 text-right tabular-nums">
+            <span class="text-[10px] text-slate-500 block">รายการที่หยอดวันนี้</span>
+            <span id="dailyEntriesCountBadge" class="text-xs font-extrabold text-emerald-700">0 รายการ</span>
           </div>
           <div class="text-right">
             <span class="text-xs text-slate-500 block">เดือนที่กำลังดูข้อมูล</span>
@@ -350,6 +376,33 @@
                     <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
                       <div id="gaugeRenewBar" class="h-full bg-sky-400 rounded-full transition-all duration-700" style="width: 0%;"></div>
                     </div>
+                  </div>
+
+                  <!-- เป้ารายเดือนแบบแถบหน้าปัดวิทยุ (Tuner Scale) -->
+                  <div class="pt-2.5 mt-1 border-t border-white/10">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-bold text-amber-300 tracking-wide text-[10px]">เป้ารายเดือน (MTD+หยอดมือ)</span>
+                      <span id="gaugeMonthPctText" class="font-extrabold text-rose-400 text-[11px]">0.0%</span>
+                    </div>
+                    <div class="relative w-full h-8 bg-[#050b16] rounded border border-slate-700/90 overflow-hidden shadow-inner px-1">
+                      <!-- แถบสีเรืองแสงจางๆ ตามระยะที่วิ่งถึง -->
+                      <div id="gaugeMonthFill" class="tuner-fill absolute inset-y-0 left-0 bg-gradient-to-r from-rose-600/15 via-rose-500/20 to-rose-500/35 pointer-events-none" style="width: 0%;"></div>
+                      <!-- สเกลขีดๆ แบบหน้าปัดคลื่นวิทยุ -->
+                      <div id="gaugeMonthTicks" class="relative z-10 w-full h-full"></div>
+                      <!-- ตัวชี้สีแดง (Radio Tuner Red Needle) -->
+                      <div id="gaugeMonthPointer" class="tuner-pointer absolute top-0 bottom-0 z-20 pointer-events-none" style="left: 0%; transform: translateX(-50%);">
+                        <div class="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-rose-500 mx-auto"></div>
+                        <div class="w-[2px] h-full bg-rose-500 mx-auto shadow-[0_0_8px_#f43f5e]"></div>
+                      </div>
+                    </div>
+                    <div class="flex justify-between text-[9px] text-slate-400 mt-0.5 font-semibold px-0.5">
+                      <span>0%</span>
+                      <span>25%</span>
+                      <span>50%</span>
+                      <span>75%</span>
+                      <span>100%</span>
+                    </div>
+                    <div id="gaugeMonthSubText" class="text-[10px] text-slate-300 text-center tabular-nums mt-0.5">0 / 0</div>
                   </div>
                 </div>
               </div>
@@ -967,6 +1020,28 @@
       orange:  { label: 'ส้มจี๊ด',      badgeClass: 'bg-orange-500 text-white border-orange-700 shadow-sm' }
     };
 
+    /* ================= TOAST NOTIFICATION ================= */
+    function showToast(message, type = 'success', duration = 3000) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto toast-enter flex items-center gap-2 px-3.5 py-2.5 rounded-xl shadow-lg border text-xs font-bold ${styles[type] || styles.info}`;
+      el.innerHTML = `<span class="text-sm shrink-0">${icons[type] || icons.info}</span><span class="leading-snug">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.remove('toast-enter');
+        el.classList.add('toast-exit');
+        setTimeout(() => el.remove(), 260);
+      }, duration);
+    }
+
     function createDefaultAvatar(label, bgHex) {
       const safeLabel = String(label || '').replace(/[<>&"]/g, '');
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
@@ -1144,6 +1219,7 @@
       if (hInput) hInput.value = `${newYear}-01-01`;
       cacheLocalState();
       renderAll();
+      showToast(`สลับมาแสดงข้อมูลปี ${newYear} แล้ว`, 'info', 2000);
     }
     function setSyncStatus(text, colorClass = 'text-emerald-300') {
       const el = document.getElementById('cloudSyncStatus');
@@ -1301,20 +1377,20 @@
       }
     }
 
-    async function fetchFromGoogleAppsScript(showAlert = false) {
+    async function fetchFromGoogleAppsScript(showNotice = false) {
       if (!GAS_WEB_APP_URL) return;
       if (isWritingSheet || isFetchingSheet) {
-        if (showAlert && getTotalPendingCount() > 0) {
+        if (showNotice && getTotalPendingCount() > 0) {
           setSyncStatus(`⏳ ส่งคิวค้าง ${getTotalPendingCount()} รายการ...`, 'text-amber-300');
           await retryFailedQueue();
         }
         return;
       }
-      if (!showAlert && (getTotalPendingCount() > 0 || (Date.now() - lastLocalEditTimestamp < 2500))) return;
+      if (!showNotice && (getTotalPendingCount() > 0 || (Date.now() - lastLocalEditTimestamp < 2500))) return;
 
       const reqSeq = ++fetchRequestSeq;
       isFetchingSheet = true;
-      if (showAlert) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
+      if (showNotice) setSyncStatus('⏳ กำลังดึงข้อมูลจากชีต...', 'text-amber-300');
 
       try {
         const res = await fetch(`${GAS_WEB_APP_URL}?action=getState&t=${Date.now()}&_ts=${Date.now()}`, {
@@ -1323,31 +1399,32 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = parseGasPayload(await res.text());
         if (reqSeq !== fetchRequestSeq) return;
-        if (!showAlert && (getTotalPendingCount() > 0 || (Date.now() - lastLocalEditTimestamp < 2500))) return;
+        if (!showNotice && (getTotalPendingCount() > 0 || (Date.now() - lastLocalEditTimestamp < 2500))) return;
 
         const remoteState = (data && data.state) ? data.state : (data && data.staff && data.monthlyConfigs ? data : null);
         const remoteUpdatedAt = (data && data.updatedAt) || (remoteState && remoteState.updatedAt) || '';
 
-        if (!showAlert && remoteUpdatedAt && lastServerUpdatedAt && remoteUpdatedAt === lastServerUpdatedAt) {
+        if (!showNotice && remoteUpdatedAt && lastServerUpdatedAt && remoteUpdatedAt === lastServerUpdatedAt) {
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ล่าสุดแล้ว (${nowTime})`, 'text-emerald-300');
           return;
         }
 
-        if (remoteState && applyRemoteStateFromSheet(remoteState, showAlert === true)) {
+        if (remoteState && applyRemoteStateFromSheet(remoteState, showNotice === true)) {
           if (remoteUpdatedAt) lastServerUpdatedAt = remoteUpdatedAt;
-          if (showAlert) renderAll(); else renderActiveTabOnly();
+          if (showNotice) renderAll(); else renderActiveTabOnly();
           const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           setSyncStatus(`🟢 ซิงค์จากชีตแล้ว (${nowTime})`, 'text-emerald-300');
-          if (showAlert) alert('ดึงข้อมูลล่าสุดจากชีตและรวมยอดเรียบร้อยแล้วครับ!');
-        } else if (showAlert) {
+          if (showNotice) showToast('ดึงข้อมูลล่าสุดจากชีตและรวมยอดเรียบร้อยแล้ว!', 'success');
+        } else if (showNotice) {
           await writeActionToSheet('saveState', { state }, { includeEntries: true });
           setSyncStatus('🟢 เชื่อมต่อชีตแล้ว', 'text-emerald-300');
+          showToast('เชื่อมต่อชีตเรียบร้อยแล้ว', 'success');
         }
       } catch (err) {
         console.warn('Sheet fetch fallback to local cache:', err);
         setSyncStatus('⚠️ ออฟไลน์ (ใช้แคชในเครื่อง)', 'text-amber-300');
-        if (showAlert) alert('ไม่สามารถเชื่อมต่อชีตได้ชั่วคราว กำลังใช้ข้อมูลแคชในเครื่องครับ');
+        if (showNotice) showToast('ไม่สามารถเชื่อมต่อชีตได้ชั่วคราว ใช้ข้อมูลแคชในเครื่อง', 'warning');
       } finally {
         isFetchingSheet = false;
       }
@@ -1410,6 +1487,7 @@
           else failedDeltaQueue.push({ action, delta, failedAt: Date.now() });
           saveFailedQueue();
           setSyncStatus(`⚠️ ค้างส่ง ${failedDeltaQueue.length} รายการ (รอเน็ต/กดรีเฟรช)`, 'text-rose-300');
+          showToast(`บันทึกค้างในคิว ${failedDeltaQueue.length} รายการ (รอเน็ตกลับมา)`, 'warning');
         } finally {
           pendingCounts[bucket] = Math.max(0, pendingCounts[bucket] - 1);
           isWritingSheet = (pendingCounts.entries + pendingCounts.admin + pendingCounts.banters) > 0;
@@ -1434,6 +1512,7 @@
       if (failedDeltaQueue.length === 0) {
         const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
         setSyncStatus(`🟢 ส่งคิวค้างครบแล้ว (${nowTime})`, 'text-emerald-300');
+        showToast('ส่งข้อมูลคิวค้างลงชีตครบแล้ว!', 'success');
         fetchFromGoogleAppsScript(false);
       } else {
         setSyncStatus(`⚠️ ยังค้างส่ง ${failedDeltaQueue.length} รายการ`, 'text-rose-300');
@@ -1474,6 +1553,7 @@
       } catch (err) {
         console.warn('Sheet write failed, kept in local cache:', err);
         setSyncStatus('⚠️ ยังไม่ลงชีต! อย่าเพิ่งปิดหน้านี้', 'text-rose-300');
+        showToast('บันทึกไม่สำเร็จ (เก็บแคชในเครื่องไว้แล้ว)', 'error');
         return { ok: false, error: err };
       } finally {
         isWritingSheet = false;
@@ -1646,8 +1726,9 @@
         link.download = `NSW_Report_${activeTab}_${state.selectedDate}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
+        showToast('บันทึกรูปภาพตาราง (PNG) เรียบร้อยแล้ว!', 'success');
       } catch (err) {
-        alert('ไม่สามารถสร้างรูปอัตโนมัติได้ กรุณาใช้ปุ่มแคปหน้าจอของอุปกรณ์แทนครับ');
+        showToast('ไม่สามารถสร้างรูปอัตโนมัติได้ กรุณาแคปหน้าจอแทนครับ', 'error');
       } finally { btn.innerHTML = origHtml; btn.disabled = false; }
     }
 
@@ -1673,15 +1754,21 @@
       document.getElementById('dailyDateInput').value = state.selectedDate;
       cacheLocalState();
       renderDailyTab(true);
+      showToast(`กลับไปวันทำงานปัจจุบัน (${formatDateDMY(targetIso)})`, 'info', 2000);
     }
 
     async function handleAddStaffEntry(e) {
       e.preventDefault();
       const staffId = document.getElementById('entryStaffSelect').value;
       const type = document.querySelector('input[name="entryType"]:checked').value;
-      const amount = parseFloat(document.getElementById('entryAmountInput').value);
+      const amountEl = document.getElementById('entryAmountInput');
+      const amount = parseFloat(amountEl.value);
       const note = document.getElementById('entryNoteInput').value.trim();
-      if (!Number.isFinite(amount) || amount === 0) { alert('กรุณากรอกจำนวนเบี้ยประกันภัยที่ถูกต้อง'); return; }
+      if (!Number.isFinite(amount) || amount === 0) {
+        showToast('กรุณากรอกจำนวนเบี้ยประกันภัยที่ถูกต้อง', 'warning');
+        amountEl.focus();
+        return;
+      }
 
       const btn = document.getElementById('btnAddStaffEntry');
       const origHtml = btn.innerHTML;
@@ -1698,9 +1785,13 @@
 
       cacheLocalState();
       renderDailyTab();
-      document.getElementById('entryAmountInput').value = '';
+      const person = state.staff.find(s => s.id === staffId);
+      showToast(`บันทึก ${type === 'new' ? 'New' : 'Renew'} ${formatMoney(amount)} บาท (${person ? person.name : ''})`, 'success', 2600);
+
+      amountEl.value = '';
       document.getElementById('entryNoteInput').value = '';
       btn.disabled = false; btn.innerHTML = origHtml;
+      amountEl.focus();
 
       enqueueSheetDelta('addEntry', { date: dateKey, entry: newEntry });
     }
@@ -1798,6 +1889,7 @@
         document.getElementById('adminRenewInput').value = sumRenew.toFixed(2);
       }
       updateAdminCalcPreview();
+      showToast(`ดึงยอดรวมทีมงานวันนี้แล้ว (New ${formatCompactMoney(sumNew)} | Renew ${formatCompactMoney(sumRenew)})`, 'info', 2500);
     }
 
     async function saveAdminActuals() {
@@ -1815,6 +1907,7 @@
         state.adminDailyActuals[state.selectedDate] = { new: netNew, renew: netRenew };
         cacheLocalState();
         renderDailyTab(true);
+        showToast(`บันทึกยอดจริงแอดมินวันที่ ${formatDateDMY(state.selectedDate)} แล้ว`, 'success');
         enqueueSheetDelta('saveAdminActual', { date: state.selectedDate, new: netNew, renew: netRenew });
       } finally {
         if (btn) btn.disabled = false;
@@ -1862,6 +1955,41 @@
       document.getElementById('gaugeNewBar').style.width = `${Math.max(0, Math.min(100, pctNew)).toFixed(1)}%`;
       document.getElementById('gaugeRenewText').textContent = `${pctRenew.toFixed(1)}% (${formatCompactMoney(actRenew)})`;
       document.getElementById('gaugeRenewBar').style.width = `${Math.max(0, Math.min(100, pctRenew)).toFixed(1)}%`;
+
+      // --- เป้ารายเดือนแบบหน้าปัดวิทยุ: ยอดสะสมทั้งเดือนย้อน 1 วัน (แอดมิน) + ยอดหยอดมือวันนี้ ---
+      const ticksEl = document.getElementById('gaugeMonthTicks');
+      if (ticksEl && !ticksEl.dataset.inited) {
+        let ticksHtml = '';
+        for (let i = 0; i <= 40; i++) {
+          const pct = (i / 40) * 100;
+          const isMajor = i % 10 === 0;
+          const isMid = i % 5 === 0 && !isMajor;
+          const hClass = isMajor ? 'h-4 bg-slate-200' : (isMid ? 'h-3 bg-slate-400' : 'h-2 bg-slate-600/80');
+          const wClass = isMajor ? 'w-[1.5px]' : 'w-[1px]';
+          ticksHtml += `<div class="absolute bottom-0 ${wClass} ${hClass}" style="left:${pct}%; transform:translateX(-50%);"></div>`;
+        }
+        ticksEl.innerHTML = ticksHtml;
+        ticksEl.dataset.inited = '1';
+      }
+
+      const prevAdminCum = getPrevAdminMonthCum(dateIso);
+      let todayManualTotal = 0;
+      getSheetDailyEntries(dateIso).forEach(item => {
+        todayManualTotal += num(item && item.amount);
+      });
+      const monthActualTotal = prevAdminCum.total + todayManualTotal;
+      const monthTargetTotal = num(cfg.newTarget) + num(cfg.renewTarget);
+      const monthPct = monthTargetTotal > 0 ? (monthActualTotal / monthTargetTotal) * 100 : 0;
+      const clampedMonthPct = Math.max(0, Math.min(100, monthPct));
+
+      const mPctEl = document.getElementById('gaugeMonthPctText');
+      const mPtrEl = document.getElementById('gaugeMonthPointer');
+      const mFillEl = document.getElementById('gaugeMonthFill');
+      const mSubEl = document.getElementById('gaugeMonthSubText');
+      if (mPctEl) mPctEl.textContent = `${monthPct.toFixed(1)}%`;
+      if (mPtrEl) mPtrEl.style.left = `${clampedMonthPct.toFixed(1)}%`;
+      if (mFillEl) mFillEl.style.width = `${clampedMonthPct.toFixed(1)}%`;
+      if (mSubEl) mSubEl.textContent = `${formatCompactMoney(monthActualTotal)} / ${formatCompactMoney(monthTargetTotal)}`;
     }
 
     function openBanterModal(staffId) {
@@ -1900,6 +2028,7 @@
       closeBanterModal();
       cacheLocalState();
       renderDailyTab();
+      showToast(banterPayload ? 'บันทึกป้ายคำแซวแล้ว' : 'ลบป้ายคำแซวแล้ว', 'success', 2000);
       enqueueSheetDelta('saveBanter', { date: dateKey, staffId: targetStaffId, banter: banterPayload });
     }
     async function clearSingleBanterFromModal() {
@@ -1911,6 +2040,7 @@
         closeBanterModal();
         cacheLocalState();
         renderDailyTab();
+        showToast('ลบป้ายคำแซวแล้ว', 'info', 2000);
         enqueueSheetDelta('saveBanter', { date: dateKey, staffId: targetStaffId, banter: null });
       } else { closeBanterModal(); renderDailyTab(); }
     }
@@ -1925,6 +2055,10 @@
       document.getElementById('reportDateHeader').textContent = formatDateDMY(dateIso);
       document.getElementById('reportDayHeader').textContent = SHORT_DAYS_EN[dt.getDay()];
       document.getElementById('adminTargetDateLabel').textContent = formatDateDMY(dateIso);
+
+      const entryCountToday = getSheetDailyEntries(dateIso).length;
+      const countBadge = document.getElementById('dailyEntriesCountBadge');
+      if (countBadge) countBadge.textContent = `${entryCountToday} รายการ`;
 
       const holidayBadge = document.getElementById('dailyHolidayBadge');
       if (!isWorkingDay(dateIso)) holidayBadge.classList.remove('hidden'); else holidayBadge.classList.add('hidden');
@@ -2069,6 +2203,7 @@
         target.amount = parsed;
         cacheLocalState();
         renderDailyTab();
+        showToast('แก้ไขยอดเรียบร้อยแล้ว', 'success', 1800);
         enqueueSheetDelta('updateEntry', { date: state.selectedDate, entryId, amount: parsed });
       }
     }
@@ -2082,6 +2217,7 @@
         cacheLocalState();
         renderHistoryModalList();
         renderDailyTab();
+        showToast('ลบรายการแล้ว', 'info', 1800);
         await enqueueSheetDelta('deleteEntry', { date: state.selectedDate, entryId });
       } finally { deletingEntryIds.delete(entryId); }
     }
@@ -2101,9 +2237,10 @@
       const cfg = ensureMonthConfig(monthKey);
       cfg.newTarget = parseFloat(document.getElementById('weeklyMonthlyNewTarget').value) || 0;
       cfg.renewTarget = parseFloat(document.getElementById('weeklyMonthlyRenewTarget').value) || 0;
-      await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg }, { includeEntries: false });
+      const res = await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg }, { includeEntries: false });
       renderWeeklyTab();
       renderWeeklySportGauge(state.selectedDate);
+      if (res.ok) showToast(`บันทึกเป้าหมายเดือน ${monthKey} แล้ว`, 'success');
     }
 
     function getWeeksForMonth(year, monthIndex0) {
@@ -2192,6 +2329,7 @@
       yCfg.annualCompanyTarget = val; state.annualCompanyTarget = val;
       await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg }, { includeEntries: false });
       renderAnnualTab();
+      showToast('อัปเดตเป้าบริษัททั้งปีแล้ว', 'success', 2000);
     }
     async function updateAnnualTarget() {
       const val = parseFloat(document.getElementById('annualTargetInput').value) || 0;
@@ -2199,6 +2337,7 @@
       yCfg.annualTarget = val; state.annualTarget = val;
       await writeActionToSheet('saveYearTargets', { year: activeY, targets: yCfg }, { includeEntries: false });
       renderAnnualTab();
+      showToast('อัปเดตเป้าสาขาทั้งปีแล้ว', 'success', 2000);
     }
     async function toggleMonthLock(monthKey) {
       const cfg = ensureMonthConfig(monthKey);
@@ -2218,6 +2357,7 @@
       }
       await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg }, { includeEntries: false });
       renderAnnualTab();
+      showToast(cfg.locked ? `ล็อกปิดยอดเดือน ${monthKey} แล้ว` : `ปลดล็อกเดือน ${monthKey} แล้ว`, 'info', 2000);
     }
     async function updateMonthlyField(monthKey, field, value) {
       const cfg = ensureMonthConfig(monthKey);
@@ -2225,6 +2365,7 @@
       await writeActionToSheet('saveMonthConfig', { monthKey, config: cfg }, { includeEntries: false });
       renderAnnualTab();
       renderWeeklySportGauge(state.selectedDate);
+      showToast(`บันทึกข้อมูลเดือน ${monthKey} แล้ว`, 'success', 1800);
     }
     async function distributeRemainingAnnualEvenly() {
       const activeY = getActiveYear(), yCfg = ensureYearTargets(activeY);
@@ -2235,7 +2376,10 @@
         if (cfg.locked) lockedActualTotal += num(cfg.lockedActualNew) + num(cfg.lockedActualRenew);
         else openKeys.push(k);
       });
-      if (openKeys.length === 0) { alert('ทุกเดือนถูกล็อกปิดยอดหมดแล้ว กรุณาปลดล็อกเดือนที่ต้องการปรับเป้าก่อนครับ'); return; }
+      if (openKeys.length === 0) {
+        showToast('ทุกเดือนถูกล็อกปิดยอดหมดแล้ว กรุณาปลดล็อกก่อนครับ', 'warning');
+        return;
+      }
       const perMonthTarget = Math.max(0, num(yCfg.annualTarget) - lockedActualTotal) / openKeys.length;
       openKeys.forEach(k => {
         const cfg = ensureMonthConfig(k);
@@ -2246,6 +2390,7 @@
       });
       await writeActionToSheet('saveState', { state }, { includeEntries: true });
       renderAnnualTab(); renderWeeklySportGauge(state.selectedDate);
+      showToast(`เกลี่ยเป้าที่เหลือลง ${openKeys.length} เดือนเรียบร้อยแล้ว`, 'success');
     }
     async function resetCurrentYearTargets() {
       const y = getActiveYear();
@@ -2257,6 +2402,7 @@
       }
       await writeActionToSheet('resetYear', { year: y }, { includeEntries: false });
       renderAll();
+      showToast(`ล้างเป้าหมายปี ${y} เป็น 0 เรียบร้อยแล้ว`, 'info');
     }
 
     function openRolloverModal() {
@@ -2276,7 +2422,7 @@
       const fromY = getActiveYear(), toY = Number(document.getElementById('rolloverTargetYearInput').value);
       const newAnnualBranch = parseFloat(document.getElementById('rolloverNewAnnualBranchInput').value) || 0;
       const newAnnualCompany = parseFloat(document.getElementById('rolloverNewAnnualCompanyInput').value) || 0;
-      if (!toY || toY < 2020 || toY > 2050) { alert('กรุณาระบุปี ค.ศ. ให้ถูกต้อง'); return; }
+      if (!toY || toY < 2020 || toY > 2050) { showToast('กรุณาระบุปี ค.ศ. ให้ถูกต้อง', 'warning'); return; }
       try { exportToExcelWorkbook(); exportBackupJson(); } catch (e) { console.warn(e); }
 
       let sumFromActual = 0;
@@ -2316,7 +2462,7 @@
 
       await writeActionToSheet('saveState', { state }, { includeEntries: true });
       closeRolloverModal(); renderAll();
-      alert(`ขึ้นปีใหม่ ${toY} เรียบร้อยแล้วครับ!`);
+      showToast(`ขึ้นปีใหม่ ${toY} เรียบร้อยแล้ว!`, 'success', 4000);
     }
 
     function renderAnnualTab() {
@@ -2500,17 +2646,19 @@
       const date = document.getElementById('holidayDateInput').value;
       const name = document.getElementById('holidayNameInput').value.trim();
       if (!date || !name) return;
-      if (state.holidays.some(h => h.date === date)) { alert('วันที่นี้ถูกบันทึกเป็นวันหยุดไว้แล้วครับ'); return; }
+      if (state.holidays.some(h => h.date === date)) { showToast('วันที่นี้ถูกบันทึกเป็นวันหยุดไว้แล้วครับ', 'warning'); return; }
       state.holidays.push({ date, name });
       state.holidays.sort((a, b) => a.date.localeCompare(b.date));
       document.getElementById('holidayNameInput').value = '';
       await writeActionToSheet('saveHolidays', { holidays: state.holidays }, { includeEntries: false });
       renderHolidaysTab(); renderDailyTab();
+      showToast(`เพิ่มวันหยุด "${name}" แล้ว`, 'success');
     }
     async function removeHoliday(dateStr) {
       state.holidays = state.holidays.filter(h => h.date !== dateStr);
       await writeActionToSheet('saveHolidays', { holidays: state.holidays }, { includeEntries: false });
       renderHolidaysTab(); renderDailyTab();
+      showToast('ลบวันหยุดแล้ว', 'info', 2000);
     }
     function renderHolidaysTab() {
       const activeY = getActiveYear();
@@ -2547,7 +2695,12 @@
     }
     async function updateStaffName(staffId, newName) {
       const person = state.staff.find(s => s.id === staffId);
-      if (person && newName.trim()) { person.name = newName.trim(); await writeActionToSheet('saveState', { state }, { includeEntries: false }); renderDailyTab(); }
+      if (person && newName.trim()) {
+        person.name = newName.trim();
+        await writeActionToSheet('saveState', { state }, { includeEntries: false });
+        renderDailyTab();
+        showToast('เปลี่ยนชื่อพนักงานแล้ว', 'success', 1800);
+      }
     }
     function uploadStaffAvatar(staffId, event) {
       const file = event.target.files[0];
@@ -2560,7 +2713,12 @@
           canvas.width = 96; canvas.height = 96;
           canvas.getContext('2d').drawImage(img, 0, 0, 96, 96);
           const person = state.staff.find(s => s.id === staffId);
-          if (person) { person.avatar = canvas.toDataURL('image/jpeg', 0.85); await writeActionToSheet('saveState', { state }, { includeEntries: false }); renderStaffTab(); renderDailyTab(); }
+          if (person) {
+            person.avatar = canvas.toDataURL('image/jpeg', 0.85);
+            await writeActionToSheet('saveState', { state }, { includeEntries: false });
+            renderStaffTab(); renderDailyTab();
+            showToast('อัปเดตรูปโปรไฟล์แล้ว', 'success', 1800);
+          }
         };
         img.src = e.target.result;
       };
@@ -2573,13 +2731,15 @@
       state.staff.push({ id: 's_' + Date.now(), name: name.trim(), avatar: createDefaultAvatar(shortLabel || 'พนง', '#0f766e') });
       await writeActionToSheet('saveState', { state }, { includeEntries: false });
       renderStaffTab(); renderDailyTab();
+      showToast(`เพิ่มรายชื่อ "${name.trim()}" แล้ว`, 'success');
     }
     async function deleteStaffMember(staffId) {
-      if (state.staff.length <= 1) { alert('ต้องมีผู้รับผิดชอบอย่างน้อย 1 คนในระบบ'); return; }
+      if (state.staff.length <= 1) { showToast('ต้องมีผู้รับผิดชอบอย่างน้อย 1 คนในระบบ', 'warning'); return; }
       if (!confirm('ยืนยันการลบรายชื่อนี้?')) return;
       state.staff = state.staff.filter(s => s.id !== staffId);
       await writeActionToSheet('saveState', { state }, { includeEntries: false });
       renderStaffTab(); renderDailyTab();
+      showToast('ลบรายชื่อพนักงานแล้ว', 'info', 2000);
     }
 
     function openDataModal() { const m = document.getElementById('dataModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -2591,6 +2751,7 @@
       const a = document.createElement('a');
       a.href = url; a.download = `NSW_Premium_Backup_${state.selectedDate}.json`; a.click();
       URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) แล้ว', 'success');
     }
     function importBackupJson(event) {
       const file = event.target.files[0];
@@ -2611,9 +2772,9 @@
             };
             await writeActionToSheet('saveState', { state }, { includeEntries: true });
             renderAll(); closeDataModal();
-            alert('นำเข้าข้อมูลและบันทึกลงชีตเรียบร้อยแล้วครับ!');
-          } else alert('รูปแบบไฟล์ไม่ถูกต้อง');
-        } catch (err) { alert('เกิดข้อผิดพลาดในการอ่านไฟล์ JSON'); }
+            showToast('นำเข้าข้อมูลและบันทึกลงชีตเรียบร้อยแล้ว!', 'success');
+          } else showToast('รูปแบบไฟล์ไม่ถูกต้อง', 'error');
+        } catch (err) { showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ JSON', 'error'); }
       };
       reader.readAsText(file);
     }
@@ -2622,10 +2783,11 @@
       state = JSON.parse(JSON.stringify(DEFAULT_SEED_STATE));
       await writeActionToSheet('saveState', { state }, { includeEntries: true });
       renderAll(); closeDataModal();
+      showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว', 'info');
     }
 
     function exportToExcelWorkbook() {
-      if (typeof XLSX === 'undefined') { alert('กำลังโหลดไลบรารี Excel กรุณารอสักครู่แล้วกดอีกครั้งครับ'); return; }
+      if (typeof XLSX === 'undefined') { showToast('กำลังโหลดไลบรารี Excel กรุณารอสักครู่แล้วกดอีกครั้ง', 'warning'); return; }
       const wb = XLSX.utils.book_new();
       const activeY = getActiveYear(), prevY = activeY - 1, dateIso = state.selectedDate, monthKey = getMonthKey(dateIso);
       const dt = parseIsoDate(dateIso), year = dt.getFullYear(), monthIdx = dt.getMonth();
@@ -2634,7 +2796,9 @@
       const sheet1Rows = [[`ตารางบันทึกผลรายวัน สาขานครสวรรค์ (NSW) - วันที่ ${formatDateDMY(dateIso)}`], [], ['รายชื่อผู้รับผิดชอบ', 'New (บาท)', 'Renew (บาท)', 'รวมประจำวัน (บาท)', 'รวมทั้งเดือน (บาท)']].concat(
         state.staff.map(p => { const dSum = sumStaffDailyFromSheet(dateIso, p.id); return [p.name, num(dSum.new), num(dSum.renew), num(dSum.total), num(staffMonthTotals[p.id])]; })
       );
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet1Rows), '1_สรุปรายวัน');
+      const ws1 = XLSX.utils.aoa_to_sheet(sheet1Rows);
+      ws1['!cols'] = [{ wch: 24 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, ws1, '1_สรุปรายวัน');
 
       const cfg = ensureMonthConfig(monthKey);
       const totalWorkdays = getMonthWorkdays(year, monthIdx).length;
@@ -2648,7 +2812,9 @@
           return [`สัปดาห์ที่ ${w.weekNum}`, `${formatDateDMY(w.startDate)} - ${formatDateDMY(w.endDate)}`, w.workDates.length, tR, aR, tN, aN, tR + tN, aR + aN];
         })
       );
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet2Rows), '2_สรุปรายสัปดาห์');
+      const ws2 = XLSX.utils.aoa_to_sheet(sheet2Rows);
+      ws2['!cols'] = [{ wch: 14 }, { wch: 26 }, { wch: 10 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, ws2, '2_สรุปรายสัปดาห์');
 
       const sheet3Rows = [[`ตารางบริหารเป้ารายปี & รายเดือน ปี ${activeY} (เทียบปี ${prevY})`], [], ['สถานะ', 'เดือน', 'วันงาน', `เป้าบริษัท ${activeY}`, `ผลงานปี ${prevY}`, 'เป้าสาขา New', 'เป้าสาขา Renew', 'รวมเป้าสาขา', 'ผลจริง New', 'ผลจริง Renew', `รวมจริง ${activeY}`, 'คงเหลือเทียบสาขา', '%บริษัท', '%สาขา', '%GR ปีก่อน']].concat(
         Array.from({ length: 12 }, (_, idx) => {
@@ -2657,7 +2823,9 @@
           return [mCfg.locked ? 'ปิดยอดแล้ว' : 'เปิดปรับเป้า', THAI_MONTHS[idx], getMonthWorkdays(activeY, idx).length, comp, ly, num(mCfg.newTarget), num(mCfg.renewTarget), br, eff.new, eff.renew, eff.total, br - eff.total, comp > 0 ? Number(((eff.total / comp) * 100).toFixed(2)) : 0, br > 0 ? Number(((eff.total / br) * 100).toFixed(2)) : 0, ly > 0 ? Number((((eff.total - ly) / ly) * 100).toFixed(2)) : 0];
         })
       );
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet3Rows), `3_เป้ารายปี_${activeY}`);
+      const ws3 = XLSX.utils.aoa_to_sheet(sheet3Rows);
+      ws3['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 8 }, { wch: 16 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 16 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 11 }];
+      XLSX.utils.book_append_sheet(wb, ws3, `3_เป้ารายปี_${activeY}`);
 
       const adminDates = Object.keys(state.adminDailyActuals || {}).filter(d => d.startsWith(monthKey)).sort();
       let cumAdmin = 0;
@@ -2669,9 +2837,12 @@
           return [formatDateDMY(d), num(item.new), num(item.renew), daySum, cumAdmin];
         })
       );
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet4Rows), '4_บันทึกแอดมิน_เดือน');
+      const ws4 = XLSX.utils.aoa_to_sheet(sheet4Rows);
+      ws4['!cols'] = [{ wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, ws4, '4_บันทึกแอดมิน_เดือน');
 
       XLSX.writeFile(wb, `NSW_Premium_Report_${activeY}_${state.selectedDate}.xlsx`);
+      showToast('ดาวน์โหลดไฟล์ Excel (.xlsx) เรียบร้อยแล้ว!', 'success');
     }
 
     function renderAll() {
@@ -2687,6 +2858,17 @@
       else if (activeTab === 'holidays') renderHolidaysTab();
       else if (activeTab === 'staff') renderStaffTab();
     }
+
+    /* ================= KEYBOARD SHORTCUTS ================= */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.body.classList.contains('screenshot-mode')) { toggleScreenshotMode(); return; }
+        closeHistoryModal();
+        closeBanterModal();
+        closeDataModal();
+        closeRolloverModal();
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       renderAll();
