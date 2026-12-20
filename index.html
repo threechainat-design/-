@@ -1027,6 +1027,90 @@
       orange:  { label: 'ส้มจี๊ด',      badgeClass: 'bg-orange-500 text-white border-orange-700 shadow-sm' }
     };
 
+    // ปฏิทินวันหยุดพื้นฐานของไทย (ราชการ/สถาบันการเงินตามปี ค.ศ. ใช้เป็นฐานและผสานกับวันหยุดที่ผู้ใช้เพิ่ม/ลบเอง)
+    const THAI_BASE_HOLIDAYS = {
+      2026: [
+        { date: '2026-01-01', name: 'วันขึ้นปีใหม่' },
+        { date: '2026-01-02', name: 'วันหยุดทำการเพิ่มเป็นกรณีพิเศษ' },
+        { date: '2026-03-03', name: 'วันมาฆบูชา' },
+        { date: '2026-04-06', name: 'วันจักรี' },
+        { date: '2026-04-13', name: 'วันสงกรานต์' },
+        { date: '2026-04-14', name: 'วันสงกรานต์' },
+        { date: '2026-04-15', name: 'วันสงกรานต์' },
+        { date: '2026-05-01', name: 'วันแรงงานแห่งชาติ' },
+        { date: '2026-05-04', name: 'วันฉัตรมงคล' },
+        { date: '2026-06-01', name: 'ชดเชยวันวิสาขบูชา' },
+        { date: '2026-06-03', name: 'วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ พระบรมราชินี' },
+        { date: '2026-07-28', name: 'วันเฉลิมพระชนมพรรษา ร.10' },
+        { date: '2026-07-29', name: 'วันอาสาฬหบูชา' },
+        { date: '2026-08-12', name: 'วันแม่แห่งชาติ' },
+        { date: '2026-10-13', name: 'วันนวมินทรมหาราช' },
+        { date: '2026-10-16', name: 'วันหยุดทำการเพิ่มเป็นกรณีพิเศษ' },
+        { date: '2026-10-23', name: 'วันปิยมหาราช' },
+        { date: '2026-12-07', name: 'ชดเชยวันพ่อแห่งชาติ' },
+        { date: '2026-12-10', name: 'วันรัฐธรรมนูญ' },
+        { date: '2026-12-16', name: 'วันหยุดกรณีพิเศษ' },
+        { date: '2026-12-31', name: 'วันสิ้นปี' }
+      ],
+      2027: [
+        { date: '2027-01-01', name: 'วันขึ้นปีใหม่' },
+        { date: '2027-02-22', name: 'ชดเชยวันมาฆบูชา' },
+        { date: '2027-04-06', name: 'วันจักรี' },
+        { date: '2027-04-13', name: 'วันสงกรานต์' },
+        { date: '2027-04-14', name: 'วันสงกรานต์' },
+        { date: '2027-04-15', name: 'วันสงกรานต์' },
+        { date: '2027-05-03', name: 'ชดเชยวันแรงงานแห่งชาติ' },
+        { date: '2027-05-04', name: 'วันฉัตรมงคล' },
+        { date: '2027-05-20', name: 'วันวิสาขบูชา' },
+        { date: '2027-06-03', name: 'วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ พระบรมราชินี' },
+        { date: '2027-07-19', name: 'ชดเชยวันอาสาฬหบูชา' },
+        { date: '2027-07-20', name: 'วันเข้าพรรษา' },
+        { date: '2027-07-28', name: 'วันเฉลิมพระชนมพรรษา ร.10' },
+        { date: '2027-08-12', name: 'วันแม่แห่งชาติ' },
+        { date: '2027-10-13', name: 'วันนวมินทรมหาราช' },
+        { date: '2027-10-25', name: 'ชดเชยวันปิยมหาราช' },
+        { date: '2027-12-06', name: 'ชดเชยวันพ่อแห่งชาติ' },
+        { date: '2027-12-10', name: 'วันรัฐธรรมนูญ' },
+        { date: '2027-12-31', name: 'วันสิ้นปี' }
+      ]
+    };
+
+    function getExcludedHolidayDatesSet() {
+      return new Set(Array.isArray(state.excludedHolidays) ? state.excludedHolidays : []);
+    }
+
+    function getEffectiveHolidaysForYear(year) {
+      const y = Number(year);
+      const excluded = getExcludedHolidayDatesSet();
+      const byDate = new Map();
+
+      // 1. ฐานปฏิทินไทยตามปี
+      const baseList = THAI_BASE_HOLIDAYS[y] || [];
+      baseList.forEach(h => {
+        if (h && h.date && !excluded.has(h.date)) {
+          byDate.set(h.date, { date: h.date, name: h.name, source: 'base' });
+        }
+      });
+
+      // 2. รายการที่ผู้ใช้เพิ่ม/แก้ไขเอง (ทับชื่อฐานได้ถ้าซ้ำวัน)
+      (state.holidays || []).forEach(h => {
+        if (!h || !h.date || !h.date.startsWith(String(y)) || excluded.has(h.date)) return;
+        byDate.set(h.date, { date: h.date, name: h.name, source: h.source || 'custom' });
+      });
+
+      return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function getAllEffectiveHolidays() {
+      const years = new Set(getAvailableYears());
+      Object.keys(THAI_BASE_HOLIDAYS).forEach(y => years.add(Number(y)));
+      const all = [];
+      Array.from(years).sort((a, b) => a - b).forEach(y => {
+        all.push(...getEffectiveHolidaysForYear(y));
+      });
+      return all;
+    }
+
     /* ================= TOAST NOTIFICATION ================= */
     function showToast(message, type = 'success', duration = 3000) {
       const container = document.getElementById('toastContainer');
@@ -1655,7 +1739,11 @@
     function toIsoDate(dateObj) {
       return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
     }
-    function isHoliday(isoStr) { return (state.holidays || []).some(h => h.date === isoStr); }
+    function isHoliday(isoStr) {
+      if (!isoStr || getExcludedHolidayDatesSet().has(isoStr)) return false;
+      const y = Number(isoStr.slice(0, 4));
+      return getEffectiveHolidaysForYear(y).some(h => h.date === isoStr);
+    }
     function isWorkingDay(isoStr) { const dow = parseIsoDate(isoStr).getDay(); return dow !== 0 && dow !== 6 && !isHoliday(isoStr); }
     function getPrevWorkingDayIso(isoStr) {
       const dt = parseIsoDate(isoStr);
@@ -2662,37 +2750,82 @@
       const date = document.getElementById('holidayDateInput').value;
       const name = document.getElementById('holidayNameInput').value.trim();
       if (!date || !name) return;
-      if (state.holidays.some(h => h.date === date)) { showToast('วันที่นี้ถูกบันทึกเป็นวันหยุดไว้แล้วครับ', 'warning'); return; }
-      state.holidays.push({ date, name });
+      if (!Array.isArray(state.excludedHolidays)) state.excludedHolidays = [];
+      state.excludedHolidays = state.excludedHolidays.filter(d => d !== date);
+      if (!Array.isArray(state.holidays)) state.holidays = [];
+      const existingIdx = state.holidays.findIndex(h => h.date === date);
+      if (existingIdx >= 0) {
+        state.holidays[existingIdx] = { date, name, source: 'custom' };
+      } else {
+        state.holidays.push({ date, name, source: 'custom' });
+      }
       state.holidays.sort((a, b) => a.date.localeCompare(b.date));
       document.getElementById('holidayNameInput').value = '';
-      await writeActionToSheet('saveHolidays', { holidays: state.holidays }, { includeEntries: false });
+      await writeActionToSheet('saveHolidays', { holidays: state.holidays, excludedHolidays: state.excludedHolidays }, { includeEntries: false });
       renderHolidaysTab(); renderDailyTab();
-      showToast(`เพิ่มวันหยุด "${name}" แล้ว`, 'success');
+      showToast(`บันทึกวันหยุด "${name}" แล้ว`, 'success');
     }
     async function removeHoliday(dateStr) {
-      state.holidays = state.holidays.filter(h => h.date !== dateStr);
-      await writeActionToSheet('saveHolidays', { holidays: state.holidays }, { includeEntries: false });
+      if (!Array.isArray(state.excludedHolidays)) state.excludedHolidays = [];
+      const y = Number(dateStr.slice(0, 4));
+      const isBase = (THAI_BASE_HOLIDAYS[y] || []).some(h => h.date === dateStr);
+      state.holidays = (state.holidays || []).filter(h => h.date !== dateStr);
+      if (isBase && !state.excludedHolidays.includes(dateStr)) {
+        state.excludedHolidays.push(dateStr);
+      }
+      await writeActionToSheet('saveHolidays', { holidays: state.holidays, excludedHolidays: state.excludedHolidays }, { includeEntries: false });
       renderHolidaysTab(); renderDailyTab();
-      showToast('ลบวันหยุดแล้ว', 'info', 2000);
+      showToast(isBase ? 'ซ่อนวันหยุดฐานของปีนี้แล้ว (กู้คืนได้)' : 'ลบวันหยุดแล้ว', 'info', 2200);
+    }
+    async function restoreThaiBaseHolidaysForYear() {
+      const activeY = getActiveYear();
+      if (!Array.isArray(state.excludedHolidays)) state.excludedHolidays = [];
+      state.excludedHolidays = state.excludedHolidays.filter(d => !d.startsWith(String(activeY)));
+      await writeActionToSheet('saveHolidays', { holidays: state.holidays, excludedHolidays: state.excludedHolidays }, { includeEntries: false });
+      renderHolidaysTab(); renderDailyTab();
+      showToast(`กู้คืนวันหยุดฐานของไทยปี ${activeY} ครบแล้ว`, 'success', 2200);
     }
     function renderHolidaysTab() {
       const activeY = getActiveYear();
-      const filtered = [...state.holidays].filter(h => h.date && h.date.startsWith(String(activeY))).sort((a, b) => a.date.localeCompare(b.date));
+      const filtered = getEffectiveHolidaysForYear(activeY);
+      const baseCount = (THAI_BASE_HOLIDAYS[activeY] || []).length;
+      const excludedCount = (state.excludedHolidays || []).filter(d => d.startsWith(String(activeY))).length;
+
       const badge = document.getElementById('holidayTotalBadge');
-      if (badge) badge.textContent = `ปี ${activeY}: ${filtered.length} วัน`;
+      if (badge) {
+        badge.textContent = baseCount > 0
+          ? `ปี ${activeY}: ${filtered.length} วัน (ฐานไทย ${baseCount})`
+          : `ปี ${activeY}: ${filtered.length} วัน (ยังไม่มีฐานปีนี้)`;
+      }
       const hInput = document.getElementById('holidayDateInput');
       if (hInput && (!hInput.value || !hInput.value.startsWith(String(activeY)))) hInput.value = `${activeY}-01-01`;
+
       const tbody = document.getElementById('holidayTableBody');
-      if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400">ยังไม่มีการบันทึกวันหยุดของปี ${activeY} (เพิ่มได้ที่ฟอร์มด้านซ้าย)</td></tr>`; return; }
-      tbody.innerHTML = filtered.map(h => `
-        <tr class="hover:bg-slate-50">
-          <td class="border-b border-slate-200 px-4 py-2 font-bold text-slate-800">${formatDateDMY(h.date)}</td>
-          <td class="border-b border-slate-200 px-4 py-2 text-center text-xs font-semibold text-rose-600">${SHORT_DAYS_TH[parseIsoDate(h.date).getDay()]}</td>
-          <td class="border-b border-slate-200 px-4 py-2 text-slate-700">${escapeHtml(h.name)}</td>
-          <td class="border-b border-slate-200 px-4 py-2 text-center no-screenshot"><button type="button" onclick="removeHoliday('${escapeHtml(h.date)}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold cursor-pointer">ลบ</button></td>
-        </tr>
-      `).join('');
+      if (filtered.length === 0) {
+        const restoreBtn = excludedCount > 0
+          ? `<button type="button" onclick="restoreThaiBaseHolidaysForYear()" class="mt-2 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">กู้คืนวันหยุดฐานปี ${activeY}</button>`
+          : '';
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400">ยังไม่มีวันหยุดของปี ${activeY} (เพิ่มได้ที่ฟอร์มด้านซ้าย)${restoreBtn}</td></tr>`;
+        return;
+      }
+
+      const restoreRow = excludedCount > 0
+        ? `<tr class="bg-amber-50/70"><td colspan="4" class="px-4 py-2 text-xs text-amber-900 flex items-center justify-between gap-2"><span>มีการซ่อนวันหยุดฐานของปี ${activeY} อยู่ ${excludedCount} วัน</span><button type="button" onclick="restoreThaiBaseHolidaysForYear()" class="px-2.5 py-1 rounded bg-amber-600 text-white font-bold cursor-pointer">กู้คืนฐาน</button></td></tr>`
+        : '';
+
+      tbody.innerHTML = restoreRow + filtered.map(h => {
+        const srcBadge = h.source === 'base'
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">ฐานไทย</span>`
+          : `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">เพิ่มเอง</span>`;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="border-b border-slate-200 px-4 py-2 font-bold text-slate-800">${formatDateDMY(h.date)}</td>
+            <td class="border-b border-slate-200 px-4 py-2 text-center text-xs font-semibold text-rose-600">${SHORT_DAYS_TH[parseIsoDate(h.date).getDay()]}</td>
+            <td class="border-b border-slate-200 px-4 py-2 text-slate-700">${escapeHtml(h.name)}${srcBadge}</td>
+            <td class="border-b border-slate-200 px-4 py-2 text-center no-screenshot"><button type="button" onclick="removeHoliday('${escapeHtml(h.date)}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold cursor-pointer">ลบ</button></td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderStaffTab() {
