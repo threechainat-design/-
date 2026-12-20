@@ -2430,10 +2430,10 @@
 
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="border border-slate-400 px-2.5 py-1.5 font-bold text-slate-900 bg-white">
+            <td class="border border-slate-400 px-2 py-1 font-bold text-slate-900 bg-white">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <img src="${escapeHtml(person.avatar)}" alt="${escapeHtml(person.name)}" class="w-6 h-6 rounded-full object-cover border border-slate-300 shrink-0">
+                  <img src="${escapeHtml(person.avatar)}" alt="${escapeHtml(person.name)}" class="w-11 h-11 rounded-lg object-cover border border-slate-300 shadow-sm shrink-0">
                   <span class="whitespace-nowrap">${escapeHtml(person.name)}</span>
                   <span class="inline-flex shrink-0">${banterInlineHtml}</span>
                 </div>
@@ -3095,8 +3095,8 @@
 
     function renderStaffTab() {
       document.getElementById('staffSettingsGrid').innerHTML = state.staff.map(person => `
-        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex items-center gap-3.5">
-          <img src="${escapeHtml(person.avatar)}" alt="${escapeHtml(person.name)}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow">
+        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex items-center gap-3.5">
+          <img src="${escapeHtml(person.avatar)}" alt="${escapeHtml(person.name)}" class="w-24 h-24 rounded-xl object-cover border-2 border-white shadow shrink-0">
           <div class="flex-1 space-y-2">
             <input type="text" value="${escapeHtml(person.name)}" onchange="updateStaffName('${escapeHtml(person.id)}', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-bold bg-white">
             <div class="flex items-center justify-between gap-2">
@@ -3124,8 +3124,11 @@
         const img = new Image();
         img.onload = async () => {
           const canvas = document.createElement('canvas');
-          canvas.width = 96; canvas.height = 96;
-          canvas.getContext('2d').drawImage(img, 0, 0, 96, 96);
+          const maxSize = 256;
+          const ratio = Math.min(maxSize / img.width, maxSize / img.height, 1);
+          canvas.width = Math.max(1, Math.round(img.width * ratio));
+          canvas.height = Math.max(1, Math.round(img.height * ratio));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const person = state.staff.find(s => s.id === staffId);
           if (person) {
             person.avatar = canvas.toDataURL('image/jpeg', 0.85);
