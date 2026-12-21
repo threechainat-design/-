@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบติดตามเป้าหมายและบันทึกผลเบี้ยประกันภัยรายวัน - สาขานครสวรรค์ (NSW)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/chart.js@4.4.1/dist/chart.umd.min.js'"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -3010,6 +3010,17 @@
       `;
 
       Object.values(chartInstances).forEach(c => c && c.destroy());
+      chartInstances = { monthly: null, cumulative: null, stack: null };
+      if (typeof Chart === 'undefined') {
+        const c1 = document.getElementById('monthlyComparisonChart');
+        if (c1 && c1.parentElement && !c1.parentElement.querySelector('.chart-fallback-msg')) {
+          const msg = document.createElement('div');
+          msg.className = 'chart-fallback-msg text-center text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg py-3 mt-2';
+          msg.textContent = 'ไม่สามารถโหลดไลบรารี Chart.js ได้ชั่วคราว (ตารางและข้อมูลอื่นยังคงทำงานปกติ)';
+          c1.parentElement.appendChild(msg);
+        }
+        return;
+      }
       chartInstances.monthly = new Chart(document.getElementById('monthlyComparisonChart').getContext('2d'), {
         type: 'bar',
         data: {
@@ -3371,16 +3382,33 @@
 
     function updateHeaderFlipClock() {
       const now = new Date();
-      const dd = String(now.getDate()).padStart(2, '0');
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const yyyy = now.getFullYear();
+      let dd, mm, yyyy, hh, mi, dowIdx;
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Bangkok',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hour12: false
+        }).formatToParts(now);
+        const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+        yyyy = map.year; mm = map.month; dd = map.day;
+        hh = String(map.hour === '24' ? '00' : map.hour).padStart(2, '0');
+        mi = String(map.minute).padStart(2, '0');
+        const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Bangkok', weekday: 'short' }).format(now);
+        const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+        dowIdx = wdMap[wd] ?? now.getDay();
+      } catch (_) {
+        dd = String(now.getDate()).padStart(2, '0');
+        mm = String(now.getMonth() + 1).padStart(2, '0');
+        yyyy = String(now.getFullYear());
+        hh = String(now.getHours()).padStart(2, '0');
+        mi = String(now.getMinutes()).padStart(2, '0');
+        dowIdx = now.getDay();
+      }
       const dowEl = document.getElementById('fcDow');
       const dmyEl = document.getElementById('fcDmy');
-      if (dowEl) dowEl.textContent = SHORT_DAYS_TH[now.getDay()];
+      if (dowEl) dowEl.textContent = SHORT_DAYS_TH[dowIdx];
       if (dmyEl) dmyEl.textContent = `${dd}/${mm}/${yyyy}`;
 
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mi = String(now.getMinutes()).padStart(2, '0');
       setFlipDigit('fcH1', hh[0]);
       setFlipDigit('fcH2', hh[1]);
       setFlipDigit('fcM1', mi[0]);
@@ -3399,8 +3427,8 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-      renderAll();
       updateHeaderFlipClock();
+      renderAll();
       setInterval(updateHeaderFlipClock, 250);
       if (failedDeltaQueue.length > 0) retryFailedQueue();
       else fetchFromGoogleAppsScript(false);
