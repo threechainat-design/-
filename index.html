@@ -502,43 +502,137 @@
               <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded">Real-time</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-0 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-              <form onsubmit="handleAddStaffEntry(event)" class="md:col-span-7 p-4 space-y-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">1. เลือกชื่อผู้รับผิดชอบ</label>
-                  <select id="entryStaffSelect" required
-                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                  </select>
+            <div class="flex flex-col divide-y divide-slate-200">
+              <!-- TOP: HORIZONTAL SPORT CLUSTER GAUGE -->
+              <div class="sport-cluster p-4 text-white">
+                <div class="flex items-center justify-between text-[11px] mb-2.5 pb-2 border-b border-white/10">
+                  <span id="gaugeWeekLabel" class="font-bold text-cyan-300 tracking-wide">WEEK --</span>
+                  <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] text-slate-300">สะสม+หยอดมือ</span>
                 </div>
 
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">2. ประเภทงาน</label>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label class="cursor-pointer">
-                      <input type="radio" name="entryType" value="new" checked class="peer sr-only">
-                      <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
-                        งาน New
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                  <!-- Left: Speedometer Gauge -->
+                  <div class="sm:col-span-5 flex flex-col items-center justify-center">
+                    <div class="relative w-full max-w-[190px]">
+                      <svg viewBox="0 0 200 122" class="w-full h-auto overflow-visible">
+                        <defs>
+                          <linearGradient id="sportGaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f43f5e"/>
+                            <stop offset="50%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#10b981"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+                        <path id="gaugeTotalArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none"
+                          stroke="url(#sportGaugeGrad)" stroke-width="14" stroke-linecap="round"
+                          stroke-dasharray="251.33" stroke-dashoffset="251.33" class="gauge-progress gauge-glow text-emerald-400"/>
+                        <text x="16" y="116" fill="#94a3b8" font-size="9" font-weight="700">0%</text>
+                        <text x="91" y="14" fill="#94a3b8" font-size="9" font-weight="700">50%</text>
+                        <text x="165" y="116" fill="#94a3b8" font-size="9" font-weight="700">100%</text>
+                        <g id="gaugeNeedleGroup" class="gauge-needle" style="transform: rotate(-90deg);">
+                          <polygon points="97,100 100,26 103,100" fill="#fbbf24"/>
+                          <circle cx="100" cy="100" r="8" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+                        </g>
+                      </svg>
+                      <div class="text-center -mt-3">
+                        <div id="gaugeTotalPctText" class="text-2xl font-extrabold tabular-nums tracking-tight text-white">0.0%</div>
+                        <div id="gaugeTotalSubText" class="text-[10px] text-slate-300 tabular-nums">0 / 0</div>
                       </div>
-                    </label>
-                    <label class="cursor-pointer">
-                      <input type="radio" name="entryType" value="renew" class="peer sr-only">
-                      <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 transition">
-                        งาน Renew
+                    </div>
+                  </div>
+
+                  <!-- Right: NEW/RENEW Bars + Monthly Radio Tuner Scale -->
+                  <div class="sm:col-span-7 space-y-2.5 text-[11px] tabular-nums sm:border-l sm:border-white/10 sm:pl-4">
+                    <div>
+                      <div class="flex justify-between mb-0.5">
+                        <span class="font-bold text-emerald-400">NEW</span>
+                        <span id="gaugeNewText" class="text-slate-200 font-semibold">0.0%</span>
                       </div>
-                    </label>
+                      <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                        <div id="gaugeNewBar" class="h-full bg-emerald-400 rounded-full transition-all duration-700" style="width: 0%;"></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between mb-0.5">
+                        <span class="font-bold text-sky-400">RENEW</span>
+                        <span id="gaugeRenewText" class="text-slate-200 font-semibold">0.0%</span>
+                      </div>
+                      <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                        <div id="gaugeRenewBar" class="h-full bg-sky-400 rounded-full transition-all duration-700" style="width: 0%;"></div>
+                      </div>
+                    </div>
+
+                    <!-- เป้ารายเดือนแบบแถบหน้าปัดวิทยุ (Tuner Scale) -->
+                    <div class="pt-2 mt-1 border-t border-white/10">
+                      <div class="flex items-center justify-between mb-1 gap-2">
+                        <span class="font-bold text-amber-300 tracking-wide text-[10px] whitespace-nowrap">เป้ารายเดือน (MTD+หยอดมือ)</span>
+                        <span id="gaugeMonthRemainText" class="text-[10px] font-semibold text-amber-200 tabular-nums whitespace-nowrap">เหลือ 0</span>
+                      </div>
+                      <div class="relative w-full h-4 mb-0.5">
+                        <span id="gaugeMonthPctText" class="tuner-label absolute top-0 font-extrabold text-rose-400 text-[10px] leading-none whitespace-nowrap tabular-nums pointer-events-none" style="left: 0%; transform: translateX(-50%);">0.0%</span>
+                      </div>
+                      <div class="relative w-full h-7 bg-[#050b16] rounded border border-slate-700/90 overflow-hidden shadow-inner px-1">
+                        <div id="gaugeMonthFill" class="tuner-fill absolute inset-y-0 left-0 bg-gradient-to-r from-rose-600/15 via-rose-500/20 to-rose-500/35 pointer-events-none" style="width: 0%;"></div>
+                        <div id="gaugeMonthTicks" class="relative z-10 w-full h-full"></div>
+                        <div id="gaugeMonthPointer" class="tuner-pointer absolute top-0 bottom-0 z-20 pointer-events-none" style="left: 0%; transform: translateX(-50%);">
+                          <div class="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-rose-500 mx-auto"></div>
+                          <div class="w-[2px] h-full bg-rose-500 mx-auto shadow-[0_0_8px_#f43f5e]"></div>
+                        </div>
+                      </div>
+                      <div class="flex justify-between text-[9px] text-slate-400 mt-0.5 font-semibold px-0.5">
+                        <span>0%</span>
+                        <span>25%</span>
+                        <span>50%</span>
+                        <span>75%</span>
+                        <span>100%</span>
+                      </div>
+                      <div id="gaugeMonthSubText" class="text-[10px] text-slate-300 text-center tabular-nums mt-0.5">0 / 0</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BOTTOM: FULL-WIDTH BALANCED ENTRY FORM -->
+              <form onsubmit="handleAddStaffEntry(event)" class="p-4 space-y-3 bg-white">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">1. เลือกชื่อผู้รับผิดชอบ</label>
+                    <select id="entryStaffSelect" required
+                      class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">2. ประเภทงาน</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <label class="cursor-pointer">
+                        <input type="radio" name="entryType" value="new" checked class="peer sr-only">
+                        <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
+                          งาน New
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="entryType" value="renew" class="peer sr-only">
+                        <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 transition">
+                          งาน Renew
+                        </div>
+                      </label>
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">3. จำนวนเบี้ยประกันภัย (บาท)</label>
-                  <input type="number" step="0.01" id="entryAmountInput" required placeholder="เช่น 25400.50"
-                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">3. จำนวนเบี้ยประกันภัย (บาท)</label>
+                    <input type="number" step="0.01" id="entryAmountInput" required placeholder="เช่น 25400.50"
+                      class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold tabular-nums text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  </div>
 
-                <div>
-                  <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ / ชื่อลูกค้า</label>
-                  <input type="text" id="entryNoteInput" placeholder="เช่น บ.ทวีพัฒนา / งานหน้าร้าน"
-                    class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ / ชื่อลูกค้า</label>
+                    <input type="text" id="entryNoteInput" placeholder="เช่น บ.ทวีพัฒนา / งานหน้าร้าน"
+                      class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  </div>
                 </div>
 
                 <button type="submit" id="btnAddStaffEntry"
@@ -546,92 +640,6 @@
                   <span>➕ ลงชีตและคำนวณยอดรวม</span>
                 </button>
               </form>
-
-              <div class="md:col-span-5 sport-cluster p-4 flex flex-col items-center justify-between text-white">
-                <div class="w-full flex items-center justify-between text-[11px]">
-                  <span id="gaugeWeekLabel" class="font-bold text-cyan-300 tracking-wide">WEEK --</span>
-                  <span class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-slate-300">สะสม+หยอดมือ</span>
-                </div>
-
-                <div class="relative w-full max-w-[200px] my-1">
-                  <svg viewBox="0 0 200 122" class="w-full h-auto overflow-visible">
-                    <defs>
-                      <linearGradient id="sportGaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#f43f5e"/>
-                        <stop offset="50%" stop-color="#f59e0b"/>
-                        <stop offset="100%" stop-color="#10b981"/>
-                      </linearGradient>
-                    </defs>
-                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
-                    <path id="gaugeTotalArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none"
-                      stroke="url(#sportGaugeGrad)" stroke-width="14" stroke-linecap="round"
-                      stroke-dasharray="251.33" stroke-dashoffset="251.33" class="gauge-progress gauge-glow text-emerald-400"/>
-                    <text x="16" y="116" fill="#94a3b8" font-size="9" font-weight="700">0%</text>
-                    <text x="91" y="14" fill="#94a3b8" font-size="9" font-weight="700">50%</text>
-                    <text x="165" y="116" fill="#94a3b8" font-size="9" font-weight="700">100%</text>
-                    <g id="gaugeNeedleGroup" class="gauge-needle" style="transform: rotate(-90deg);">
-                      <polygon points="97,100 100,26 103,100" fill="#fbbf24"/>
-                      <circle cx="100" cy="100" r="8" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
-                    </g>
-                  </svg>
-                  <div class="text-center -mt-3">
-                    <div id="gaugeTotalPctText" class="text-2xl font-extrabold tabular-nums tracking-tight text-white">0.0%</div>
-                    <div id="gaugeTotalSubText" class="text-[10px] text-slate-300 tabular-nums">0 / 0</div>
-                  </div>
-                </div>
-
-                <div class="w-full space-y-2 pt-2 border-t border-white/10 text-[11px] tabular-nums">
-                  <div>
-                    <div class="flex justify-between mb-0.5">
-                      <span class="font-bold text-emerald-400">NEW</span>
-                      <span id="gaugeNewText" class="text-slate-200 font-semibold">0.0%</span>
-                    </div>
-                    <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                      <div id="gaugeNewBar" class="h-full bg-emerald-400 rounded-full transition-all duration-700" style="width: 0%;"></div>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="flex justify-between mb-0.5">
-                      <span class="font-bold text-sky-400">RENEW</span>
-                      <span id="gaugeRenewText" class="text-slate-200 font-semibold">0.0%</span>
-                    </div>
-                    <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                      <div id="gaugeRenewBar" class="h-full bg-sky-400 rounded-full transition-all duration-700" style="width: 0%;"></div>
-                    </div>
-                  </div>
-
-                  <!-- เป้ารายเดือนแบบแถบหน้าปัดวิทยุ (Tuner Scale) -->
-                  <div class="pt-2.5 mt-1 border-t border-white/10">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="font-bold text-amber-300 tracking-wide text-[10px]">เป้ารายเดือน (MTD+หยอดมือ)</span>
-                      <span id="gaugeMonthRemainText" class="text-[10px] font-semibold text-amber-200 tabular-nums">เหลือ 0</span>
-                    </div>
-                    <!-- รางสำหรับตัวเลข % ที่วิ่งตามเข็มสีแดง -->
-                    <div class="relative w-full h-4 mb-0.5">
-                      <span id="gaugeMonthPctText" class="tuner-label absolute top-0 font-extrabold text-rose-400 text-[10px] leading-none whitespace-nowrap tabular-nums pointer-events-none" style="left: 0%; transform: translateX(-50%);">0.0%</span>
-                    </div>
-                    <div class="relative w-full h-8 bg-[#050b16] rounded border border-slate-700/90 overflow-hidden shadow-inner px-1">
-                      <!-- แถบสีเรืองแสงจางๆ ตามระยะที่วิ่งถึง -->
-                      <div id="gaugeMonthFill" class="tuner-fill absolute inset-y-0 left-0 bg-gradient-to-r from-rose-600/15 via-rose-500/20 to-rose-500/35 pointer-events-none" style="width: 0%;"></div>
-                      <!-- สเกลขีดๆ แบบหน้าปัดคลื่นวิทยุ -->
-                      <div id="gaugeMonthTicks" class="relative z-10 w-full h-full"></div>
-                      <!-- ตัวชี้สีแดง (Radio Tuner Red Needle) -->
-                      <div id="gaugeMonthPointer" class="tuner-pointer absolute top-0 bottom-0 z-20 pointer-events-none" style="left: 0%; transform: translateX(-50%);">
-                        <div class="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-rose-500 mx-auto"></div>
-                        <div class="w-[2px] h-full bg-rose-500 mx-auto shadow-[0_0_8px_#f43f5e]"></div>
-                      </div>
-                    </div>
-                    <div class="flex justify-between text-[9px] text-slate-400 mt-0.5 font-semibold px-0.5">
-                      <span>0%</span>
-                      <span>25%</span>
-                      <span>50%</span>
-                      <span>75%</span>
-                      <span>100%</span>
-                    </div>
-                    <div id="gaugeMonthSubText" class="text-[10px] text-slate-300 text-center tabular-nums mt-0.5">0 / 0</div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
