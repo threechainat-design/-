@@ -251,6 +251,30 @@
       transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Annual Charging Energy Bar */
+    @keyframes energyChargeFlow {
+      0% { background-position: 0 0; }
+      100% { background-position: 40px 0; }
+    }
+    @keyframes energyPulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255,255,255,0.28); }
+      50% { box-shadow: 0 0 16px rgba(34, 211, 238, 0.78), inset 0 1px 0 rgba(255,255,255,0.45); }
+    }
+    .energy-charge-fill {
+      background-image:
+        repeating-linear-gradient(
+          -55deg,
+          rgba(255, 255, 255, 0.22) 0px,
+          rgba(255, 255, 255, 0.22) 8px,
+          transparent 8px,
+          transparent 18px
+        ),
+        linear-gradient(90deg, #059669 0%, #10b981 45%, #22d3ee 100%);
+      background-size: 40px 40px, 100% 100%;
+      animation: energyChargeFlow 1.2s linear infinite, energyPulseGlow 2.2s ease-in-out infinite;
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* Toast Animations */
     @keyframes toastSlideIn {
       from { transform: translateX(120%); opacity: 0; }
@@ -588,6 +612,50 @@
                       </div>
                       <div id="gaugeMonthSubText" class="text-[10px] text-slate-300 text-center tabular-nums mt-0.5">0 / 0</div>
                     </div>
+                  </div>
+                </div>
+
+                <!-- BOTTOM OF CLUSTER: ANNUAL CHARGING ENERGY BAR -->
+                <div class="mt-3 pt-2.5 border-t border-white/15">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-xs leading-none">⚡</span>
+                      <span id="energyYearLabel" class="font-bold text-emerald-300 tracking-wide text-[11px] whitespace-nowrap">เป้าสะสมทั้งปี 2026</span>
+                      
+                    </div>
+                    <span id="energyYearRemainText" class="text-[10px] font-semibold text-cyan-200 tabular-nums whitespace-nowrap">เหลือ 0</span>
+                  </div>
+
+                  <!-- Moving premium label attached to the needle -->
+                  <div class="relative w-full h-5 mb-0.5">
+                    <div id="energyYearFloatingLabel" class="tuner-label absolute top-0 flex items-center gap-1 bg-slate-950/90 border border-cyan-400/70 rounded px-1.5 py-0.5 text-[10px] font-extrabold text-cyan-300 leading-none whitespace-nowrap tabular-nums shadow-md pointer-events-none" style="left: 0%; transform: translateX(-50%);">
+                      <span id="energyYearCurrText">0</span>
+                      <span class="text-emerald-400" id="energyYearPctBadge">(0.0%)</span>
+                    </div>
+                  </div>
+
+                  <!-- Battery / Charging Tube -->
+                  <div class="relative flex items-center gap-1">
+                    <div class="relative flex-1 h-8 bg-[#050b16] rounded-md border-2 border-slate-600/90 overflow-hidden shadow-inner">
+                      <div id="energyYearFill" class="energy-charge-fill absolute inset-y-0 left-0 rounded-l-sm pointer-events-none" style="width: 0%;"></div>
+                      <div id="energyYearTicks" class="relative z-10 w-full h-full"></div>
+                      <!-- Moving radio-style needle -->
+                      <div id="energyYearPointer" class="tuner-pointer absolute top-0 bottom-0 z-20 pointer-events-none" style="left: 0%; transform: translateX(-50%);">
+                        <div class="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-cyan-300 mx-auto"></div>
+                        <div class="w-[2.5px] h-full bg-cyan-300 mx-auto shadow-[0_0_8px_#22d3ee]"></div>
+                      </div>
+                    </div>
+                    <!-- Battery terminal cap -->
+                    <div class="w-1.5 h-3.5 bg-slate-500 rounded-r-sm shrink-0 shadow-sm"></div>
+                  </div>
+
+                  <!-- Scale footer with Target at the end of the bar -->
+                  <div class="flex items-center justify-between text-[9px] text-slate-400 mt-1 font-semibold tabular-nums px-0.5">
+                    <span>0</span>
+                    <span>25%</span>
+                    <span>50%</span>
+                    <span>75%</span>
+                    <span id="energyYearTargetText" class="text-emerald-300 font-extrabold">เป้า 0</span>
                   </div>
                 </div>
               </div>
@@ -2405,6 +2473,62 @@
       if (mPtrEl) mPtrEl.style.left = `${clampedMonthPct.toFixed(1)}%`;
       if (mFillEl) mFillEl.style.width = `${clampedMonthPct.toFixed(1)}%`;
       if (mSubEl) mSubEl.textContent = `${formatCompactMoney(monthActualTotal)} / ${formatCompactMoney(monthTargetTotal)}`;
+
+      // --- หลอดพลังงานกำลังชาร์จเป้ารายปี (ย้อนหลังผลจริงแอดมิน 1 วัน + ยอดสะสมวันปัจจุบัน) ---
+      const eTicksEl = document.getElementById('energyYearTicks');
+      if (eTicksEl && !eTicksEl.dataset.inited) {
+        let eTicksHtml = '';
+        for (let i = 0; i <= 40; i++) {
+          const pct = (i / 40) * 100;
+          const isMajor = i % 10 === 0;
+          const isMid = i % 5 === 0 && !isMajor;
+          const hClass = isMajor ? 'h-4 bg-white/80' : (isMid ? 'h-3 bg-white/45' : 'h-2 bg-white/20');
+          const wClass = isMajor ? 'w-[1.5px]' : 'w-[1px]';
+          eTicksHtml += `<div class="absolute bottom-0 ${wClass} ${hClass}" style="left:${pct}%; transform:translateX(-50%);"></div>`;
+        }
+        eTicksEl.innerHTML = eTicksHtml;
+        eTicksEl.dataset.inited = '1';
+      }
+
+      const activeYear = dt.getFullYear();
+      const curMonthIdx = dt.getMonth();
+      let ytdActualBeforeToday = 0;
+      let sumMonthlyTargets = 0;
+      for (let m = 0; m < 12; m++) {
+        const mKey = `${activeYear}-${String(m + 1).padStart(2, '0')}`;
+        const mCfgLoop = ensureMonthConfig(mKey);
+        sumMonthlyTargets += num(mCfgLoop.newTarget) + num(mCfgLoop.renewTarget);
+        if (m < curMonthIdx) {
+          ytdActualBeforeToday += getEffectiveMonthActualsFromSheet(mKey).total;
+        } else if (m === curMonthIdx) {
+          ytdActualBeforeToday += prevAdminCum.total;
+        }
+      }
+      const yearActualTotal = ytdActualBeforeToday + todayManualTotal;
+      const yCfgObj = ensureYearTargets(activeYear);
+      const yearTargetTotal = num(yCfgObj.annualTarget) > 0 ? num(yCfgObj.annualTarget) : sumMonthlyTargets;
+      const yearPct = yearTargetTotal > 0 ? (yearActualTotal / yearTargetTotal) * 100 : 0;
+      const clampedYearPct = Math.max(0, Math.min(100, yearPct));
+      const clampedYearLabelPct = Math.max(16, Math.min(84, clampedYearPct));
+      const yearRemainTotal = Math.max(0, yearTargetTotal - yearActualTotal);
+
+      const eLabelEl = document.getElementById('energyYearLabel');
+      const eRemainEl = document.getElementById('energyYearRemainText');
+      const eFloatEl = document.getElementById('energyYearFloatingLabel');
+      const eCurrEl = document.getElementById('energyYearCurrText');
+      const ePctEl = document.getElementById('energyYearPctBadge');
+      const eFillEl = document.getElementById('energyYearFill');
+      const ePtrEl = document.getElementById('energyYearPointer');
+      const eTargetEl = document.getElementById('energyYearTargetText');
+
+      if (eLabelEl) eLabelEl.textContent = `เป้าสะสมทั้งปี ${activeYear}`;
+      if (eRemainEl) eRemainEl.textContent = yearRemainTotal > 0 ? `เหลือ ${formatCompactMoney(yearRemainTotal)}` : 'ครบเป้าทั้งปีแล้ว!';
+      if (eFloatEl) eFloatEl.style.left = `${clampedYearLabelPct.toFixed(1)}%`;
+      if (eCurrEl) eCurrEl.textContent = formatCompactMoney(yearActualTotal);
+      if (ePctEl) ePctEl.textContent = `(${yearPct.toFixed(1)}%)`;
+      if (eFillEl) eFillEl.style.width = `${clampedYearPct.toFixed(1)}%`;
+      if (ePtrEl) ePtrEl.style.left = `${clampedYearPct.toFixed(1)}%`;
+      if (eTargetEl) eTargetEl.textContent = `เป้า ${formatCompactMoney(yearTargetTotal)}`;
     }
 
     function openBanterModal(staffId) {
