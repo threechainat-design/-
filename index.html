@@ -1771,7 +1771,9 @@
         remList.forEach(item => { if (item && item.id && !deletedEntryIds.has(item.id)) byId.set(item.id, item); });
         locList.forEach(item => {
           if (!item || !item.id || deletedEntryIds.has(item.id)) return;
-          if (protectedIds.has(item.id) || !byId.has(item.id)) byId.set(item.id, item);
+          // ใช้ข้อมูลจาก Google Sheets เป็นหลัก ไม่เติมรายการเก่าจากแคชกลับมาทำให้ยอดรายวันคลาดเคลื่อน
+          // คงไว้เฉพาะรายการที่กำลังรอซิงค์หรืออยู่ในคิว retry เท่านั้น
+          if (protectedIds.has(item.id)) byId.set(item.id, item);
         });
         merged[dateKey] = Array.from(byId.values());
       });
